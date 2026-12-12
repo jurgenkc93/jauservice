@@ -1,0 +1,35 @@
+<?php
+
+// Disposable HTTP application, never boot the user's SQLite for browser tests.
+$root = dirname(__DIR__);
+$directory = $root.'/tmp/browser-test-'.date('Ymd-His').'-'.bin2hex(random_bytes(3));
+mkdir($directory, 0700, true);
+mkdir($directory.'/uploads', 0700, true);
+$mysql = in_array('--mysql', $argv, true);
+$database = $mysql ? getenv('TEST_DB_DATABASE') : $directory.'/database.sqlite';
+if ($mysql && !preg_match('/\A[a-zA-Z0-9_]+_(test|testing)\z/', $database ?: '')) {
+    fwrite(STDERR, "MySQL requires an isolated TEST_DB_DATABASE ending in _test or _testing.\n"); exit(1);
+}
+if (!$mysql) touch($database);
+$settings = [
+    'APP_ENV'=>'local', 'APP_DEBUG'=>'false', 'APP_URL'=>'http://127.0.0.1:18080',
+    'APP_KEY'=>'base64:'.base64_encode(random_bytes(32)),
+    'APP_CONFIG_CACHE'=>$directory.'/unused-config.php',
+    'DB_CONNECTION'=>$mysql ? 'mysql' : 'sqlite', 'DB_DATABASE'=>$database, 'DB_URL'=>'',
+    'DB_HOST'=>getenv('TEST_DB_HOST') ?: '127.0.0.1', 'DB_PORT'=>getenv('TEST_DB_PORT') ?: '3306',
+    'DB_USERNAME'=>getenv('TEST_DB_USERNAME') ?: 'jauservice_test', 'DB_PASSWORD'=>getenv('TEST_DB_PASSWORD') ?: '',
+    'SESSION_DRIVER'=>'database', 'SESSION_COOKIE'=>'jauservice_browser_test', 'SESSION_SECURE_COOKIE'=>'false',
+    'CACHE_STORE'=>'array', 'MAIL_MAILER'=>'array', 'BCRYPT_ROUNDS'=>'4', 'QUEUE_CONNECTION'=>'sync',
+    'FAMILY_STORAGE_PATH'=>$directory.'/files',
+];
+foreach ($settings as $key=>$value) { putenv($key.'='.$value); $_ENV[$key] = $_SERVER[$key] = $value; }
+require $root.'/vendor/autoload.php';
+$app = require $root.'/bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+Illuminate\Support\Facades\Artisan::call('migrate', ['--force'=>true]);
+Illuminate\Support\Facades\Artisan::call('db:seed', ['--class'=>'KinshipTypeSeeder', '--force'=>true]);
+echo 'Isolated browser server: '.$settings['DB_CONNECTION'].' '.$database.PHP_EOL;
+$process = proc_open([PHP_BINARY, '-d', 'upload_tmp_dir='.$directory.'/uploads', '-d', 'upload_max_filesize=20M', '-d', 'post_max_size=800M', '-d', 'max_file_uploads=38',
+    '-S', '127.0.0.1:18080', '-t', $root.'/public', $root.'/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php'],
+    [0=>STDIN, 1=>STDOUT, 2=>STDERR], $pipes, $root.'/public');
+exit(is_resource($process) ? proc_close($process) : 1);

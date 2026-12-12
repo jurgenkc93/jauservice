@@ -23,5 +23,7 @@ assert.equal(searchPeople(people,'Antonio García',{...defaultFilters(),status:'
 assert.ok(searchPeople(people,'Antonio García',{...defaultFilters(),status:'dead'}).some(p=>p.id===1));
 assert.ok(searchPeople(people,'García',{...defaultFilters(),sex:'Femenino'}).every(p=>p.sex==='Femenino'));
 assert.equal(matchesFilters(people.find(p=>p.id===5),{status:'dead'}),false);
+assert.equal(matchesFilters({deceased:true,death:''},{status:'dead'}),true,'A deceased person without a date matches the deceased filter');
+assert.equal(matchesFilters({deceased:true,death:''},{status:'alive'}),false);
 assert.deepEqual(generationLimits({...defaultFilters(),generations:'all'}),{ancestry:undefined,progeny:undefined});
 console.log('Tree filters passed: 3 default generations, parents/Yo/children, ancestor and descendant branches, accent-insensitive selection search, state and sex filters.');

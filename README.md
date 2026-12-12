@@ -1,6 +1,46 @@
 # JauService
 
+## SQLite local y MySQL en producción
+
+La conexión se elige con `DB_CONNECTION` y las variables `DB_*`, sin editar código. El `.env` local conserva SQLite y sus datos; `.env.production.example` prepara MySQL para Coolify. Consulta [instalación, respaldo, volúmenes e importación](docs/coolify.md). Para iniciar localmente: `& C:/xampp/php/php.exe artisan serve`.
+
+## Cuentas y colaboración en el árbol
+
+`/login` permite crear una cuenta, iniciar sesión y cerrar sesión. La sesión conserva la duración de 1,440 minutos de inactividad. Cada cuenta comienza con un árbol propio y su perfil; no se incorporan familiares ficticios automáticamente. El propietario y los colaboradores pueden invitar mediante correo, vincular un perfil existente al usuario que acepta o incorporar un perfil nuevo. Los fallecidos siguen como registros históricos sin cuenta. Las invitaciones son de un solo uso, vencen en siete días y exigen iniciar sesión con el mismo correo. Se almacena el hash del token, no el enlace en claro.
+
+El árbol, los datos de las personas y las miniaturas principales se guardan en la conexión activa de Laravel: SQLite local o MySQL en producción. Solo los miembros del árbol acceden a sus endpoints. La revisión del árbol evita sobrescribir cambios simultáneos y el cliente comprueba actualizaciones cada 30 segundos sin redibujar cuando nada cambió. «Actualizar árbol» sincroniza manualmente. «Editar datos y progenitores» permite a cada colaborador conectar sus familiares mediante madre y padre. El usuario puede cambiar entre su árbol propio y aquellos a los que fue invitado.
+
+El correo está actualmente configurado con `MAIL_MAILER=log`: se genera un enlace que se puede copiar y compartir, sin afirmar que se haya enviado correo. Con un transporte de correo real configurado, la aplicación intenta enviarlo. Para colaborar desde otro dispositivo, el proyecto debe servirse en una URL accesible para ese dispositivo; un enlace a `127.0.0.1` solo funciona en esta computadora. No se ha publicado el proyecto.
+
+La demostración pública anterior se conserva separada. «Importar familiares de este navegador» copia personas, vínculos, historias, imágenes y documentos disponibles, conserva los originales y muestra los elementos importados y pendientes. Repetir desde el mismo origen omite lo ya importado. Con sesión iniciada, historias y documentos se guardan mediante Laravel en la base activa y almacenamiento privado del servidor. Sin sesión, la demo conserva IndexedDB. Los negocios, movimientos, productos, ventas y cortes de cuentas autenticadas también se guardan mediante Laravel en la conexión activa y son privados del propietario; la demo sin sesión conserva sus datos locales. Un perfil familiar no requiere cuenta hasta que se le invita a colaborar.
+
+## Foto principal y fallecimiento
+
+En el detalle de la persona, «Elegir foto principal» abre un canvas con guía circular. Se puede arrastrar y acercar la imagen, y guardar una miniatura de 128 × 128 píxeles; las tarjetas usan esta miniatura en lugar de descargar la imagen original. Las fotografías de historias también tienen «Usar como foto principal». El original de la historia no se modifica. Las miniaturas del árbol compartido se guardan en el servidor.
+
+La fecha de fallecimiento permanece visible y es opcional. Se habilita al marcar «Fallecido/a», admite solo año o fecha completa, y puede dejarse vacía. Los perfiles existentes también se pueden editar.
+
+## Cortes de negocio
+
+En «Ver negocio» se puede generar un corte por rango de fechas y fondo inicial. El corte conserva los identificadores de movimientos, ingresos, gastos y efectivo esperado. Pasa de **Abierto** a **Cerrado** al registrar efectivo contado, y después a **Revisado**. Se muestra la diferencia entre efectivo esperado y contado. Se bloquean los períodos superpuestos y nuevos movimientos o ventas dentro de un período ya incluido en un corte, incluso si aún está abierto; los ajustes se registran fuera de ese período. Los cortes se guardan en la base activa para usuarios autenticados; los negocios y sus saldos son privados de cada cuenta.
+
+Verificación de esta revisión: `php artisan test`, `node tests/collaboration-ui.cjs`, `node tests/profile-photo.cjs`, `node tests/family-dates.cjs` y `node tests/business-sales.cjs`.
+
+## Negocios, productos, ventas y tickets
+
+Desde «Registrar movimiento», una entrada puede marcarse como venta con ticket. El formulario muestra productos, cantidades y precios unitarios editables, y calcula el importe automáticamente. Al guardar se crean la venta y el ingreso vinculados mediante `sale.movementId` y `movement.saleId`, respetando fecha, concepto y notas del movimiento. Las salidas y las entradas que no sean ventas siguen registrándose sin ticket. El precio ajustado se aplica solo a esa venta: no modifica el catálogo ni tickets anteriores. «Nueva venta» también permite ajustar precios por producto.
+
+Cada tarjeta de negocio ofrece «Ver negocio» y «Registrar movimiento» con ese negocio preseleccionado. `/negocios/{id}` permite crear y editar productos con precio de venta en MXN, registrar ventas por cantidades enteras y consultar movimientos y ventas de todas las fechas del negocio.
+
+Confirmar una venta guarda en una transacción Laravel tanto la venta como su movimiento de ingreso; si falla el guardado, no se guarda ninguno. La demostración sin sesión conserva su escritura local atómica. Los importes de productos se calculan en centavos y cada venta conserva una copia del nombre y precio originales. Editar el catálogo no modifica tickets anteriores. La descarga de un ticket no crea nuevos ingresos.
+
+El ticket PDF incluye nombre del negocio, folio, fecha, productos, cantidades, precios unitarios, importes y total. No agrega impuestos ni otros cargos. Se genera con jsPDF 4.2.1 local, admite varias páginas y se puede volver a descargar desde las ventas o movimientos. «Compartir» abre el selector del dispositivo cuando soporta compartir archivos; en otros navegadores descarga el PDF para enviarlo manualmente.
+
+Con sesión iniciada, negocios, productos, ventas, movimientos y cortes se recuperan desde la base de datos al acceder desde otro navegador. La importación explícita conserva los datos locales anteriores y evita duplicados al repetirse. Consulta [la integración de negocios](docs/businesses.md). No se implementa control de inventario. `node tests/business-sales.cjs` sigue verificando la demo y genera tickets en `tmp/pdfs/`. `BusinessPersistenceTest` y `tests/browser-business-persistence.cjs` verifican el guardado real.
+
 ## Revisión de familiares (diciembre de 2026)
+
+Fechas de familiares: «Fallecido/a» se guarda independientemente de `death`; admite fecha de fallecimiento desconocida. Nacimiento y fallecimiento permiten fecha completa (`AAAA-MM-DD`) o solo año (`AAAA`), sin inventar mes ni día. Flatpickr 4.6.13 se distribuye localmente con idioma español y un selector interactivo de años. Los filtros, contadores, fichas y etiquetas negras reconocen el estado aunque no haya fecha. Los registros anteriores con fecha de fallecimiento siguen funcionando. Las validaciones comparan intervalos cuando solo se conoce el año. Verificación adicional: `node tests/family-dates.cjs`.
 
 Actualización del formulario: se retiraron la persona de referencia y la selección manual de parentesco. Se capturan los progenitores y la pareja directamente; el árbol calcula hermanos, tíos y primos mediante los progenitores compartidos. Los antiguos parentescos declarados se conservan como datos, pero no generan líneas en la gráfica. Las líneas discontinuas se reservan para parejas. El catálogo permanece disponible en SQLite. La marca de fallecimiento es un rectángulo negro pequeño y vertical en la esquina superior derecha; las personas vivas no llevan marca.
 
@@ -19,7 +59,7 @@ Preparación en una instalación nueva, después de configurar `.env` y Composer
 & C:/xampp/php/php.exe artisan db:seed --class=KinshipTypeSeeder
 ```
 
-Requiere PDO SQLite habilitado. En esta computadora ya se ejecutaron migraciones y catálogo. Para iniciar, ejecuta `./start-local.ps1` o el comando `artisan serve` de abajo. Las personas, historias y documentos siguen siendo locales al navegador; solo el catálogo pasó a base de datos.
+Requiere PDO SQLite para desarrollo o PDO MySQL para producción. En esta computadora ya se ejecutaron migraciones y catálogo. Para iniciar, ejecuta `./start-local.ps1` o el comando `artisan serve` de abajo. Con sesión iniciada, personas, historias y documentos se guardan mediante Laravel.
 
 El árbol usa `family-network.js` con D3 para incluir las ramas colaterales y maternas conectadas, conserva zoom, selección y filtros por generaciones, y no necesita compilación. La vista predeterminada muestra tres niveles e incluye tíos y primos dentro de esos niveles. «Todas las generaciones» amplía la vista a toda la familia conectada.
 
@@ -46,7 +86,7 @@ La interfaz carga Bootstrap 5.3.9 y sus archivos JavaScript desde `public/vendor
 - `public/js/workspace.js`: pantallas y formularios de la demostración.
 - `public/js/family-demo.js`: familia ficticia de ocho generaciones.
 - `public/js/family-chart*.js`: adaptación de datos, cálculo de parentesco y árbol interactivo.
-- `public/js/person-details.js` y `person-store.js`: historias, documentos y almacenamiento local.
+- `public/js/person-details.js` y `person-store.js`: historias, documentos y acceso a Laravel; IndexedDB para la demo sin sesión.
 - `public/vendor`: Bootstrap, D3, family-chart y el conversor WebP con WebAssembly. Se distribuyen como archivos locales; el navegador no descarga paquetes de un registro.
 
 Después de editar CSS o JavaScript, recarga el navegador. `composer run dev` inicia únicamente Laravel. Las fuentes de Google son opcionales; hay fuentes alternativas locales.
@@ -57,19 +97,19 @@ Después de editar CSS o JavaScript, recarga el navegador. `composer run dev` in
 - `/familia`: árbol interactivo con `family-chart`, búsqueda, estado de vida y fichas. Madre, padre y cónyuge son opcionales y se eligen mediante selectores que buscan por nombre y muestran el parentesco solo como referencia. El árbol dibuja vínculos entre personas, muestra hermanos del centro, permite zoom y desplazamiento, ajustar, cambiar la persona central y volver a “Yo”, que conserva su resaltado azul. Buscar o filtrar estado muestra las tarjetas de coincidencias; limpiar los filtros recupera el árbol. Los registros antiguos conservan sus datos.
 - `/negocios`: proyectos y balance de cada uno; permite agregar proyectos.
 - `/movimientos`: entradas y salidas por proyecto, categoría, fecha y medio de pago; búsqueda, filtros y exportación CSV.
-- `/login`: propuesta visual del acceso; no autentica ni guarda credenciales.
+- `/login`: cuentas reales, registro, inicio y cierre de sesión; aceptación de invitaciones desde `/invitaciones/{token}`.
 - `/familia/{id}`: vista personal con correo opcional para futuras invitaciones, historias sin límite de cantidad y fecha opcional, fotografías y artículos/documentos. Las fichas emergentes enlazan a esta vista, al igual que los modales de historias, documentos e invitación.
 
-Todos los datos iniciales son ficticios. Las personas, correos y movimientos se guardan en localStorage (`raices-demo-v1`). Las historias y archivos binarios se guardan en IndexedDB (`jauservice-memories`) para evitar el reducido límite de localStorage. Los datos son locales a este navegador y origen y no se comparten entre dispositivos. No hay endpoints de escritura, usuarios, permisos ni contabilidad fiscal. Todo es público en esta fase. Las fuentes de Google son opcionales; existen fuentes alternativas locales.
+Los datos iniciales de la demostración pública son ficticios y se conservan en `raices-demo-v1`. Las cuentas autenticadas usan árboles y recuerdos compartidos en la conexión activa y archivos privados en el servidor; los datos financieros se guardan en la base activa y son privados del propietario. La demo sin sesión conserva IndexedDB. Las fuentes de Google son opcionales; existen fuentes alternativas locales.
 
 ## Archivo de cada persona
 
-- Correo electrónico opcional al registrar o en el detalle; la invitación muestra un borrador, sin enviar correos ni simular cuentas o enlaces de acceso. Enviar invitaciones se implementará junto con el login.
-- Historias de texto sin límite de cantidad, con título y fecha opcional. El almacenamiento disponible del navegador sigue siendo el límite práctico.
+- Correo electrónico opcional al registrar o en el detalle; las invitaciones usan enlaces de un solo uso y cuentas reales, como se describe al inicio.
+- Historias de texto con título y fecha opcional. Se guardan en la base activa para usuarios autenticados; cada guardado admite hasta 10,000 historias por persona.
 - Hasta **33 imágenes por persona**, sumando todas sus historias. JPG, PNG y WebP estáticos, máximo 20 MB y 40 megapíxeles por imagen.
 - Optimización con `@jsquash/webp` en un Web Worker, usando WebP **sin pérdida**, sin redimensionar y manteniendo la transparencia. Si el archivo WebP es más pesado que el original, se conserva el original. No es posible garantizar que cualquier imagen se haga más pequeña sin pérdida. No se convierten animaciones. Los metadatos de cámara no se copian al convertir.
 - Hasta **5 documentos por persona** (PDF, DOC, DOCX o TXT), máximo 20 MB por archivo. Título, descripción y fecha opcional; descarga desde su detalle.
-- Los límites se verifican dentro de una transacción IndexedDB para impedir sobrepasarlos con escrituras concurrentes. Si falla el guardado no se registra una historia parcial.
+- Los límites se verifican en una transacción Laravel para usuarios autenticados y en IndexedDB para la demo. Las revisiones rechazan ediciones simultáneas sobre un perfil anterior; si falla un adjunto nuevo se revierten sus metadatos y archivos.
 - Las rutas con identificadores inexistentes presentan un estado vacío y regreso a la familia.
 
 ## Validación
@@ -105,4 +145,4 @@ Al actualizar desde la demo anterior se conservan los registros personalizados y
 
 Las pruebas JavaScript anteriores usan únicamente módulos locales y herramientas incluidas en Node, sin instalar paquetes. Node solo es opcional para esas pruebas: la aplicación se ejecuta con PHP. Las pruebas comprueban ocho generaciones, orden de nacimiento, todos los personajes en el diseño calculado por family-chart, ejemplos de parentesco y píxeles WebP sin pérdida.
 
-Próxima fase: modelos y migraciones para personas, relaciones, proyectos y movimientos; autenticación con rol administrador y restricción del área financiera; edición y respaldos.
+Pendiente: despliegue en un servidor accesible para los colaboradores y configuración del despliegue automático. El guardado del árbol y de los negocios ya usa Laravel. El respaldo de SQLite y la instalación MySQL se documentan en [la guía de Coolify](docs/coolify.md).

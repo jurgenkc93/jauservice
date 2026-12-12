@@ -30,6 +30,13 @@ return [
 
     'disks' => [
 
+        'family' => [
+            'driver' => 'local',
+            'root' => env('FAMILY_STORAGE_PATH', storage_path('app/private/family')),
+            'visibility' => 'private',
+            'throw' => true,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

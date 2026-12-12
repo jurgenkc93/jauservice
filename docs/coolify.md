@@ -1,0 +1,95 @@
+# SQLite local y MySQL en Coolify
+
+La aplicación usa la conexión predeterminada de `config/database.php`, elegida por las variables de Laravel. No hay condiciones por dominio ni cambios de código al desplegar. `DB_URL`, si se define, puede sobrescribir `DB_HOST`, credenciales y base: elimínala si vas a usar las variables individuales.
+
+## Local: conservar SQLite
+
+El archivo efectivo comprobado en esta copia es `C:\xampp\htdocs\jauservice\database\database.sqlite`. Se obtuvo abriendo la conexión activa y consultando `PRAGMA database_list`; no solamente leyendo `.env`. El `.env` local no se cambia. `.env.example` conserva `DB_CONNECTION=sqlite`; sin `DB_DATABASE`, se usa `database/database.sqlite`.
+
+Antes de aplicar nuevas migraciones:
+
+```powershell
+& C:/xampp/php/php.exe artisan app:database-check --backup
+& C:/xampp/php/php.exe artisan migrate
+& C:/xampp/php/php.exe artisan serve
+```
+
+El comando de respaldo usa `VACUUM INTO`, verifica el original con `quick_check`, abre la copia y ejecuta `integrity_check`. Imprime ruta y SHA256, nunca credenciales. Si falla, detén la actualización. Los respaldos están en `storage/app/private/backups`; cópialos también fuera del equipo. No uses `migrate:fresh`, `db:wipe` ni reemplaces el archivo SQLite.
+
+## Producción: primera instalación
+
+1. Crea un recurso **MySQL** en Coolify y una base/usuario para la aplicación. Conecta la aplicación a la misma red de destino. Toma **el hostname privado de MySQL URL (internal)** del recurso para `DB_HOST`; no uses `localhost` ni publiques el puerto. El nombre exacto lo asigna tu instancia de Coolify.
+2. Carga las variables de `.env.production.example` como variables de ejecución de la aplicación. Completa `DB_PASSWORD` y el resto con los valores del recurso. Genera una clave con `php artisan key:generate --show` y guarda ese valor como `APP_KEY` estable en Coolify. No ejecutes `key:generate` en cada despliegue. No copies el `.env` local.
+3. La imagen necesita PHP 8.2 o posterior, las extensiones de Laravel y **`pdo_mysql`**. Para desarrollo SQLite usa `pdo_sqlite`. Necesita también `fileinfo`, `mbstring`, `openssl`, `ctype`, `dom`, `session`, `tokenizer`, `xml`, `curl` y `filter`. `gd` es opcional: el procesamiento WebP y el recorte siguen en el navegador. Ejecuta `composer check-platform-reqs --no-dev` en la imagen final. Instala dependencias con `composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader`; no uses `composer run setup` para producción.
+4. Sirve exclusivamente `public/` como raíz web. Usa HTTPS en `https://jauservice.com`. Monta un volumen persistente en **`/app/storage/app/private`** si el proyecto vive en `/app` (ajusta el prefijo a la ruta real de tu imagen). Los adjuntos quedan en `storage/app/private/family`; no requieren `storage:link` ni deben exponerse con un alias web. El usuario del proceso PHP debe poder escribir. MySQL requiere su propio volumen en **`/var/lib/mysql`**; Coolify lo crea para su recurso MySQL. Haz respaldos de base y archivos por separado.
+5. En una terminal del contenedor final, con las variables de producción ya disponibles y MySQL saludable, ejecuta:
+
+```sh
+php artisan config:clear
+php artisan app:database-check
+php artisan migrate:status
+php artisan migrate --force
+php artisan db:seed --class=KinshipTypeSeeder --force
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+`app:database-check` debe mostrar `Connection: mysql` y el nombre esperado de la base. `migrate` aplica solo las migraciones pendientes. `KinshipTypeSeeder` usa `upsert` sobre el índice único `code`: repetirlo actualiza el catálogo sin duplicarlo. **No ejecutes `db:seed` sin `--class` ni `migrate --seed`**: `DatabaseSeeder` crea un usuario de prueba y queda fuera de producción. Después de un despliegue comprueba `/up`, registro/inicio de sesión, creación de familiares y descarga de un documento. Las migraciones deben ejecutarse con el volumen ya montado y antes de servir solicitudes nuevas.
+
+En despliegues posteriores aplica las migraciones pendientes con `migrate --force`. Solo vuelve a sembrar el catálogo si es necesario. No ejecutes migraciones contra MySQL durante la construcción si las variables/red de producción solo existen en ejecución. Con `SESSION_DRIVER=database` las sesiones sobreviven al reemplazo de contenedor; la migración existente crea `sessions`. `QUEUE_CONNECTION=sync` evita depender de un worker para estas funciones.
+
+## Datos y acceso
+
+- `family_trees.people` conserva las personas, fechas, miniaturas y vínculos que usa la gráfica existente. Las revisiones evitan sobrescribir cambios de colaboradores.
+- `family_profiles` guarda las historias y metadatos de documentos por árbol/persona; `family_assets` enlaza archivos privados, MIME, tamaño y nombre original. Las escrituras usan la conexión activa y transacciones, con revisión por perfil. Los archivos nunca se aceptan como rutas elegidas por el cliente.
+- Todas las consultas, escrituras, importaciones y descargas requieren sesión y pertenencia al árbol en `family_members`. Los colaboradores autorizados pueden editar. Se rechazan progenitores cíclicos, relaciones inexistentes, revisiones antiguas y archivos inválidos. Máximos: 33 imágenes y 5 documentos por persona, 20 MB por archivo, 40 megapíxeles por imagen. Configura `upload_max_filesize` al menos a `20M`, `post_max_size` al menos a `800M`, `max_file_uploads` al menos a `38` y el límite de petición del proxy acorde si quieres admitir un lote completo de 38 archivos. Son máximos, no un requisito de subir todo en una petición.
+- Los negocios, productos, ventas, movimientos y cortes también se guardan en la conexión activa, privados del propietario. La migración `2026_12_12_020000_create_business_workspace` forma parte de `migrate --force`. No hay seeder de negocios ficticios. Consulta [negocios e importación financiera](businesses.md). Los colaboradores del árbol no reciben acceso a estos datos.
+
+## Importación explícita del navegador
+
+Entra en tu cuenta, selecciona el árbol destino y pulsa **Importar familiares de este navegador**. El formulario distingue la demostración de la copia anterior de tu cuenta y avisa que la demo contiene personas ficticias.
+
+Formatos reconocidos: `localStorage['raices-demo-v1'].people`, la copia de `jauservice-user-{id}` preservada en `jauservice-user-{id}-legacy`, e IndexedDB `jauservice-memories` / `jauservice-memories-{usuario}-{árbol}`, almacén `profiles` con `{id, stories, documents}` y adjuntos Blob. No se borra ni modifica el origen. La gráfica sigue usando el mismo formato de personas.
+
+La base registra la correspondencia entre origen/persona y persona destino (`family_imports`). Se remapean madre, padre, parejas y sus etiquetas; se conservan campos antiguos como `legacyParent` y se reporta si falta decidir si era madre o padre. Nunca se importan vínculos de acceso `userId`. Al repetir desde el mismo origen y usuario/árbol no se agregan personas ni historias/documentos ya importados y no se pisan sus ediciones en el servidor. No borres la clave `jauservice-import-source-*` del navegador: identifica el origen para los reintentos. No se intenta deduplicar personas por nombre entre orígenes distintos.
+
+Si la copia anterior de tu cuenta ya tiene esas personas en el árbol destino y solo le faltan sus recuerdos locales, marca **Vincular recuerdos a personas que ya existen con el mismo identificador y nombre** antes de la primera importación. Es una elección explícita y solo se aplica al origen de tu cuenta: las coincidencias conservan los datos del servidor, sin crear otra persona. La demostración siempre se copia como personas nuevas. Revisa el árbol destino antes de elegir esta opción.
+
+El resumen informa personas nuevas/omitidas, historias, imágenes y documentos nuevos y errores pendientes por persona. Si falla un archivo, las personas ya importadas permanecen; repite para reintentar recuerdos. Los documentos no encontrados en este navegador no pueden recuperarse desde otro equipo. Importaciones realizadas con la versión anterior no tienen correspondencias y pueden requerir reconciliación manual; esta versión no adivina coincidencias por nombre.
+
+**El primer despliegue crea el esquema y el catálogo, sin copiar tus datos locales.** SQLite y MySQL son bases independientes. Llevar datos del equipo a producción requiere una operación posterior, explícita y con respaldo. El almacenamiento del navegador se separa por origen (dominio/puerto): producción no puede leer el `localStorage` o IndexedDB de `127.0.0.1`. Esta importación funciona en el origen donde están los datos y no es un traslado automático entre servidores. No copies directamente el archivo SQLite sobre MySQL.
+
+## Verificación reproducible
+
+```powershell
+& C:/xampp/php/php.exe artisan test
+node tests/collaboration-ui.cjs
+node tests/prototype.cjs
+node tests/profile-photo.cjs
+node tests/family-dates.cjs
+node tests/business-sales.cjs
+node tests/family-demo.mjs
+node tests/family-network.mjs
+node tests/family-filters.mjs
+node tests/image-lossless.mjs
+```
+
+PHPUnit usa SQLite `:memory:`. Para MySQL usa exclusivamente una base vacía dedicada a pruebas con nombre terminado en `_test` o `_testing`, usuario limitado a esa base y `APP_ENV=testing`; nunca las credenciales de producción. Consulta `tests/run-mysql.php`. La suite puede recrear el esquema de esa base de prueba. Ambas ejecuciones deben incluir las mismas migraciones, catálogo repetido, vínculos, aislamiento de cuentas, archivos y repetición de importación.
+
+Ejemplo para un MySQL de pruebas ya creado:
+
+```powershell
+$env:TEST_DB_DATABASE='jauservice_test'
+$env:TEST_DB_HOST='127.0.0.1'
+$env:TEST_DB_PORT='3306'
+$env:TEST_DB_USERNAME='jauservice_test'
+$env:TEST_DB_PASSWORD='credencial-del-usuario-de-pruebas'
+& C:/xampp/php/php.exe tests/run-mysql.php
+```
+
+`tests/TestCase.php` rechaza una conexión fuera de esas bases aisladas antes de ejecutar `RefreshDatabase`. El runner MySQL verifica que no sea MariaDB y exige realmente el driver `mysql`.
+
+La prueba de navegador requiere `playwright-core`, Chrome y Edge (rutas configurables con `TEST_CHROME` y `TEST_EDGE`). Las pruebas de interfaz previas requieren `jsdom`; son herramientas de desarrollo, no dependencias de ejecución del sitio. En una terminal inicia `php tests/serve-browser-tests.php` (SQLite temporal) o `php tests/serve-browser-tests.php --mysql` (variables `TEST_DB_*` de otra base dedicada a navegador). En otra ejecuta `node tests/browser-persistence.cjs` y `node tests/browser-business-persistence.cjs`. El servidor aislado usa `127.0.0.1:18080`, sesiones separadas, archivos temporales y un directorio de subidas propio; detenlo al terminar. No apuntes el script al servidor local normal ni a producción.
+
+Referencias: [Laravel 12: bases de datos](https://laravel.com/docs/12.x/database), [migraciones](https://laravel.com/docs/12.x/migrations), [MySQL en Coolify](https://coolify.io/docs/databases/mysql), [volúmenes de aplicaciones](https://coolify.io/docs/applications/configuration/persistent-storage).

@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
+(async()=>{
 const elements = new Map();
 const element = key => {
     if (!elements.has(key)) elements.set(key, { innerHTML: '', textContent: '', style: {}, classList: { toggle() {} }, close() {}, showModal() {} });
@@ -14,11 +15,12 @@ const context = vm.createContext({
     console, structuredClone, Intl, Date, Set, URL, Blob, setTimeout, clearTimeout,
     localStorage: { getItem: () => null, setItem() {} },
     document: { querySelector: element, querySelectorAll: selector => selector === 'nav a' ? nav : [], addEventListener: (name, fn) => listeners[name] = fn },
-    window: { addEventListener() {}, scrollTo() {} },
+    window: { crypto:require('node:crypto').webcrypto, addEventListener() {}, scrollTo() {} },
     history: { pushState() {} }, location: { origin: 'http://localhost', pathname: '/' },
     FormData: class { constructor(form) { return Object.entries(form.values); } }
 });
 context.window.JauKinships=[{code:'other',label:'Otro vínculo familiar',generation_offset:null,category:'social'}];
+vm.runInContext(fs.readFileSync('public/js/family-dates.js','utf8'),context);
 vm.runInContext(fs.readFileSync('public/js/family-registration.js', 'utf8'), context);
 vm.runInContext(fs.readFileSync('public/js/workspace.js', 'utf8'), context);
 const evaluate = source => vm.runInContext(source, context);
@@ -32,7 +34,7 @@ assert.doesNotMatch(evaluate('familyResults()'), /Antonio García/);
 evaluate("search=''; businessFilter='2'; navigate('movimientos')");
 assert.equal(evaluate('filteredMovements().length'), 2);
 assert.equal(evaluate('totals(filteredMovements()).balance'), 7850);
-listeners.submit({ preventDefault() {}, target: { id: 'movement-form', values: { concept: 'Prueba de ingreso', amount: '100.50', business: '2', type: 'income', date: '2026-12-03', category: 'Servicios', method: 'Efectivo', notes: '' } } });
+listeners.submit({ preventDefault() {}, target: { id: 'movement-form', dataset:{}, querySelectorAll:()=>[], values: { concept: 'Prueba de ingreso', amount: '100.50', business: '2', type: 'income', date: '2026-12-03', category: 'Servicios', method: 'Efectivo', notes: '' } } });
 assert.equal(evaluate('totals(filteredMovements()).balance'), 7950.5);
 const before = evaluate('state.people.length');
 listeners.submit({ preventDefault() {}, target: { id: 'person-form', values: { name: 'Prueba', relation: 'Hija', birth: '2020-01-01', death: '2019-01-01' } } });
@@ -71,12 +73,21 @@ assert.match(element('#modal-body').innerHTML, /data-detail=/);
 addPerson({});
 assert.equal(evaluate('state.people.at(-1).mother'), 0);
 assert.equal(evaluate('state.people.at(-1).father'), 0);
+addPerson({birth:'1940',deceased:'1',death:''});
+assert.equal(evaluate('state.people.at(-1).deceased'),true);
+assert.equal(evaluate('state.people.at(-1).death'),'');
+assert.equal(evaluate('state.people.at(-1).birth'),'1940');
+assert.match(evaluate('badge(state.people.at(-1))'),/mourning-tag/);
+addPerson({birth:'1940',deceased:'1',death:'2000'});
+assert.equal(evaluate('state.people.at(-1).death'),'2000');
+assert.equal(evaluate("date('2000')"),'2000');
 assert.notEqual(evaluate("validateFamily({sex:'Femenino',email:'correo incorrecto'})"), '');
-evaluate("window.JauFamily.saveEmail(1,'familiar@example.com')");
+await evaluate("window.JauFamily.saveEmail(1,'familiar@example.com')");
 assert.equal(evaluate('window.JauFamily.getPerson(1).email'), 'familiar@example.com');
-assert.throws(() => evaluate("window.JauFamily.saveEmail(1,'invalido')"), /correo/);
+await assert.rejects(evaluate("window.JauFamily.saveEmail(1,'invalido')"), /correo/);
 evaluate('openPerson(1)');
 assert.equal(evaluate("view"), 'persona');
 assert.equal(evaluate('window.JauFamily.isDetail(1)'), true);
 assert.equal(evaluate('window.JauFamily.personUrl(1)'), '/familia/1');
 console.log('Demo checks passed, including optional parents, sex, name-only matching, accented names, family profiles and legacy data.');
+})().catch(error=>{console.error(error);process.exitCode=1;});

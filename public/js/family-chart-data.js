@@ -1,4 +1,4 @@
-export const isSelf = person => String(person.relation || '').trim().toLocaleLowerCase('es') === 'yo';
+export const isSelf = person => globalThis.JauSession?.user ? person.userId===globalThis.JauSession.user.id : String(person.relation || '').trim().toLocaleLowerCase('es') === 'yo';
 const spouseIds = person => (person.spouses || []).map(String);
 export function areSpouses(a, b) {
     return spouseIds(a).includes(String(b.id)) || spouseIds(b).includes(String(a.id));

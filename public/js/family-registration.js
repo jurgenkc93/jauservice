@@ -23,7 +23,7 @@ function prepareRelative(data,people,catalogue) {
     }
     if(['father','mother'].includes(type.structural_role)) {
         if(reference[type.structural_role])return {error:'Esta persona ya tiene ese progenitor registrado.'};
-        if(person.birth&&reference.birth&&person.birth>=reference.birth)return {error:'El progenitor debe haber nacido antes que la persona de referencia.'};
+        if(JauDates.definitelyNotOlder(person.birth,reference.birth))return {error:'El progenitor debe haber nacido antes que la persona de referencia.'};
         const pending=[Number(person.mother),Number(person.father)].filter(Boolean),seen=new Set();
         while(pending.length){const id=pending.pop();if(id===reference.id)return {error:'Este vínculo crearía un ciclo entre progenitores.'};if(seen.has(id))continue;seen.add(id);const p=people.find(p=>p.id===id);if(p)pending.push(...[p.mother,p.father].filter(Boolean));}
     }

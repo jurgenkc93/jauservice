@@ -1,0 +1,55 @@
+# Negocios guardados con Laravel
+
+Con sesión iniciada, negocios, productos, ventas, movimientos y cortes se guardan en la conexión activa: SQLite local o MySQL de producción. Son privados del propietario de la cuenta. Invitar a alguien al árbol familiar no le da acceso a los negocios. La demostración sin sesión conserva los datos ficticios y su almacenamiento local.
+
+## Operaciones y consistencia
+
+- Crear y editar negocios; crear y editar productos y precios.
+- Registrar ingresos y gastos. Una entrada marcada como venta guarda la venta y su único movimiento de ingreso en una transacción. Se usan importes enteros en centavos para validar y guardar las cantidades monetarias.
+- Ajustar el precio de un producto para una venta específica sin modificar su catálogo. Cada ticket conserva el nombre del negocio, nombres de productos y precios de esa venta. Editar el catálogo o el nombre actual del negocio no altera los tickets históricos.
+- Consultar ventas y volver a descargar/compartir el ticket PDF desde otro dispositivo. El PDF sigue generándose con jsPDF local a partir de la venta recuperada del servidor; descargarlo no vuelve a registrar un ingreso. No es una factura fiscal y no agrega cargos ni impuestos.
+- Generar cortes abiertos con movimientos y totales del período, cerrarlos con efectivo contado y marcarlos como revisados. Laravel verifica los movimientos incluidos y calcula ingresos, gastos y efectivo esperado; rechaza totales manipulados, períodos superpuestos y transiciones inválidas. Un período queda bloqueado desde que se crea su corte, aun abierto. Los ajustes se registran fuera de ese período.
+
+Los movimientos, ventas y totales/períodos de cortes ya guardados no se eliminan ni se sobrescriben. El efectivo contado no cambia una vez cerrado el corte. No se añadió control de inventario. Las ediciones del catálogo y de los datos del negocio sí están disponibles.
+
+El servidor conserva una revisión por cuenta. Un guardado de una pestaña antigua recibe 409 y no sobrescribe cambios de otra sesión. Usa **Actualizar negocios** en la lista antes de reintentar. Los botones esperan la confirmación del servidor antes de mostrar éxito. Una operación identificada puede reintentarse con la misma petición sin duplicar la venta; reutilizar ese identificador con otros datos se rechaza. Cada guardado es atómico.
+
+## Esquema
+
+La migración `2026_12_12_020000_create_business_workspace` añade:
+
+| Tabla | Contenido |
+| --- | --- |
+| `business_ledgers` | Revisión por cuenta y última operación para reintentos |
+| `business_projects` | Propietario e identificador del negocio usado por la interfaz |
+| `business_products` | Negocio, producto y precio en centavos |
+| `business_sales` | Negocio, fecha, total y copia histórica de los productos vendidos |
+| `business_movements` | Negocio, fecha, tipo, importe en centavos y vínculo único a la venta |
+| `business_closings` | Período, estado, fondo, efectivo esperado y copia de movimientos/totales |
+| `business_imports` | Correspondencias de identificadores para importaciones repetibles |
+
+Las claves foráneas y restricciones únicas complementan la validación de Laravel. Las columnas `content` conservan el formato de la interfaz y los datos históricos. `BusinessProject` reutiliza Eloquent y `BusinessWorkspace` coordina transacciones, validaciones e importaciones usando la conexión predeterminada. Las consultas se limitan siempre al usuario autenticado.
+
+La interfaz mantiene sus pantallas y formularios. Los datos se cargan desde Laravel al iniciar sesión o recargar; los guardados usan `PUT /api/business-workspace`. Las lecturas usan `GET /api/business-workspace` y los tickets pueden consultarse en `GET /api/business-sales/{id}`. Todas esas rutas exigen sesión; conocer el ID de una venta de otra cuenta no permite leerla.
+
+## Conservar e importar los datos del navegador
+
+Antes de sustituir la caché financiera por la respuesta del servidor se guarda su copia en `jauservice-finance-legacy-{usuario}`. También se reconoce la copia anterior `jauservice-user-{usuario}-legacy` y el origen público `raices-demo-v1`. Si ya existe una copia preservada no se sobrescribe. No se importa nada automáticamente.
+
+En **Negocios y trabajos → Importar negocios de este navegador**, elige el origen correcto y confirma el formulario. El origen público contiene datos ficticios. Se procesan las colecciones reales `businesses`, `products`, `movements`, `sales` y `closings`, incluidos los identificadores numéricos o UUID anteriores, referencias de venta/ingreso, líneas de ticket y movimientos de cada corte.
+
+Cada negocio se importa como una unidad: si su venta, ingreso o corte es inconsistente, no se copia parcialmente el dinero de ese negocio y el resumen lo muestra pendiente. Los demás negocios válidos sí pueden importarse. Se remapean los identificadores para evitar colisiones con los negocios existentes. Los nombres/precios históricos, folios y estados de los cortes se conservan. Los registros sin negocio de origen también se reportan como pendientes. Identificadores de origen duplicados impiden comenzar la importación para evitar mezclar negocios distintos.
+
+El resumen muestra nuevos, omitidos y pendientes por colección. Repetir desde el mismo origen y la misma cuenta conserva la cantidad de registros ya importados y sus ediciones del servidor. Los originales siguen en el navegador; no se borran ni cambian. La clave `jauservice-business-import-source-*` identifica el origen: consérvala para reintentar. No se buscan coincidencias por nombre entre copias/orígenes diferentes; evita importar dos copias del mismo conjunto como si fueran orígenes distintos.
+
+La importación permite agregar registros nuevos de ese origen, pero no sincroniza modificaciones de registros ya importados. Un nuevo movimiento dentro de un corte ya importado queda pendiente porque el corte permanece protegido. Hay que revisar esos casos, sin alterar el cierre histórico.
+
+El navegador separa los datos por dominio y puerto. La web de producción no puede leer automáticamente lo guardado en `127.0.0.1`; importar localmente no transporta datos a MySQL de producción. Ese traslado entre servidores continúa siendo una operación separada y explícita.
+
+## Instalación y pruebas
+
+Se mantienen los pasos de [Coolify](coolify.md). `php artisan migrate --force` crea también este esquema en MySQL. No hay un seeder de negocios ficticios: la inicialización de producción sigue usando únicamente `KinshipTypeSeeder`. Antes de migrar el SQLite existente, ejecuta `php artisan app:database-check --backup` y verifica que termine correctamente. No se requiere otro volumen para tickets, porque se conservan sus datos en la base y los PDF se generan al solicitarlos.
+
+La suite PHP incluye `BusinessPersistenceTest`: persistencia entre sesiones, privacidad incluso para colaboradores del árbol, venta/ingreso atómicos, importes alterados, productos de otro negocio, revisiones e idempotencia, conservación de precios históricos, cortes y importaciones repetidas/parciales. Usa SQLite `:memory:` o el runner MySQL aislado `tests/run-mysql.php`.
+
+`node tests/business-sales.cjs` verifica la demo y los tickets. Con el servidor aislado `php tests/serve-browser-tests.php` (o `--mysql` y las variables `TEST_DB_*`), ejecuta `node tests/browser-business-persistence.cjs`: prueba las operaciones reales, la importación y el cierre de Chrome seguido de acceso con la misma cuenta desde Edge. No apunta al servidor local normal ni a producción.

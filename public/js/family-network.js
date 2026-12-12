@@ -1,5 +1,20 @@
 // Lay out the entire connected family, including collateral and maternal branches.
 // Only registered parents produce descent lines; partners use dashed lines.
+export function partnerRoutes(nodes,edges) {
+    const byId=new Map(nodes.map(n=>[n.id,n])),rows=new Map(),ports=new Map(),routes=[];
+    const couples=edges.filter(e=>e.kind==='spouse').map(e=>({edge:e,a:byId.get(e.from),b:byId.get(e.to)}))
+        .filter(e=>e.a&&e.b).sort((a,b)=>Math.abs(a.a.x-a.b.x)-Math.abs(b.a.x-b.b.x));
+    const port=node=>{const index=ports.get(node.id)||0;ports.set(node.id,index+1);return node.x+(index%2?1:-1)*(16+Math.floor(index/2)*10);};
+    for(const {edge,a,b} of couples){
+        const top=Math.min(a.y,b.y),left=Math.min(a.x,b.x)-40,right=Math.max(a.x,b.x)+40;
+        const lanes=rows.get(top)||[];let lane=lanes.findIndex(intervals=>intervals.every(i=>right<i.left||left>i.right));
+        if(lane<0){lane=lanes.length;lanes.push([]);}lanes[lane].push({left,right});rows.set(top,lanes);
+        const x1=port(a),x2=port(b),y=top-26-lane*24;
+        routes.push({edge,lane,x1,x2,y,y1:a.y,y2:b.y,path:`M${x1},${a.y} V${y} H${x2} V${b.y}`});
+    }
+    return routes;
+}
+
 export function familyNetwork(people,centerId,limits={}) {
     const byId=new Map(people.map(p=>[String(p.id),p])),adj=new Map(people.map(p=>[String(p.id),[]]));
     const edges=[];
@@ -24,8 +39,28 @@ export function familyNetwork(people,centerId,limits={}) {
         const score=id=>{const near=(adj.get(id)||[]).filter(e=>levels.get(e.id)!==level&&positions.has(e.id));return near.length?near.reduce((sum,e)=>sum+positions.get(e.id),0)/near.length:(positions.get(id)??row.indexOf(id));};
         row.sort((a,b)=>score(a)-score(b));row.forEach((id,i)=>positions.set(id,i-(row.length-1)/2));
     }
+    // Keep each connected group of partners together, rather than interleaving siblings/cousins.
+    for(const row of rows.values()){
+        const remaining=new Set(row),grouped=[];
+        for(const id of row){
+            if(!remaining.has(id))continue;
+            const component=[id];remaining.delete(id);
+            for(let i=0;i<component.length;i++)for(const e of edges.filter(e=>e.kind==='spouse')){
+                const next=e.from===component[i]?e.to:e.to===component[i]?e.from:null;
+                if(next&&remaining.has(next)){remaining.delete(next);component.push(next);}
+            }
+            const degree=id=>edges.filter(e=>e.kind==='spouse'&&(e.from===id||e.to===id)).length;
+            const anchor=[...component].sort((a,b)=>degree(b)-degree(a))[0],others=component.filter(p=>p!==anchor);
+            // A person with two partners sits between them.
+            grouped.push(...others.slice(0,1),anchor,...others.slice(1));
+        }
+        row.splice(0,row.length,...grouped);
+    }
+    const visibleEdges=edges.filter(e=>included.has(e.from)&&included.has(e.to));
     const nodes=[...rows].flatMap(([level,row])=>row.map((id,i)=>({id,person:byId.get(id),x:(i-(row.length-1)/2)*240,y:level*235})));
-    return {nodes,edges:edges.filter(e=>included.has(e.from)&&included.has(e.to))};
+    const maxLane=Math.max(0,...partnerRoutes(nodes,visibleEdges).map(r=>r.lane));
+    for(const n of nodes)n.y=n.y/235*(250+maxLane*24);
+    return {nodes,edges:visibleEdges};
 }
 
 export function createFamilyNetwork(canvas,data) {
@@ -46,17 +81,21 @@ export function createFamilyNetwork(canvas,data) {
             }
             previousPositions=new Map(network.nodes.map(n=>[n.id,{x:n.x,y:n.y}]));
             const edgeKey=e=>`${e.kind}:${e.from}:${e.to}`;
+            const routes=partnerRoutes(network.nodes,network.edges),routeByKey=new Map(routes.map(r=>[edgeKey(r.edge),r]));
             const paths=links.selectAll('path.link').data(network.edges,edgeKey).join('path');
             paths.each(function(e){const a=byId.get(e.from),b=byId.get(e.to),parent=e.kind==='parent';
                 const path=d3.select(this).attr('class','link'+(e.kind==='spouse'?' link-spouse':''))
-                    .attr('d',parent?`M${a.x},${a.y+164} V${(a.y+164+b.y)/2} H${b.x} V${b.y}`:`M${a.x},${a.y+80} L${b.x},${b.y+80}`)
+                    .attr('d',parent?`M${a.x},${a.y+164} V${(a.y+164+b.y)/2} H${b.x} V${b.y}`:routeByKey.get(edgeKey(e)).path)
                     .attr('fill','none').attr('stroke',parent?'#8c9b93':'#b49769').attr('stroke-width',2).attr('stroke-dasharray',parent?null:'6 4');
                 e.source={data:{id:e.from}};e.target={data:{id:e.to}};e.spouse=e.kind==='spouse';
-                path.selectAll('title').data([e]).join('title').text(parent?'Progenitor → hijo/a':e.label);
+                path.selectAll('title').data([e]).join('title').text(parent?'Progenitor → hijo/a':`${a.person.name} — ${b.person.name}: ${e.label}`);
             });
-            links.selectAll('text').data(network.edges.filter(e=>e.kind==='declared'),edgeKey).join('text')
-                .attr('x',e=>(byId.get(e.from).x+byId.get(e.to).x)/2).attr('y',e=>(byId.get(e.from).y+byId.get(e.to).y)/2+70)
-                .attr('text-anchor','middle').attr('font-size',11).text(e=>e.label+' (declarado)');
+            links.selectAll('text').data(routes,r=>edgeKey(r.edge)).join('text').attr('class','partner-link-label')
+                .attr('x',r=>(r.x1+r.x2)/2).attr('y',r=>r.y-5)
+                .attr('text-anchor','middle').attr('font-size',11).text(r=>r.edge.label);
+            links.selectAll('circle.partner-endpoint').data(routes.flatMap(r=>[
+                {key:edgeKey(r.edge)+':a',x:r.x1,y:r.y1},{key:edgeKey(r.edge)+':b',x:r.x2,y:r.y2}
+            ]),p=>p.key).join('circle').attr('class','partner-endpoint').attr('cx',p=>p.x).attr('cy',p=>p.y).attr('r',3).attr('fill','#4a8cc8');
             const cardData=network.nodes.map(n=>({...n,data:{id:n.id,data:{person:n.person}}}));
             const card=cards.selectAll('foreignObject.card_cont').data(cardData,n=>n.id).join(enter=>{
                 const created=enter.append('foreignObject').attr('class','card_cont').attr('width',184).attr('height',176);
@@ -66,7 +105,7 @@ export function createFamilyNetwork(canvas,data) {
             if(options.tree_position!=='inherit'){
                 const width=canvas.clientWidth||1000,height=canvas.clientHeight||650;
                 let scale=.8,x=width/2,y=height/2;
-                if(options.tree_position==='fit'&&network.nodes.length){const minX=Math.min(...network.nodes.map(n=>n.x))-110,maxX=Math.max(...network.nodes.map(n=>n.x))+110,minY=Math.min(...network.nodes.map(n=>n.y))-20,maxY=Math.max(...network.nodes.map(n=>n.y))+190;scale=Math.min(1,width/(maxX-minX+60),height/(maxY-minY+60));x=width/2-(minX+maxX)/2*scale;y=height/2-(minY+maxY)/2*scale;}
+                if(options.tree_position==='fit'&&network.nodes.length){const minX=Math.min(...network.nodes.map(n=>n.x))-110,maxX=Math.max(...network.nodes.map(n=>n.x))+110,minY=Math.min(...network.nodes.map(n=>n.y),...routes.map(r=>r.y-18))-20,maxY=Math.max(...network.nodes.map(n=>n.y))+190;scale=Math.min(1,width/(maxX-minX+60),height/(maxY-minY+60));x=width/2-(minX+maxX)/2*scale;y=height/2-(minY+maxY)/2*scale;}
                 else {const n=byId.get(center);if(n){x-=n.x*scale;y-=(n.y+82)*scale;}}
                 svg.call(zoom.transform,d3.zoomIdentity.translate(x,y).scale(scale));
             }
