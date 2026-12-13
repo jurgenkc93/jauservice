@@ -97,6 +97,7 @@ return [
 
     'cipher' => 'AES-256-CBC',
 
+    // Coolify injects the existing key at runtime. Never generate or hardcode a deployment key here.
     'key' => env('APP_KEY'),
 
     'previous_keys' => [
