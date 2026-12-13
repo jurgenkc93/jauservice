@@ -8,6 +8,8 @@ Los cambios confirmados de personas, historias, documentos, negocios, productos,
 
 Los comandos de instalación/operación habituales (`migrate`, `migrate:status`, `db:seed`, `app:database-check`, cachés de configuración, rutas y vistas) registran inicio y salida. No se copian sus argumentos.
 
+La preparación automática `app:production-prepare` registra también `deployment.prepare.started`, `deployment.prepare.completed`, `deployment.prepare.failed` y el bloqueo de un despliegue concurrente. Los datos de conexión y la clave no se imprimen; la imagen se detiene si esa preparación falla.
+
 La bitácora utiliza una lista explícita de metadatos permitidos. No copia cuerpos de solicitudes/respuestas, contraseñas, cookies, cabeceras, correo, nombres, textos de historias, archivos, importes, SQL, tokens de invitación ni parámetros de URL. Se guarda el patrón `api/invitations/{token}/accept`, nunca el token real. Los errores estándar de Laravel continúan en el canal habitual; la bitácora de flujos es un canal separado.
 
 ## Dónde consultar
@@ -48,7 +50,9 @@ Blade usa `asset()` para los archivos bajo `public/`, sin incluir `/public/` en 
 
 En local se verificó el host y puerto reales (`http://127.0.0.1:8000`). También se verificó con una petición de proxy simulada que el dominio `jauservice.com` genera recursos HTTPS y que una cabecera `X-Forwarded-Host` ajena no cambia su host.
 
-Para Coolify configura **`TRUSTED_PROXIES` con la IP o CIDR real de su proxy**. El valor vacío no confía en cabeceras reenviadas. La aplicación reconoce el protocolo/puerto reenviados únicamente desde esos proxies; no confía en `X-Forwarded-Host`. Mantén `APP_URL=https://jauservice.com`. No definas `ASSET_URL` salvo que uses deliberadamente otro servidor de recursos. Después de cambiar variables ejecuta `php artisan config:cache` en el contenedor final. La IP real, TLS, volúmenes y configuración del despliegue de Coolify no pueden verificarse desde la copia local.
+La regresión de contenido mixto se cubre además **sin proxy confiable ni cabeceras reenviadas**: con `APP_ENV=production` y `APP_URL=https://jauservice.com`, el middleware `PublicUrlScheme` fuerza HTTPS en los recursos y enlaces generados aunque el contenedor reciba HTTP. También normaliza un `ASSET_URL` HTTP a HTTPS en ese caso. El entorno local HTTP conserva su esquema y puerto. Este respaldo no sustituye configurar el proxy real para que Laravel reconozca correctamente el origen de la petición.
+
+Para Coolify configura **`TRUSTED_PROXIES` con la IP o CIDR real de su proxy**. El valor vacío no confía en cabeceras reenviadas. La aplicación reconoce el protocolo/puerto reenviados únicamente desde esos proxies; no confía en `X-Forwarded-Host`. Mantén `APP_URL=https://jauservice.com`; el ejemplo también declara `ASSET_URL=https://jauservice.com`, que puedes cambiar si utilizas un servidor HTTPS de recursos distinto. Después de cambiar variables ejecuta `php artisan config:clear`, `php artisan view:clear` y `php artisan config:cache` en el contenedor final. La IP real, TLS, volúmenes y configuración del despliegue de Coolify no pueden verificarse desde la copia local.
 
 ## Verificación
 

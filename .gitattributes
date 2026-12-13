@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+Dockerfile text eol=lf
+docker/*.sh text eol=lf
+docker/*.conf text eol=lf
+docker/*.ini text eol=lf

@@ -1,5 +1,21 @@
 # Verificación de integración
 
+## Separación de entornos y preparación automática
+
+Se añadió una imagen de producción con arranque separado del XAMPP local: `Dockerfile`, `.dockerignore`, configuración Apache/PHP y `docker/entrypoint.sh`. El contenedor limpia su caché de configuración y ejecuta `app:production-prepare` antes de arrancar Apache. El comando exige producción y MySQL tanto en las variables actuales como en la configuración activa, valida URLs, clave, directorios y conexión, serializa preparaciones con un bloqueo MySQL y aplica solo migraciones pendientes, `KinshipTypeSeeder` y cachés de ejecución. No se genera una clave ni se copia `.env`/SQLite a la imagen.
+
+Pasaron **29 pruebas y 904 aserciones** con SQLite aislado. En MySQL 8.4.13 pasó también la suite completa y la prueba independiente `tests/production-prepare.php` sobre una base vacía dedicada: primer esquema, 185 parentescos y cero usuarios de ejemplo; repetición conservando la clave y datos de un usuario/negocio de prueba; bloqueo ante preparación concurrente; rechazo de una configuración SQLite y recuperación tras limpiar la caché. Los scripts rechazaron también arranques locales y SQLite antes de ejecutar comandos de preparación.
+
+Se validaron la sintaxis del entrypoint y el YAML/pasos shell de `.github/workflows/ci.yml`; las 38 referencias públicas siguen siendo válidas. El workflow incorpora las suites de ambos motores, construcción de imagen y prueba de arranque/recreación del contenedor con volumen privado.
+
+**Límite de verificación:** Docker no está instalado en este equipo, por lo que no se ejecutó aquí `docker build` ni la prueba del contenedor Linux; esos pasos quedan incluidos en CI y aún deben ejecutarse allí. Tampoco se modificó el panel de Coolify ni se publicó un despliegue. Para activarlo hay que publicar los cambios de `main`, seleccionar Dockerfile/puerto 80, configurar el volumen y habilitar el disparador del panel. Se documentó que Auto Deploy nativo no espera los checks de GitHub. El `.env` y el SQLite locales quedaron intactos y no se migraron en esta tarea. Consulta [los ajustes concretos](deployment.md).
+
+## Corrección posterior de contenido mixto
+
+Se reprodujo el escenario reportado: una petición HTTP recibida por el contenedor con `APP_ENV=production`, `APP_URL=https://jauservice.com` y ningún proxy confiable. `PublicUrlScheme` fuerza HTTPS para recursos, enlaces y telemetría en ese entorno, y normaliza un origen `ASSET_URL` HTTP a HTTPS. Se añadió la lectura de `ASSET_URL` a `config/app.php`. La prueba recorre cinco páginas públicas y mantiene la comprobación de HTTP/puerto en local. El ejemplo de producción incluye `ASSET_URL=https://jauservice.com`.
+
+Después de la corrección pasaron **27 pruebas y 892 aserciones con SQLite aislado**, además de la comprobación estática de las 38 dependencias públicas. No se repitió MySQL para este cambio de generación de URLs. El sitio de producción no se pudo consultar mediante la herramienta web; no se afirma haber desplegado ni verificado la corrección en el contenedor real. Hay que publicar esta versión y reconstruir la caché con las variables de ejecución de Coolify. El `.env` local y la `APP_KEY` existente no se modificaron.
+
 Actualización del 13 de diciembre de 2026: logs de flujos, privacidad y recursos públicos. Se conserva debajo el detalle de los respaldos y pruebas de la integración anterior.
 
 Trabajo realizado en `main`, conservando los cambios locales preexistentes. No se publicó ni se trasladaron datos locales a producción.

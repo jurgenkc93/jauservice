@@ -1,0 +1,154 @@
+name: Application checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-only
+          MYSQL_DATABASE: jauservice_test
+          MYSQL_USER: jauservice_test
+          MYSQL_PASSWORD: ci-tests-only
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root -pci-root-only"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      # Ephemeral test key only. Production receives its own existing key from Coolify.
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      DB_URL: ''
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      AUDIT_LOG_CHANNELS: 'null'
+      TEST_DB_DATABASE: jauservice_test
+      TEST_DB_HOST: 127.0.0.1
+      TEST_DB_PORT: '3306'
+      TEST_DB_USERNAME: jauservice_test
+      TEST_DB_PASSWORD: ci-tests-only
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, pdo_sqlite, intl, zip, mbstring
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Verify first production startup and repeatability on isolated MySQL
+        run: php tests/production-prepare.php
+      - name: SQLite application suite
+        run: php artisan test
+      - name: MySQL application suite
+        run: php tests/run-mysql.php
+      - name: Install test tools outside the application
+        run: |
+          npm install --prefix /tmp/jauservice-test-tools --no-save --package-lock=false jsdom
+          echo "NODE_PATH=/tmp/jauservice-test-tools/node_modules" >> "$GITHUB_ENV"
+      - name: Browser logic and public resource references
+        run: |
+          set -e
+          for file in collaboration-ui.cjs prototype.cjs profile-photo.cjs family-dates.cjs business-sales.cjs family-demo.mjs family-network.mjs family-filters.mjs image-lossless.mjs public-assets.cjs; do
+            node "tests/$file"
+          done
+          sh -n docker/entrypoint.sh
+
+  production-image:
+    needs: application
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+    steps:
+      - uses: actions/checkout@v6
+      - name: Create fake local artifacts that must not enter the production image
+        run: |
+          printf 'LOCAL_SECRET_MUST_NOT_SHIP=true\n' > .env
+          printf 'LOCAL_SQLITE_MUST_NOT_SHIP' > database/docker-context-leak.sqlite
+      - run: docker build --tag jauservice-ci .
+      - name: Verify image isolation and production-only startup
+        run: |
+          docker run --rm --entrypoint sh jauservice-ci -c 'test ! -f /app/.env && test ! -f /app/database/docker-context-leak.sqlite && test ! -d /app/tmp && php -m | grep -q pdo_mysql'
+          if docker run --rm -e APP_ENV=local jauservice-ci; then
+            echo 'Production image incorrectly allowed local startup'; exit 1
+          fi
+          if docker run --rm -e APP_ENV=production -e DB_CONNECTION=sqlite jauservice-ci; then
+            echo 'Production image incorrectly allowed SQLite'; exit 1
+          fi
+      - name: First deployment and redeployment with persistent storage
+        run: |
+          set -eu
+          docker network create jauservice-ci
+          docker volume create jauservice-ci-private
+          docker run -d --name jauservice-ci-db --network jauservice-ci --network-alias mysql \
+            -e MYSQL_ROOT_PASSWORD=ci-root-only -e MYSQL_DATABASE=jauservice_ci \
+            -e MYSQL_USER=jauservice_ci -e MYSQL_PASSWORD=ci-tests-only \
+            --health-cmd='mysqladmin ping -h 127.0.0.1 -u root -pci-root-only' \
+            --health-interval=2s --health-timeout=5s --health-retries=60 mysql:8.4
+          for attempt in $(seq 1 60); do
+            if [ "$(docker inspect --format='{{.State.Health.Status}}' jauservice-ci-db)" = healthy ]; then break; fi
+            sleep 2
+          done
+          start_app() {
+            docker run -d --name jauservice-ci-app --network jauservice-ci -p 127.0.0.1:18080:80 \
+              --mount type=volume,src=jauservice-ci-private,dst=/app/storage/app/private \
+              -e APP_ENV=production -e APP_DEBUG=false -e APP_KEY \
+              -e APP_URL=https://jauservice.com -e ASSET_URL=https://jauservice.com \
+              -e DB_CONNECTION=mysql -e DB_HOST=mysql -e DB_PORT=3306 \
+              -e DB_DATABASE=jauservice_ci -e DB_USERNAME=jauservice_ci -e DB_PASSWORD=ci-tests-only \
+              -e CACHE_STORE=database -e SESSION_DRIVER=database jauservice-ci
+          }
+          wait_app() {
+            for attempt in $(seq 1 90); do
+              if curl --fail --silent http://127.0.0.1:18080/up > /dev/null; then return 0; fi
+              sleep 2
+            done
+            docker logs jauservice-ci-app
+            return 1
+          }
+          start_app
+          wait_app
+          curl --fail --silent -H 'Host: jauservice.com' http://127.0.0.1:18080/ > /tmp/jauservice-page.html
+          grep -q 'src="https://jauservice.com/js/workspace.js"' /tmp/jauservice-page.html
+          curl --fail --silent http://127.0.0.1:18080/js/workspace.js > /dev/null
+          curl --fail --silent http://127.0.0.1:18080/css/workspace.css > /dev/null
+          test "$(docker exec jauservice-ci-db mysql -u jauservice_ci -pci-tests-only -N jauservice_ci -e 'SELECT COUNT(*) FROM users' 2>/dev/null)" = 0
+          test "$(docker exec jauservice-ci-db mysql -u jauservice_ci -pci-tests-only -N jauservice_ci -e 'SELECT COUNT(*) FROM kinship_types' 2>/dev/null)" = 185
+          docker exec jauservice-ci-app sh -c 'printf preserved > storage/app/private/persistence-test'
+          docker rm -f jauservice-ci-app
+          start_app
+          wait_app
+          test "$(docker exec jauservice-ci-app cat storage/app/private/persistence-test)" = preserved
+          test "$(docker exec jauservice-ci-db mysql -u jauservice_ci -pci-tests-only -N jauservice_ci -e 'SELECT COUNT(*) FROM kinship_types' 2>/dev/null)" = 185
+      - name: Container diagnostics
+        if: failure()
+        run: |
+          docker logs jauservice-ci-app 2>/dev/null || true
+          docker logs jauservice-ci-db 2>/dev/null || true
+      - name: Remove disposable CI resources
+        if: always()
+        run: |
+          docker rm -f jauservice-ci-app jauservice-ci-db 2>/dev/null || true
+          docker volume rm jauservice-ci-private 2>/dev/null || true
+          docker network rm jauservice-ci 2>/dev/null || true

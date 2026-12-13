@@ -1,5 +1,9 @@
 # JauService
 
+## Entornos y arranque de producción
+
+Local conserva su `.env` y SQLite y se inicia con `./start-local.ps1`. La imagen `Dockerfile` de producción toma las variables de Coolify y, antes de servir solicitudes, valida la clave y MySQL, aplica migraciones pendientes, carga solo el catálogo y reconstruye las cachés. No genera claves ni copia datos locales. Consulta [la configuración de Dockerfile, volúmenes y Auto Deploy](docs/deployment.md). El repositorio incluye CI para comprobar ambos motores y la imagen; activar el disparador de Coolify sigue siendo un ajuste del panel.
+
 ## Logs y recursos públicos
 
 Los flujos del servidor tienen una bitácora JSON separada en `storage/logs/audit-YYYY-MM-DD.log`, con usuario, resultado, estado y `request_id`, sin copiar datos privados. El navegador reporta acciones y errores sin contenido de formularios. En Coolify se propone `audit_stderr`; configura la IP/CIDR real de `TRUSTED_PROXIES` para reconocer HTTPS. Consulta [logs, configuración y pruebas de CSS/JS/WASM](docs/logging-and-assets.md).

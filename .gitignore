@@ -25,3 +25,4 @@ Thumbs.db
 /.setup/mysql-test/
 /tmp/mysql-test/
 /tmp/browser-test-*/
+/tmp/deploy-test-*/

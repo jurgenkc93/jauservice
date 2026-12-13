@@ -1,5 +1,7 @@
 # SQLite local y MySQL en Coolify
 
+La opción preparada en este repositorio es ahora **Build Pack Dockerfile**: su entrypoint realiza la preparación de producción automáticamente antes de iniciar Apache. Sigue [los ajustes de despliegue y separación de entornos](deployment.md). Los comandos manuales de abajo sirven para diagnóstico o para una imagen distinta; no los dupliques como Post-deployment con este Dockerfile.
+
 La aplicación usa la conexión predeterminada de `config/database.php`, elegida por las variables de Laravel. No hay condiciones por dominio ni cambios de código al desplegar. `DB_URL`, si se define, puede sobrescribir `DB_HOST`, credenciales y base: elimínala si vas a usar las variables individuales.
 
 ## Local: conservar SQLite
@@ -17,6 +19,8 @@ Antes de aplicar nuevas migraciones:
 El comando de respaldo usa `VACUUM INTO`, verifica el original con `quick_check`, abre la copia y ejecuta `integrity_check`. Imprime ruta y SHA256, nunca credenciales. Si falla, detén la actualización. Los respaldos están en `storage/app/private/backups`; cópialos también fuera del equipo. No uses `migrate:fresh`, `db:wipe` ni reemplaces el archivo SQLite.
 
 ## Producción: primera instalación
+
+Si el contenedor recibe HTTP detrás del TLS de Coolify, la aplicación fuerza HTTPS en las URLs generadas cuando `APP_ENV=production` y `APP_URL` comienza con `https://`. Esto cubre scripts, CSS, imágenes, navegación y el endpoint de telemetría, incluso antes de configurar el proxy confiable. Se admite `ASSET_URL`; el ejemplo lo fija en `https://jauservice.com`. Si estaba definido con HTTP, se normaliza a HTTPS en ese entorno. Después de actualizar variables o código, ejecuta en el contenedor final `php artisan config:clear`, `php artisan view:clear` y `php artisan config:cache`, y vuelve a desplegar la versión corregida. Se conserva la `APP_KEY` existente.
 
 Para logs y recursos HTTPS, aplica también las variables de auditoría del ejemplo y configura `TRUSTED_PROXIES` con la IP/CIDR real del proxy de Coolify. La bitácora `audit_stderr` conserva eventos `info` aunque el log general esté en `warning`. No se confía en `X-Forwarded-Host`. Consulta [verificación de logs y recursos](logging-and-assets.md); las pruebas locales simulan el proxy, no comprueban el despliegue real.
 
