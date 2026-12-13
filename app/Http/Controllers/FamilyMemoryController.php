@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\FamilyAccess;
+use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -57,13 +58,14 @@ class FamilyMemoryController extends Controller
             'documents.*.date'=>'nullable|date_format:Y-m-d',
             'documents.*.createdAt'=>'nullable|string|max:50',
         ])->validate();
-        $written = [];
+        $written = []; $auditBefore = ['stories'=>[],'documents'=>[]];
         try {
-            $result = DB::transaction(function () use ($r, $tree, $person, $d, &$written) {
+            $result = DB::transaction(function () use ($r, $tree, $person, $d, &$written, &$auditBefore) {
                 // Serialize first creation and enforce aggregate limits across collaborators.
                 FamilyAccess::person($r, $tree, $person, true);
                 $profile = DB::table('family_profiles')->where('tree_id', $tree)->where('person_id', $person)->first();
                 $old = $profile ? json_decode($profile->content, true) : ['stories'=>[], 'documents'=>[]];
+                $auditBefore = $this->payload($profile,$person);
                 $import = $r->boolean('import');
                 abort_unless($import || (int)($profile->revision ?? 0) === (int)$d['revision'], 409, 'Otro colaborador modificó los recuerdos. Vuelve a abrir la persona.');
                 // Ignore client-provided paths/URLs/size/MIME. Only metadata is accepted.
@@ -115,8 +117,11 @@ class FamilyMemoryController extends Controller
             });
         } catch (\Throwable $e) {
             foreach ($written as $path) Storage::disk('family')->delete($path);
+            Audit::write('family.memories.rolled_back',['tree_id'=>$tree,'person_id'=>$person,'count'=>count($written),'exception_type'=>$e::class],'warning');
             throw $e;
         }
+        foreach (['stories','documents'] as $key) Audit::changes('family.'.$key,$auditBefore[$key],$result[$key],['tree_id'=>$tree,'person_id'=>$person,'revision'=>$result['revision']]);
+        Audit::write('family.assets.saved',['tree_id'=>$tree,'person_id'=>$person,'count'=>count($written)]);
         return response()->json($result);
     }
 

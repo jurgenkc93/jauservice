@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use App\Support\Audit;
+use Illuminate\Support\Facades\Event;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +21,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Event::listen(\Illuminate\Auth\Events\Login::class,fn ($e) => Audit::write('auth.session.started',['actor_id'=>$e->user->id]));
+        Event::listen(\Illuminate\Auth\Events\Failed::class,fn ($e) => Audit::write('auth.credentials.rejected',[], 'warning'));
+        Event::listen(\Illuminate\Auth\Events\Logout::class,function ($e) {
+            request()->attributes->set('audit_actor_id',$e->user?->id);
+            Audit::write('auth.session.ended',['actor_id'=>$e->user?->id]);
+        });
+        $commands = ['migrate','migrate:status','db:seed','app:database-check','config:cache','config:clear','route:cache','route:clear','view:cache'];
+        Event::listen(\Illuminate\Console\Events\CommandStarting::class,function ($e) use ($commands) {
+            if (in_array($e->command,$commands,true)) Audit::write('console.started',['command'=>$e->command]);
+        });
+        Event::listen(\Illuminate\Console\Events\CommandFinished::class,function ($e) use ($commands) {
+            if (in_array($e->command,$commands,true)) Audit::write('console.finished',['command'=>$e->command,'exit_code'=>$e->exitCode],$e->exitCode ? 'error':'info');
+        });
     }
 }

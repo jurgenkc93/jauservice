@@ -18,6 +18,8 @@ El comando de respaldo usa `VACUUM INTO`, verifica el original con `quick_check`
 
 ## Producción: primera instalación
 
+Para logs y recursos HTTPS, aplica también las variables de auditoría del ejemplo y configura `TRUSTED_PROXIES` con la IP/CIDR real del proxy de Coolify. La bitácora `audit_stderr` conserva eventos `info` aunque el log general esté en `warning`. No se confía en `X-Forwarded-Host`. Consulta [verificación de logs y recursos](logging-and-assets.md); las pruebas locales simulan el proxy, no comprueban el despliegue real.
+
 1. Crea un recurso **MySQL** en Coolify y una base/usuario para la aplicación. Conecta la aplicación a la misma red de destino. Toma **el hostname privado de MySQL URL (internal)** del recurso para `DB_HOST`; no uses `localhost` ni publiques el puerto. El nombre exacto lo asigna tu instancia de Coolify.
 2. Carga las variables de `.env.production.example` como variables de ejecución de la aplicación. Completa `DB_PASSWORD` y el resto con los valores del recurso. Genera una clave con `php artisan key:generate --show` y guarda ese valor como `APP_KEY` estable en Coolify. No ejecutes `key:generate` en cada despliegue. No copies el `.env` local.
 3. La imagen necesita PHP 8.2 o posterior, las extensiones de Laravel y **`pdo_mysql`**. Para desarrollo SQLite usa `pdo_sqlite`. Necesita también `fileinfo`, `mbstring`, `openssl`, `ctype`, `dom`, `session`, `tokenizer`, `xml`, `curl` y `filter`. `gd` es opcional: el procesamiento WebP y el recorte siguen en el navegador. Ejecuta `composer check-platform-reqs --no-dev` en la imagen final. Instala dependencias con `composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader`; no uses `composer run setup` para producción.

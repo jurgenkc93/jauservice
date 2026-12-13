@@ -113,9 +113,9 @@ function openPerson(id){$('#modal').close();detailPersonId=Number(id);view='pers
 window.addEventListener('person-details-ready',()=>{if(view==='persona')render()});
 window.addEventListener('popstate',syncPath);
 function modal(title,html){$('#modal-title').textContent=title;$('#modal-body').innerHTML=html;$('#modal').showModal()}
-function toast(text){$('#toast').textContent=text;$('#toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('#toast').style.display='none',4000)}
+function toast(text){window.JauTelemetry?.record('ui.feedback');$('#toast').textContent=text;$('#toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('#toast').style.display='none',4000)}
 async function persistFamily(){await window.JauCollab?.persist(state.people);localStorage.setItem(storageKey,JSON.stringify(state));}
-async function save(){try{if(window.JauSession?.user)await persistFamily();else localStorage.setItem(storageKey,JSON.stringify(state));toast(window.JauSession?.user?'Guardado. El árbol está disponible para sus colaboradores.':'Guardado en este navegador.');$('#modal').close();render();}catch(error){if(window.JauSession?.user&&window.JauCollab){state.people=window.JauCollab.savedPeople;window.JauCollab.refresh().catch(()=>{});}toast(error.message||'No se pudo guardar.');}}
+async function save(){try{if(window.JauSession?.user)await persistFamily();else {localStorage.setItem(storageKey,JSON.stringify(state));window.JauTelemetry?.record('demo.family.saved');}toast(window.JauSession?.user?'Guardado. El árbol está disponible para sus colaboradores.':'Guardado en este navegador.');$('#modal').close();render();}catch(error){if(window.JauSession?.user&&window.JauCollab){state.people=window.JauCollab.savedPeople;window.JauCollab.refresh().catch(()=>{});}toast(error.message||'No se pudo guardar.');}}
 
 function showPerson(id) {
     const p=state.people.find(p=>p.id===id);
@@ -248,7 +248,7 @@ commit(next){
         if(!window.JauBusinessSync)throw new Error('No se pudo cargar el guardado de negocios. Recarga la página.');
         return window.JauBusinessSync.persist(next).then(snapshot=>{for(const key of ['businesses','products','movements','sales','closings'])state[key]=snapshot[key]||[];$('#modal').close();render();});
     }
-    try{localStorage.setItem(storageKey,JSON.stringify(next));}catch{throw new Error('No se pudo guardar. Libera espacio en el navegador e inténtalo otra vez.');}state=next;$('#modal').close();render();
+    try{localStorage.setItem(storageKey,JSON.stringify(next));}catch{throw new Error('No se pudo guardar. Libera espacio en el navegador e inténtalo otra vez.');}state=next;window.JauTelemetry?.record('demo.business.saved');$('#modal').close();render();
 }};
 syncPath();
 if(window.JauSession?.user){document.querySelectorAll('.public-badge').forEach(el=>el.textContent='Cuenta: '+window.JauSession.user.name);document.querySelectorAll('.account small').forEach(el=>el.textContent='Usuario colaborador');document.querySelectorAll('.login-link').forEach(el=>el.textContent='Mi cuenta');}

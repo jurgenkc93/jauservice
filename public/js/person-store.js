@@ -44,7 +44,7 @@ export async function updateProfile(id, change) {
             try { result = request.result || emptyProfile(id); change(result); checkLimits(result); store.put(result); }
             catch (error) { failure = error; tx.abort(); }
         };
-        tx.oncomplete = () => resolve(result);
+        tx.oncomplete = () => {globalThis.JauTelemetry?.record('demo.memories.saved');resolve(result);};
         tx.onabort = tx.onerror = () => reject(failure || tx.error || new Error('No se pudo guardar. Revisa el espacio disponible del navegador.'));
     });
 }

@@ -52,6 +52,26 @@ return [
 
     'channels' => [
 
+        'audit' => [
+            'driver'=>'stack',
+            'channels'=>explode(',', (string) env('AUDIT_LOG_CHANNELS','audit_daily')),
+            'ignore_exceptions'=>false,
+        ],
+        'audit_daily' => [
+            'driver'=>'daily',
+            'path'=>env('AUDIT_LOG_PATH',storage_path('logs/audit.log')),
+            'level'=>env('AUDIT_LOG_LEVEL','info'),
+            'days'=>(int)env('AUDIT_LOG_DAYS',14),
+            'formatter'=>Monolog\Formatter\JsonFormatter::class,
+        ],
+        'audit_stderr' => [
+            'driver'=>'monolog',
+            'handler'=>StreamHandler::class,
+            'handler_with'=>['stream'=>'php://stderr'],
+            'formatter'=>Monolog\Formatter\JsonFormatter::class,
+            'level'=>env('AUDIT_LOG_LEVEL','info'),
+        ],
+
         'stack' => [
             'driver' => 'stack',
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\BusinessProject;
 use App\Models\User;
+use App\Support\Audit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -29,21 +30,27 @@ class BusinessWorkspace
 
     public function save(int $user, array $data, int $revision, string $operation): array
     {
-        return DB::transaction(function () use ($user,$data,$revision,$operation) {
+        $auditBefore=null; $replayed=false;
+        $result=DB::transaction(function () use ($user,$data,$revision,$operation,&$auditBefore,&$replayed) {
             User::whereKey($user)->lockForUpdate()->firstOrFail();
             $ledger = DB::table('business_ledgers')->where('user_id',$user)->first();
             $hash = hash('sha256',json_encode($data));
             if ($ledger && $ledger->operation_id === $operation) {
                 abort_unless(hash_equals($ledger->request_hash,$hash),409,'La operación ya se utilizó con otros datos. Actualiza los negocios.');
+                $replayed=true;
                 return $this->snapshot($user);
             }
             $old = $this->snapshot($user);
+            $auditBefore=$old;
             abort_unless($old['revision'] === $revision,409,'Los negocios cambiaron en otra sesión. Actualiza antes de guardar.');
             $state = $this->validate($data,$old);
             $this->persist($user,$state,$old);
             $this->revision($user,$old['revision']+1,$operation,$hash);
             return $this->snapshot($user);
         });
+        if ($auditBefore) foreach (array_keys(self::TABLES) as $key) Audit::changes('business.'.$key,$auditBefore[$key],$result[$key],['actor_id'=>$user,'revision'=>$result['revision']]);
+        Audit::write('business.workspace.saved',['actor_id'=>$user,'revision'=>$result['revision'],'replayed'=>$replayed]);
+        return $result;
     }
 
     private function revision(int $user,int $revision,?string $operation=null,?string $hash=null): void
@@ -288,10 +295,13 @@ class BusinessWorkspace
                     return ['imported'=>array_map('count',$new),'skipped'=>array_map(fn ($key) => count($fragment[$key])-count($new[$key]),array_keys(self::TABLES))];
                 });
                 foreach (array_keys(self::TABLES) as $i=>$key) { $report['imported'][$key] += $counts['imported'][$key]; $report['skipped'][$key] += $counts['skipped'][$i]; }
+                Audit::write('business.import.committed',['actor_id'=>$user,'count'=>array_sum($counts['imported']),'skipped'=>array_sum($counts['skipped'])]);
             } catch (\Illuminate\Validation\ValidationException $e) {
+                Audit::write('business.import.pending',['actor_id'=>$user,'exception_type'=>$e::class],'warning');
                 $report['pending'][] = ['business'=>$business['name'] ?? 'Sin nombre','message'=>collect($e->errors())->flatten()->first()];
             } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
                 if ($e->getStatusCode() !== 422) throw $e;
+                Audit::write('business.import.pending',['actor_id'=>$user,'status'=>422],'warning');
                 $report['pending'][] = ['business'=>$business['name'] ?? 'Sin nombre','message'=>$e->getMessage()];
             }
         }

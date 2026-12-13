@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Support\FamilyAccess;
 use App\Support\FamilyPeople;
+use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -47,16 +48,20 @@ class FamilyCollaborationController extends Controller
         $this->tree($r,$id);
         $d=$r->validate(['revision'=>'required|integer|min:1','people'=>'required|array|min:1|max:3000']);
         $d['people']=FamilyPeople::validate($d['people']);
-        $revision=DB::transaction(function () use ($d,$id) {
+        $auditBefore=$auditAfter=[];
+        $revision=DB::transaction(function () use ($d,$id,&$auditBefore,&$auditAfter) {
             $current=DB::table('family_trees')->where('id',$id)->lockForUpdate()->first();
             abort_unless((int)$current->revision===(int)$d['revision'],409,'Otro colaborador modificó el árbol. Actualiza antes de guardar.');
             $old=collect(json_decode($current->people,true))->keyBy('id');
+            $auditBefore=$old->values()->all();
             $people=$d['people'];
             foreach($old as $person){abort_if(!empty($person['userId'])&&!collect($people)->contains('id',$person['id']),422,'No se puede eliminar el perfil de un usuario vinculado.');}
             // User/profile bindings are assigned only by invitation acceptance, never by client edits.
             foreach($people as &$person){unset($person['userId']);if(isset($old[$person['id']]['userId']))$person['userId']=$old[$person['id']]['userId'];}unset($person);
+            $auditAfter=$people;
             DB::table('family_trees')->where('id',$id)->update(['people'=>json_encode($people),'revision'=>$current->revision+1,'updated_at'=>now()]);return $current->revision+1;
         });
+        Audit::changes('family.people',$auditBefore,$auditAfter,['tree_id'=>$id,'revision'=>$revision]);
         return response()->json(['revision'=>$revision]);
     }
     public function import(Request $r, int $id)
@@ -120,7 +125,7 @@ class FamilyCollaborationController extends Controller
         $token=Str::random(64);$url=url('/invitaciones/'.$token);
         DB::table('family_invitations')->insert(['tree_id'=>$id,'created_by'=>$r->user()->id,'email'=>$email,'person_id'=>$d['personId']??null,'token_hash'=>hash('sha256',$token),'expires_at'=>now()->addDays(7),'created_at'=>now(),'updated_at'=>now()]);
         $sent=!in_array(config('mail.default'),['log','array']);
-        if($sent){try{Mail::raw("Te invitan a colaborar en {$tree->name}. Inicia sesión con {$email} y acepta aquí: {$url}\nEl enlace vence en 7 días.",fn($m)=>$m->to($email)->subject('Invitación al árbol familiar'));}catch(\Throwable){$sent=false;}}
+        if($sent){try{Mail::raw("Te invitan a colaborar en {$tree->name}. Inicia sesión con {$email} y acepta aquí: {$url}\nEl enlace vence en 7 días.",fn($m)=>$m->to($email)->subject('Invitación al árbol familiar'));}catch(\Throwable $e){$sent=false;Audit::write('family.invitation.delivery_failed',['tree_id'=>$id,'exception_type'=>$e::class],'warning');}}
         return response()->json(['url'=>$url,'emailSent'=>$sent,'message'=>$sent?'Invitación enviada.':'Invitación creada. Copia el enlace y compártelo con esta persona; el envío de correo no está configurado o no estuvo disponible.'],201);
     }
     public function accept(Request $r,string $token)

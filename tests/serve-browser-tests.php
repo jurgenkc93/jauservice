@@ -21,6 +21,8 @@ $settings = [
     'SESSION_DRIVER'=>'database', 'SESSION_COOKIE'=>'jauservice_browser_test', 'SESSION_SECURE_COOKIE'=>'false',
     'CACHE_STORE'=>'array', 'MAIL_MAILER'=>'array', 'BCRYPT_ROUNDS'=>'4', 'QUEUE_CONNECTION'=>'sync',
     'FAMILY_STORAGE_PATH'=>$directory.'/files',
+    'AUDIT_LOG_CHANNELS'=>'audit_daily', 'AUDIT_LOG_PATH'=>$directory.'/audit.log',
+    'AUDIT_LOG_ENABLED'=>'true', 'CLIENT_LOG_ENABLED'=>'true',
 ];
 foreach ($settings as $key=>$value) { putenv($key.'='.$value); $_ENV[$key] = $_SERVER[$key] = $value; }
 require $root.'/vendor/autoload.php';

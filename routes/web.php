@@ -29,6 +29,7 @@ Route::get('/negocios/{business}', $workspace)->whereNumber('business');
 Route::get('/invitaciones/{token}', $workspace)->where('token','[A-Za-z0-9]{64}');
 Route::post('/api/register',[FamilyCollaborationController::class,'register'])->middleware('throttle:10,1');
 Route::post('/api/login',[FamilyCollaborationController::class,'login'])->middleware('throttle:10,1');
+Route::post('/api/telemetry',[\App\Http\Controllers\TelemetryController::class,'store'])->middleware('throttle:30,1');
 Route::middleware('auth')->group(function(){
     Route::get('/api/business-workspace',[BusinessWorkspaceController::class,'show']);
     Route::put('/api/business-workspace',[BusinessWorkspaceController::class,'save']);

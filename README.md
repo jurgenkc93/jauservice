@@ -1,5 +1,9 @@
 # JauService
 
+## Logs y recursos públicos
+
+Los flujos del servidor tienen una bitácora JSON separada en `storage/logs/audit-YYYY-MM-DD.log`, con usuario, resultado, estado y `request_id`, sin copiar datos privados. El navegador reporta acciones y errores sin contenido de formularios. En Coolify se propone `audit_stderr`; configura la IP/CIDR real de `TRUSTED_PROXIES` para reconocer HTTPS. Consulta [logs, configuración y pruebas de CSS/JS/WASM](docs/logging-and-assets.md).
+
 ## SQLite local y MySQL en producción
 
 La conexión se elige con `DB_CONNECTION` y las variables `DB_*`, sin editar código. El `.env` local conserva SQLite y sus datos; `.env.production.example` prepara MySQL para Coolify. Consulta [instalación, respaldo, volúmenes e importación](docs/coolify.md). Para iniciar localmente: `& C:/xampp/php/php.exe artisan serve`.
