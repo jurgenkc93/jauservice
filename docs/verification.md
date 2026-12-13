@@ -1,11 +1,13 @@
-# Verificación del 12 de diciembre de 2026
+# Verificación de integración
+
+Actualización del 13 de diciembre de 2026: logs de flujos, privacidad y recursos públicos. Se conserva debajo el detalle de los respaldos y pruebas de la integración anterior.
 
 Trabajo realizado en `main`, conservando los cambios locales preexistentes. No se publicó ni se trasladaron datos locales a producción.
 
 | Comprobación | SQLite | MySQL |
 | --- | --- | --- |
 | Motor de pruebas | PDO SQLite, `:memory:` y archivo temporal de navegador | MySQL Community Server 8.4.13, actualización 8.4.13.1; driver PDO `mysql` |
-| Suite PHP completa, incluyendo negocios | 17 pruebas, 267 aserciones, aprobadas | Las mismas 17 pruebas y 267 aserciones, aprobadas |
+| Suite PHP completa, incluyendo negocios y logs | 24 pruebas, 459 aserciones, aprobadas | Las mismas 24 pruebas y 459 aserciones, aprobadas |
 | Migraciones | Las siete migraciones, aprobadas | Las mismas siete migraciones, aprobadas |
 | Catálogo repetible | Sin duplicados | Sin duplicados; 185 parentescos |
 | Prueba HTTP y navegador real | Aprobada | Aprobada |
@@ -51,3 +53,15 @@ SHA256 a87d0d853db308d0a881247069982d878587ea74f016a235b259424618811e7d
 ```
 
 El original pasó `quick_check` y la copia `integrity_check`. Después se compararon todas las filas de las 15 tablas anteriores (excepto la tabla de control de migraciones): no cambió ningún registro. El `.env` se conservó y la copia sigue en `main`. La importación de los negocios reales del usuario permanece explícita y no se ejecutó con sus perfiles reales de navegador. El despliegue automático en Coolify continúa pendiente de configuración; no se publicó nada durante esta integración.
+
+## Logs y recursos públicos: 13 de diciembre
+
+Se añadieron bitácora de solicitudes, eventos de dominio posteriores a las transacciones, eventos de autenticación y comandos, y telemetría del navegador. Las pruebas nuevas verifican correlación `X-Request-ID`, actor del cierre de sesión, ausencia de datos privados, rechazo de eventos falsificados, conflictos y reintentos sin anunciar cambios duplicados, fallos 419/429/500, salida de comandos y continuidad de la aplicación si falla el transporte del log. También verifican que los recursos usen el host/puerto local real y HTTPS con un proxy confiable simulado, ignorando `X-Forwarded-Host`.
+
+El total final es **24 pruebas y 459 aserciones** por motor, aprobado en SQLite aislado y MySQL 8.4.13. No se añadieron migraciones ni se modificó el `.env` local en esta actualización.
+
+`tests/public-assets.cjs` encontró **38 dependencias locales** de CSS/JS/imagen/WASM. Todas existen dentro de `public/`; la única referencia externa identificada es el CSS opcional de fuentes de Google. `tests/browser-public-assets.cjs` pasó con servidores de prueba SQLite y MySQL: las 38 dependencias respondieron HTTP 200 con tipos MIME correctos, se cargaron cinco páginas sin fallos locales inesperados y el worker procesó una imagen con WebP. Los errores sintéticos de JavaScript, promesa, API y recurso faltante produjeron telemetría aceptada sin incluir textos privados. Se corrigió una carrera de CSRF al cerrar sesión esperando los lotes de logs pendientes antes de rotar la sesión, con una espera limitada.
+
+Pasaron los recorridos completos de árbol y negocios en Chrome → Edge en ambos motores. También pasaron las nueve pruebas JavaScript anteriores y la validación estática de recursos. Se verificó el cacheado de rutas y se limpió después. Las pruebas usan directorios separados para bases, adjuntos y logs; no usan las cuentas ni el perfil real del navegador del usuario.
+
+Los logs locales de operaciones quedan en `storage/logs/audit-YYYY-MM-DD.log`; el ejemplo de producción los envía como JSON a stderr. El HTTPS del proxy se probó por simulación; todavía hay que configurar en el despliegue real `TRUSTED_PROXIES` con su IP/CIDR. No se verificó ni publicó un despliegue real de Coolify. Consulta [configuración y límites de los logs](logging-and-assets.md).
