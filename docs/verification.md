@@ -1,5 +1,17 @@
 # Verificación de integración
 
+## Roles de usuario y administrador
+
+Se agregó `users.is_admin`, falso por defecto y excluido de asignación masiva. Registro público y cuentas existentes son usuarios normales. El árbol y las funciones de cuenta/invitación siguen disponibles para ambos roles; vista general financiera, negocios, movimientos y todas las API financieras requieren administrador. Los menús se adaptan al rol y la sesión HTML de un usuario normal omite los datos financieros. El rol no elude la privacidad entre cuentas ni las membresías del árbol.
+
+`app:admin` promueve cuentas existentes sin cambiar contraseñas o datos, o crea una nueva con su árbol mediante contraseña oculta y confirmada. Se reutiliza la creación transaccional de cuentas del registro público. Instrucciones en [roles](roles.md).
+
+Pasaron **35 pruebas PHP y 936 aserciones en cada motor**, SQLite aislado y MySQL 8.4.13 aislado. Incluyen acceso prohibido en todas las páginas/API financieras para usuarios normales, registro sin escalada de privilegios, acceso de ambos roles al árbol, aislamiento entre administradores y creación/promoción idempotente. Pasaron las pruebas JavaScript afectadas de colaboración, formularios familiares y finanzas, y las 38 referencias públicas.
+
+La prueba de navegador `browser-roles.cjs` pasó con ambos motores: menú de familia para usuarios normales, 403 financiero y menú completo para administradores. La prueba de finanzas e imagen con Chrome → cierre de sesión → Edge se repitió con SQLite y administradores creados por el comando en la base aislada. La prueba de navegador de finanzas sobre MySQL de la sección anterior corresponde a la versión previa a los roles; no se repitió ese recorrido completo en esta tarea.
+
+Se respaldó y abrió correctamente el SQLite local antes de aplicar la migración aditiva del rol. `quick_check` pasó después. No se modificó `.env`, no se promovieron cuentas reales ni se desplegó esta versión en Coolify. Para recuperar acceso financiero de una cuenta existente hay que promoverla explícitamente en el entorno correspondiente.
+
 ## Espacio privado y fotografías de negocios
 
 La vista general, familia, negocios, movimientos y detalles requieren sesión. Los detalles verifican pertenencia al árbol activo o cuenta y rechazan registros ajenos con 404. La interfaz carga únicamente datos del servidor; se retiraron los registros ficticios y la fecha fija del dashboard. El antiguo ejemplo genealógico está en `tests/fixtures`, fuera de los recursos públicos. Las copias previas del navegador siguen disponibles para importación explícita.

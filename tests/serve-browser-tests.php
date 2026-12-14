@@ -30,6 +30,12 @@ $app = require $root.'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 Illuminate\Support\Facades\Artisan::call('migrate', ['--force'=>true]);
 Illuminate\Support\Facades\Artisan::call('db:seed', ['--class'=>'KinshipTypeSeeder', '--force'=>true]);
+$accounts=['adminEmail'=>'admin-'.bin2hex(random_bytes(6)).'@example.com','otherAdminEmail'=>'admin-'.bin2hex(random_bytes(6)).'@example.com'];
+foreach($accounts as $email){
+    $app->make(\App\Services\CreateAccount::class)->create('Administrador de prueba',$email,'MiClaveSegura2026');
+    Illuminate\Support\Facades\Artisan::call('app:admin',['email'=>$email]);
+}
+file_put_contents($root.'/tmp/browser-test-accounts.json',json_encode($accounts));
 echo 'Isolated browser server: '.$settings['DB_CONNECTION'].' '.$database.PHP_EOL;
 $process = proc_open([PHP_BINARY, '-d', 'upload_tmp_dir='.$directory.'/uploads', '-d', 'upload_max_filesize=20M', '-d', 'post_max_size=800M', '-d', 'max_file_uploads=38',
     '-S', '127.0.0.1:18080', '-t', $root.'/public', $root.'/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php'],

@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const {JSDOM}=require('jsdom');
 const dom=new JSDOM(`<nav>${['inicio','familia','negocios','movimientos'].map(p=>`<a href="/${p==='inicio'?'':p}" data-page="${p}"></a>`).join('')}</nav><a class="login-link" href="/login"></a><span id="breadcrumb"></span><main id="app"></main><dialog id="modal"><h2 id="modal-title"></h2><div id="modal-body"></div></dialog><div id="toast"></div>`,{url:'http://localhost/negocios',runScripts:'outside-only'});
 const w=dom.window;
-w.JauSession={user:{id:1,name:'Cuenta de prueba'},people:[],business:structuredClone(require('./fixtures/workspace.json'))};
+w.JauSession={user:{id:1,name:'Cuenta de prueba',isAdmin:true},people:[],business:structuredClone(require('./fixtures/workspace.json'))};
 w.structuredClone=structuredClone;
 w.scrollTo=()=>{};w.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};w.HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');};
 for(const file of ['public/js/family-dates.js','public/js/family-registration.js','public/vendor/jspdf/jspdf.umd.min.js','public/js/business-sales.js','public/js/business-closings.js','public/js/workspace.js'])w.eval(fs.readFileSync(file,'utf8'));

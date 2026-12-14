@@ -19,7 +19,7 @@ class BusinessImageTest extends TestCase
         Storage::fake('business');
         foreach(['/','/familia','/familia/1','/negocios','/negocios/1','/movimientos'] as $path)$this->get($path)->assertRedirect('/login');
         $this->getJson('/api/businesses/1/image')->assertUnauthorized();
-        $owner=User::factory()->create();$this->actingAs($owner);
+        $owner=User::factory()->create(['is_admin'=>true]);$this->actingAs($owner);
         $state=['businesses'=>[['id'=>1,'name'=>'Real','type'=>'Negocio','description'=>'','icon'=>'R']],'products'=>[],'sales'=>[],'movements'=>[],'closings'=>[]];
         app(BusinessWorkspace::class)->save($owner->id,$state,0,(string)Str::uuid());
         $saved=$this->post('/api/businesses/1/image',['revision'=>1,'image'=>$this->image()],['Accept'=>'application/json'])->assertOk()->assertJsonPath('revision',2)->json();
@@ -31,7 +31,7 @@ class BusinessImageTest extends TestCase
         $this->post('/api/businesses/1/image',['revision'=>3,'image'=>$this->image()],['Accept'=>'application/json'])->assertOk();
         $this->assertCount(1,Storage::disk('business')->allFiles());$this->get($url)->assertNotFound();
         $current=$this->getJson('/api/business-workspace')->json('businesses.0.imageUrl');
-        $this->actingAs(User::factory()->create())->get($current)->assertNotFound();
+        $this->actingAs(User::factory()->create(['is_admin'=>true]))->get($current)->assertNotFound();
         $this->get('/negocios/1')->assertNotFound();
         $this->post('/api/businesses/1/image',['revision'=>4,'image'=>$this->image()],['Accept'=>'application/json'])->assertNotFound();
         $this->actingAs($owner)->get($current)->assertOk();

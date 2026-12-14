@@ -8,7 +8,7 @@ use Tests\TestCase;
 class PublicAssetUrlsTest extends TestCase
 {
     use RefreshDatabase;
-    protected function setUp(): void { parent::setUp(); $this->actingAs(\App\Models\User::factory()->create()); }
+    protected function setUp(): void { parent::setUp(); $this->actingAs(\App\Models\User::factory()->create(['is_admin'=>true])); }
 
     private function assetUrls(string $html): array
     {

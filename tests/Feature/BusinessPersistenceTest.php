@@ -16,7 +16,7 @@ class BusinessPersistenceTest extends TestCase
     private function account(string $email='business@example.com'): User
     {
         $this->postJson('/api/register',['name'=>'Propietario','email'=>$email,'password'=>'MiClaveSegura2026','password_confirmation'=>'MiClaveSegura2026'])->assertCreated();
-        return User::where('email',$email)->firstOrFail();
+        $user=User::where('email',$email)->firstOrFail();$user->forceFill(['is_admin'=>true])->save();$this->actingAs($user);return $user;
     }
 
     private function base(): array
@@ -64,7 +64,7 @@ class BusinessPersistenceTest extends TestCase
             ->assertJsonPath('movements.0.amount',24.68)->assertJsonPath('products.0.priceCents',1999);
         $this->getJson('/api/business-sales/sale-1')->assertOk()->assertJsonPath('totalCents',2468);
         $this->get('/negocios/1')->assertOk()->assertSee('business-persistence.js');
-        $stranger=User::factory()->create();
+        $stranger=User::factory()->create(['is_admin'=>true]);
         DB::table('family_members')->insert(['tree_id'=>DB::table('family_trees')->value('id'),'user_id'=>$stranger->id,'role'=>'collaborator','created_at'=>now(),'updated_at'=>now()]);
         $this->actingAs($stranger)->getJson('/api/business-workspace')->assertOk()->assertJsonCount(0,'businesses')->assertJsonCount(0,'sales');
         $this->getJson('/api/business-sales/sale-1')->assertNotFound();

@@ -76,6 +76,7 @@ class FlowLoggingTest extends TestCase
     public function test_domain_events_are_written_after_commits_and_failed_mutations_have_no_success_event(): void
     {
         $this->postJson('/api/register',['name'=>'Owner','email'=>'owner@example.com','password'=>'MiClaveSegura2026','password_confirmation'=>'MiClaveSegura2026'])->assertCreated();
+        $admin=\App\Models\User::where('email','owner@example.com')->firstOrFail();$admin->forceFill(['is_admin'=>true])->save();$this->actingAs($admin);
         $state=['businesses'=>[['id'=>1,'name'=>'Private business','description'=>'Private description','type'=>'Negocio','icon'=>'▦']],
             'products'=>[],'sales'=>[],'movements'=>[],'closings'=>[]];
         $body=['revision'=>0,'operationId'=>(string)Str::uuid(),'state'=>$state];

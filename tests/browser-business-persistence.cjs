@@ -1,14 +1,15 @@
 // Only run against tests/serve-browser-tests.php (isolated DB, port 18080).
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright-core');
-const base='http://127.0.0.1:18080',password='MiClaveSegura2026',email=`finances-${Date.now()}@example.com`;
+const accounts=JSON.parse(require('fs').readFileSync('tmp/browser-test-accounts.json','utf8'));
+const base='http://127.0.0.1:18080',password='MiClaveSegura2026',email=accounts.adminEmail;
 const chrome=process.env.TEST_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const edge=process.env.TEST_EDGE||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-async function register(page,address){
-    await page.goto(base+'/login');await page.locator('details.account-register summary').click();
-    const f=page.locator('#account-register');
-    for(const [key,value] of Object.entries({name:'Mi cuenta financiera',email:address,password,password_confirmation:password}))await f.locator(`[name=${key}]`).fill(value);
-    await f.locator('button').click();await page.waitForURL('**/familia');
+async function loginAdmin(page,address){
+    await page.goto(base+'/login');
+    await page.locator('#account-login [name=email]').fill(address);
+    await page.locator('#account-login [name=password]').fill(password);
+    await page.locator('#account-login button').click();await page.waitForURL('**/familia');
 }
 async function snapshot(page){return page.evaluate(async()=>{const r=await fetch('/api/business-workspace',{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('Cannot read business workspace');return r.json();});}
 async function submit(page,form){await page.locator(form+' button').click();await page.waitForFunction(()=>!document.querySelector('dialog[open]'));}
@@ -25,7 +26,7 @@ async function importData(page){
         first=await chromium.launch({executablePath:chrome,headless:true});
         const context=await first.newContext({acceptDownloads:true});page=await context.newPage();page.setDefaultTimeout(15000);
         const errors=[];page.on('pageerror',e=>errors.push(e.message));
-        await register(page,email);await page.goto(base+'/negocios');
+        await loginAdmin(page,email);await page.goto(base+'/negocios');
         await page.locator('[data-action=business]').click();
         await page.locator('#business-form [name=name]').fill('Negocio en servidor');await page.locator('#business-form [name=description]').fill('Prueba de persistencia');
         await submit(page,'#business-form');
@@ -78,7 +79,7 @@ async function importData(page){
         await page.goto(base+'/negocios');await page.getByRole('heading',{name:'Negocio actualizado',exact:true}).waitFor();await page.getByRole('heading',{name:'Negocio importado',exact:true}).waitFor();
         state=await snapshot(page);assert.equal(state.businesses[0].imageUrl,imageUrl);assert.equal((await other.request.get(base+imageUrl)).status(),200);assert.equal(state.sales.length,2);assert.equal(state.movements.length,3);assert.equal(state.products[0].priceCents,3500);assert.equal(state.closings[0].status,'reviewed');
         await page.locator(`[data-open-business="${business}"]`).click();await page.getByRole('button',{name:'Descargar PDF',exact:true}).waitFor();await page.getByText('Producto original',{exact:false}).first().waitFor();
-        const stranger=await second.newContext();const outsider=await stranger.newPage();await register(outsider,'stranger-'+email);await outsider.goto(base+'/negocios');
+        const stranger=await second.newContext();const outsider=await stranger.newPage();await loginAdmin(outsider,accounts.otherAdminEmail);await outsider.goto(base+'/negocios');
         const privateState=await snapshot(outsider);assert.equal((await stranger.request.get(base+imageUrl)).status(),404);assert.equal(privateState.businesses.length,0);assert.equal(privateState.sales.length,0);
         assert.equal((await stranger.request.get(base+'/api/business-sales/'+sale.id,{headers:{Accept:'application/json'}})).status(),404);
         assert.deepEqual(errors,[]);

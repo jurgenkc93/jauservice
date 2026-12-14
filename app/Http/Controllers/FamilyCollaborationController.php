@@ -18,13 +18,7 @@ class FamilyCollaborationController extends Controller
     {
         $r->merge(['email'=>strtolower(trim((string)$r->input('email')))]);
         $d=$r->validate(['name'=>'required|string|max:100','email'=>'required|email|max:254|unique:users,email','password'=>'required|string|min:10|max:128|confirmed']);
-        $user=DB::transaction(function () use ($d) {
-            $u=User::create(['name'=>$d['name'],'email'=>strtolower($d['email']),'password'=>$d['password']]);
-            $person=['id'=>1,'name'=>$u->name,'givenNames'=>$u->name,'relation'=>'Yo','userId'=>$u->id,'email'=>$u->email,'sex'=>'','birth'=>'','death'=>'','deceased'=>false,'mother'=>0,'father'=>0,'spouses'=>[]];
-            $id=DB::table('family_trees')->insertGetId(['name'=>'Familia de '.$u->name,'owner_id'=>$u->id,'people'=>json_encode([$person]),'created_at'=>now(),'updated_at'=>now()]);
-            DB::table('family_members')->insert(['tree_id'=>$id,'user_id'=>$u->id,'role'=>'owner','created_at'=>now(),'updated_at'=>now()]);
-            return $u;
-        });
+        $user=app(\App\Services\CreateAccount::class)->create($d['name'],$d['email'],$d['password']);
         Auth::login($user);$r->session()->regenerate();return response()->json(['ok'=>true],201);
     }
     public function login(Request $r)

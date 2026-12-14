@@ -25,4 +25,5 @@ Thumbs.db
 /.setup/mysql-test/
 /tmp/mysql-test/
 /tmp/browser-test-*/
+/tmp/browser-test-accounts.json
 /tmp/deploy-test-*/
