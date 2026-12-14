@@ -1,6 +1,6 @@
 @php
-    $shareTitle = 'JauService · Familia y proyectos';
-    $shareDescription = 'Conserva tu historia familiar y organiza tus proyectos, negocios y finanzas en un espacio privado.';
+    $shareTitle = 'JauService';
+    $shareDescription = 'Bienvenido a JauService.';
     $shareUrl = rtrim(url('/'), '/').'/';
     $shareImage = asset('img/jauservice-logo.png');
 @endphp
@@ -26,9 +26,9 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1312">
 <meta property="og:image:height" content="1199">
-<meta property="og:image:alt" content="JauService: una casa con un árbol y raíces">
+<meta property="og:image:alt" content="JauService">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="{{ $shareTitle }}">
 <meta name="twitter:description" content="{{ $shareDescription }}">
 <meta name="twitter:image" content="{{ $shareImage }}">
-<meta name="twitter:image:alt" content="JauService: una casa con un árbol y raíces">
+<meta name="twitter:image:alt" content="JauService">
