@@ -25,6 +25,12 @@ const base='http://127.0.0.1:18080';
             if(file.endsWith('.wasm'))assert.match(type,/application\/wasm/i,file+' MIME');
             assert.ok((await response.body()).length>0,file+' empty response');
         }
+        assert.match(await page.title(),/JauService/);
+        const favicon=await page.locator('link[rel="icon"]').getAttribute('href');
+        assert.equal(favicon,await page.locator('.brand-logo').getAttribute('src'));
+        assert.equal(favicon,await page.locator('meta[property="og:image"]').getAttribute('content'));
+        assert.equal(favicon,await page.locator('meta[name="twitter:image"]').getAttribute('content'));
+        const iconResponse=await context.request.get(favicon);assert.equal(iconResponse.status(),200);assert.match(iconResponse.headers()['content-type'],/image\/png/);
         assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
         const conversion=await page.evaluate(async()=>{
             const canvas=document.createElement('canvas');canvas.width=canvas.height=16;canvas.getContext('2d').fillRect(0,0,16,16);

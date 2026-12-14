@@ -1,5 +1,13 @@
 # Verificación de integración
 
+## Icono de pestaña y metadatos para compartir
+
+El favicon y el icono de inicio usan el mismo PNG del menú lateral (`img/jauservice-logo.png`). El título ahora identifica JauService. Se agregó una parcial con descripción, Open Graph y tarjeta de X/Twitter: título, sitio, descripción, imagen pública con dimensiones reales/tipo/alternativa y URL de portada. Las URLs usan los generadores de Laravel y mantienen HTTPS en producción detrás de Coolify.
+
+La vista previa es genérica; no copia nombres/correos de personas o usuarios, documentos privados, parámetros de consulta ni tokens de invitación. El canonical y `og:url` apuntan a la portada, las invitaciones usan `no-referrer` y la aplicación privada conserva `noindex, nofollow, noarchive`. La imagen puede consultarse sin sesión. No se cambiaron autenticación, base de datos ni `.env`.
+
+Las pruebas de metadatos comprueban el mismo logo en favicon/menú/vista previa, dimensiones PNG, HTTPS y ausencia de datos privados en las etiquetas. La suite completa pasó **63 pruebas y 1354 aserciones con SQLite y MySQL 8.4.13 aislados**. Las 40 referencias públicas siguen siendo válidas; en navegador/SQLite se verificaron el título, el favicon idéntico al logo del menú y la imagen social pública con HTTP 200 y MIME PNG. La publicación real en Coolify y la actualización de cachés de vista previa de cada plataforma siguen pendientes de desplegar esta versión.
+
 ## Superadmin y proporciones de Usuarios
 
 Se agregó Superadmin protegido mediante columna aditiva `is_superadmin`, fuera de asignación masiva. No puede editarse, degradarse, bloquearse ni eliminarse desde Usuarios, ni por un administrador ni por otro Superadmin. El propietario conserva el cambio de datos/contraseña desde Mi cuenta. La promoción/creación se realiza exclusivamente con `app:superadmin`, reutilizando la validación y creación transaccional existentes. `app:admin` conserva los privilegios de un Superadmin. La privacidad de árboles y finanzas continúa por cuenta/membresía.

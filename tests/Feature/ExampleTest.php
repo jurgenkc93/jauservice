@@ -16,7 +16,7 @@ class ExampleTest extends TestCase
     {
         $this->seed(KinshipTypeSeeder::class);
         foreach (['/login'] as $path) {
-            $this->get($path)->assertOk()->assertSee('Raíces')->assertSee('workspace.js')
+            $this->get($path)->assertOk()->assertSee('JauService')->assertSee('workspace.js')
                 ->assertSee('vendor/bootstrap/bootstrap.min.css')
                 ->assertDontSee('js/family-demo.js')->assertDontSee('@vite')->assertDontSee('build/assets');
         }
