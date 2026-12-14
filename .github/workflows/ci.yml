@@ -69,7 +69,7 @@ jobs:
       - name: Browser logic and public resource references
         run: |
           set -e
-          for file in collaboration-ui.cjs prototype.cjs profile-photo.cjs family-dates.cjs business-sales.cjs family-demo.mjs family-network.mjs family-filters.mjs image-lossless.mjs public-assets.cjs; do
+          for file in collaboration-ui.cjs prototype.cjs profile-photo.cjs canvas-cropper.cjs family-dates.cjs business-sales.cjs family-demo.mjs family-network.mjs family-filters.mjs image-lossless.mjs public-assets.cjs; do
             node "tests/$file"
           done
           sh -n docker/entrypoint.sh

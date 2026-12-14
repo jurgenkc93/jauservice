@@ -1,5 +1,13 @@
 # Verificación de integración
 
+## Selección de imagen de negocio mediante canvas
+
+La carga y el reemplazo del negocio ahora permiten elegir el área mediante canvas: arrastre con puntero, zoom, flechas de teclado y restablecimiento. Se carga también la imagen guardada para ajustar su área sin elegir otro archivo. El encuadre 7:3 coincide con el mostrado en tarjetas/detalle y se exporta a PNG de 1400 × 600 sin guías. Archivos inválidos bloquean el guardado y no sustituyen la imagen previa; cierre y envíos duplicados se bloquean durante la petición. Se limpian recursos y se ignoran cargas antiguas cuando se cambia de archivo o se cierra el diálogo.
+
+Pasaron **63 pruebas PHP y 1378 aserciones en SQLite y MySQL 8.4.13 aislados**, la geometría del nuevo recortador, la prueba existente de foto familiar y las 41 referencias públicas. El recortador se incorporó a las comprobaciones JavaScript de CI. En navegador se verificaron píxeles seleccionados realmente guardados (sin guías), arrastre/zoom/teclado, reapertura de la imagen existente, recarga, rechazo de archivo inválido, reemplazo por una foto vertical, eliminación del archivo previo, acceso privado y disposición móvil. Ese recorrido pasó en ambos motores. Sobre MySQL pasó también el recorrido financiero completo con Chrome → cierre de sesión → Edge usando el nuevo formulario de imagen.
+
+La foto principal familiar ya disponía de su propio canvas circular y se conservó. El logo del sitio y sus metadatos no se modificaron en esta tarea. No se aplicaron migraciones ni se tocaron `.env`, datos o imágenes de la base local. Los cambios permanecen en `main` local; falta publicar/desplegar esta versión en Coolify.
+
 ## Icono de pestaña y metadatos para compartir
 
 El favicon y el icono de inicio usan el mismo PNG del menú lateral (`img/jauservice-logo.png`). El título ahora identifica JauService. Se agregó una parcial con descripción, Open Graph y tarjeta de X/Twitter: título, sitio, descripción, imagen pública con dimensiones reales/tipo/alternativa y URL de portada. Las URLs usan los generadores de Laravel y mantienen HTTPS en producción detrás de Coolify.

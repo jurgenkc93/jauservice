@@ -33,7 +33,7 @@ async function importData(page){
         let state=await snapshot(page);assert.equal(state.businesses.length,1);const business=state.businesses[0].id;
         await page.locator('[data-business-image]').first().click();
         await page.locator('#business-image-form [name=image]').setInputFiles({name:'negocio.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64')});
-        await page.locator('#business-image-preview').waitFor();await submit(page,'#business-image-form');
+        await page.locator('#business-image-preview').waitFor();await page.locator('#business-image-form button[type=submit]').click();await page.waitForFunction(()=>!document.querySelector('dialog[open]'));
         const imageUrl=(await snapshot(page)).businesses[0].imageUrl;assert.ok(imageUrl);
         assert.equal((await context.request.get(base+imageUrl)).status(),200);
         await page.reload();await page.locator('.business-cover').first().waitFor();
