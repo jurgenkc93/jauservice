@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {familyNetwork,partnerRoutes} from '../public/js/family-network.js';
 const context=vm.createContext({window:{},structuredClone});
-vm.runInContext(fs.readFileSync('public/js/family-demo.js','utf8'),context);
+vm.runInContext(fs.readFileSync('tests/fixtures/family-demo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('public/js/family-dates.js','utf8'),context);
 vm.runInContext(fs.readFileSync('public/js/family-registration.js','utf8'),context);
 const people=structuredClone(context.window.JauFamilyDemo.people);

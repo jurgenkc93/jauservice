@@ -45,7 +45,7 @@ class AuditRequest
                 }
             }
             // Tokens, sale UUIDs and arbitrary URL/query parameters are never copied to the log.
-            foreach (['tree','person','asset'] as $key) {
+            foreach (['tree','person','asset','business'] as $key) {
                 $value = $route?->parameter($key);
                 if (is_numeric($value)) $context[$key.'_id'] = (int)$value;
             }

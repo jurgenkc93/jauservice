@@ -20,6 +20,6 @@ class KinshipCatalogueTest extends TestCase
         $this->assertSame($count,DB::table('kinship_types')->count());
         $this->assertDatabaseHas('kinship_types',['code'=>'father','proximity'=>1]);
         $this->assertDatabaseHas('kinship_types',['code'=>'cousin_1_0','proximity'=>4]);
-        $this->get('/familia')->assertOk()->assertSee('window.JauKinships',false);
+        $this->actingAs(\App\Models\User::factory()->create())->get('/familia')->assertOk()->assertSee('window.JauKinships',false);
     }
 }

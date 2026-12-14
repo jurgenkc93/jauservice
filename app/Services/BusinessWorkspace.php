@@ -25,6 +25,12 @@ class BusinessWorkspace
             $state[$key] = DB::table($table)->where('user_id',$user)->orderBy('id')->pluck('content')
                 ->map(fn ($v) => json_decode($v,true))->all();
         }
+        $versions=DB::table('business_projects')->where('user_id',$user)->pluck('image_version','client_id');
+        foreach ($state['businesses'] as &$business) {
+            $version=$versions[$business['id']]??null;
+            if($version)$business['imageUrl']=route('business.image',['business'=>$business['id'],'v'=>$version],false);
+        }
+        unset($business);
         return $state;
     }
 

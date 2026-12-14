@@ -30,6 +30,12 @@ async function importData(page){
         await page.locator('#business-form [name=name]').fill('Negocio en servidor');await page.locator('#business-form [name=description]').fill('Prueba de persistencia');
         await submit(page,'#business-form');
         let state=await snapshot(page);assert.equal(state.businesses.length,1);const business=state.businesses[0].id;
+        await page.locator('[data-business-image]').first().click();
+        await page.locator('#business-image-form [name=image]').setInputFiles({name:'negocio.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64')});
+        await page.locator('#business-image-preview').waitFor();await submit(page,'#business-image-form');
+        const imageUrl=(await snapshot(page)).businesses[0].imageUrl;assert.ok(imageUrl);
+        assert.equal((await context.request.get(base+imageUrl)).status(),200);
+        await page.reload();await page.locator('.business-cover').first().waitFor();
         await page.locator(`[data-open-business="${business}"]`).click();
         await page.locator('[data-new-product]').click();
         await page.locator('#product-form [name=name]').fill('Producto original');await page.locator('#product-form [name=price]').fill('19.99');await submit(page,'#product-form');
@@ -70,10 +76,10 @@ async function importData(page){
         second=await chromium.launch({executablePath:edge,headless:true});const other=await second.newContext();page=await other.newPage();page.setDefaultTimeout(15000);
         await page.goto(base+'/login');await page.locator('#account-login [name=email]').fill(email);await page.locator('#account-login [name=password]').fill(password);await page.locator('#account-login button').click();await page.waitForURL('**/familia');
         await page.goto(base+'/negocios');await page.getByRole('heading',{name:'Negocio actualizado',exact:true}).waitFor();await page.getByRole('heading',{name:'Negocio importado',exact:true}).waitFor();
-        state=await snapshot(page);assert.equal(state.sales.length,2);assert.equal(state.movements.length,3);assert.equal(state.products[0].priceCents,3500);assert.equal(state.closings[0].status,'reviewed');
+        state=await snapshot(page);assert.equal(state.businesses[0].imageUrl,imageUrl);assert.equal((await other.request.get(base+imageUrl)).status(),200);assert.equal(state.sales.length,2);assert.equal(state.movements.length,3);assert.equal(state.products[0].priceCents,3500);assert.equal(state.closings[0].status,'reviewed');
         await page.locator(`[data-open-business="${business}"]`).click();await page.getByRole('button',{name:'Descargar PDF',exact:true}).waitFor();await page.getByText('Producto original',{exact:false}).first().waitFor();
         const stranger=await second.newContext();const outsider=await stranger.newPage();await register(outsider,'stranger-'+email);await outsider.goto(base+'/negocios');
-        const privateState=await snapshot(outsider);assert.equal(privateState.businesses.length,0);assert.equal(privateState.sales.length,0);
+        const privateState=await snapshot(outsider);assert.equal((await stranger.request.get(base+imageUrl)).status(),404);assert.equal(privateState.businesses.length,0);assert.equal(privateState.sales.length,0);
         assert.equal((await stranger.request.get(base+'/api/business-sales/'+sale.id,{headers:{Accept:'application/json'}})).status(),404);
         assert.deepEqual(errors,[]);
         console.log('Business browser persistence passed: SQL projects/products/sales/income/expenses/cuts, price snapshots, PDF without extra income, closed-period protection, business editing, repeatable browser import preserving originals, Chrome logout -> Edge and private accounts.');

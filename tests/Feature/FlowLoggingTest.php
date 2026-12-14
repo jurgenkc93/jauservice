@@ -113,7 +113,7 @@ class FlowLoggingTest extends TestCase
         ini_set('error_log',$file);
         try {
             Log::partialMock()->shouldReceive('channel')->with('audit')->andThrow(new \RuntimeException('Private transport detail'));
-            $this->get('/familia')->assertOk();
+            $this->get('/login')->assertOk();
             $fallback=file_get_contents($file);
             $this->assertStringContainsString('audit.transport_failed',$fallback);
             $this->assertStringNotContainsString('Private transport detail',$fallback);

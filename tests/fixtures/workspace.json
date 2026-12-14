@@ -1,0 +1,212 @@
+{
+  "people": [
+    {
+      "id": 1,
+      "name": "Antonio García",
+      "relation": "Abuelo",
+      "birth": "1940-04-12",
+      "death": "2019-08-21",
+      "place": "Guadalajara, Jalisco",
+      "occupation": "Carpintero",
+      "notes": "Nos enseñó el valor de trabajar con las manos y de reunirnos siempre en familia.",
+      "sex": "Masculino",
+      "mother": 0,
+      "father": 0,
+      "spouses": [
+        2
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Elena Martínez",
+      "relation": "Abuela",
+      "birth": "1943-09-18",
+      "death": "",
+      "place": "Guadalajara, Jalisco",
+      "occupation": "Comerciante",
+      "notes": "La memoria de nuestra familia. Le encanta compartir sus recetas y las historias de su infancia.",
+      "sex": "Femenino",
+      "mother": 0,
+      "father": 0,
+      "spouses": [
+        1
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Roberto García",
+      "relation": "Padre",
+      "birth": "1967-02-10",
+      "death": "",
+      "place": "Zapopan, Jalisco",
+      "occupation": "Ingeniero",
+      "notes": "Siempre tiene un consejo y una solución para todo.",
+      "sex": "Masculino",
+      "mother": 2,
+      "father": 1,
+      "spouses": [
+        4
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Laura Hernández",
+      "relation": "Madre",
+      "birth": "1970-06-23",
+      "death": "",
+      "place": "Tepatitlán, Jalisco",
+      "occupation": "Docente",
+      "notes": "Apasionada por enseñar y cuidar su jardín.",
+      "sex": "Femenino",
+      "mother": 0,
+      "father": 0,
+      "spouses": [
+        3
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Jorge García",
+      "relation": "Yo",
+      "birth": "1994-11-05",
+      "death": "",
+      "place": "Guadalajara, Jalisco",
+      "occupation": "Emprendedor",
+      "notes": "Construyendo proyectos y guardando nuestra historia.",
+      "sex": "Masculino",
+      "mother": 4,
+      "father": 3
+    },
+    {
+      "id": 6,
+      "name": "Sofía García",
+      "relation": "Hermana",
+      "birth": "1998-03-14",
+      "death": "",
+      "place": "Guadalajara, Jalisco",
+      "occupation": "Diseñadora",
+      "notes": "La creatividad de la familia.",
+      "sex": "Femenino",
+      "mother": 4,
+      "father": 3
+    },
+    {
+      "id": 7,
+      "name": "Mateo García",
+      "relation": "Hijo",
+      "birth": "2025-10-08",
+      "death": "",
+      "place": "Zapopan, Jalisco",
+      "occupation": "",
+      "notes": "El integrante más pequeño de la familia.",
+      "sex": "Masculino",
+      "mother": 0,
+      "father": 5
+    }
+  ],
+  "businesses": [
+    {
+      "id": 1,
+      "name": "Café de la Esquina",
+      "type": "Negocio",
+      "description": "Cafetería y pequeños momentos para compartir.",
+      "icon": "☕"
+    },
+    {
+      "id": 2,
+      "name": "Servicios de tecnología",
+      "type": "Trabajo independiente",
+      "description": "Desarrollo web, soporte y soluciones digitales.",
+      "icon": "⌘"
+    },
+    {
+      "id": 3,
+      "name": "Taller de carpintería",
+      "type": "Negocio",
+      "description": "Muebles a medida y proyectos en madera.",
+      "icon": "▧"
+    }
+  ],
+  "movements": [
+    {
+      "id": 1,
+      "date": "2026-12-03",
+      "concept": "Ventas del día",
+      "business": 1,
+      "type": "income",
+      "amount": 3250,
+      "category": "Ventas",
+      "method": "Efectivo",
+      "notes": ""
+    },
+    {
+      "id": 2,
+      "date": "2026-12-03",
+      "concept": "Compra de insumos",
+      "business": 1,
+      "type": "expense",
+      "amount": 850,
+      "category": "Materiales",
+      "method": "Transferencia",
+      "notes": "Café y leche"
+    },
+    {
+      "id": 3,
+      "date": "2026-12-02",
+      "concept": "Diseño de sitio web",
+      "business": 2,
+      "type": "income",
+      "amount": 8500,
+      "category": "Servicios",
+      "method": "Transferencia",
+      "notes": ""
+    },
+    {
+      "id": 4,
+      "date": "2026-12-02",
+      "concept": "Entrega de mesa de comedor",
+      "business": 3,
+      "type": "income",
+      "amount": 7200,
+      "category": "Ventas",
+      "method": "Transferencia",
+      "notes": ""
+    },
+    {
+      "id": 5,
+      "date": "2026-12-01",
+      "concept": "Madera y herramientas",
+      "business": 3,
+      "type": "expense",
+      "amount": 2800,
+      "category": "Materiales",
+      "method": "Tarjeta",
+      "notes": ""
+    },
+    {
+      "id": 6,
+      "date": "2026-12-01",
+      "concept": "Ventas de cafetería",
+      "business": 1,
+      "type": "income",
+      "amount": 5400,
+      "category": "Ventas",
+      "method": "Efectivo",
+      "notes": ""
+    },
+    {
+      "id": 7,
+      "date": "2026-12-01",
+      "concept": "Licencias de software",
+      "business": 2,
+      "type": "expense",
+      "amount": 650,
+      "category": "Servicios",
+      "method": "Tarjeta",
+      "notes": ""
+    }
+  ],
+  "products": [],
+  "sales": [],
+  "closings": []
+}

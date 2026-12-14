@@ -1,4 +1,4 @@
-// Smoke checks for demo interactions without external JavaScript dependencies.
+// Frontend checks with explicit test fixtures; production loads server records only.
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
@@ -19,10 +19,13 @@ const context = vm.createContext({
     history: { pushState() {} }, location: { origin: 'http://localhost', pathname: '/' },
     FormData: class { constructor(form) { return Object.entries(form.values); } }
 });
+context.window.JauSession={user:{id:1,name:'Cuenta de prueba'},people:require('./fixtures/workspace.json').people,business:require('./fixtures/workspace.json')};
+context.window.JauCollab={persist:async()=>{},controls:()=>''};
 context.window.JauKinships=[{code:'other',label:'Otro vínculo familiar',generation_offset:null,category:'social'}];
 vm.runInContext(fs.readFileSync('public/js/family-dates.js','utf8'),context);
 vm.runInContext(fs.readFileSync('public/js/family-registration.js', 'utf8'), context);
 vm.runInContext(fs.readFileSync('public/js/workspace.js', 'utf8'), context);
+context.window.JauBusiness.commit=function(next){context.window.JauBusiness.replaceFinancial(next);};
 const evaluate = source => vm.runInContext(source, context);
 assert.match(element('#app').innerHTML, /Todo lo importante/);
 assert.equal(evaluate('totals().balance'), 20050);
@@ -35,6 +38,7 @@ evaluate("search=''; businessFilter='2'; navigate('movimientos')");
 assert.equal(evaluate('filteredMovements().length'), 2);
 assert.equal(evaluate('totals(filteredMovements()).balance'), 7850);
 listeners.submit({ preventDefault() {}, target: { id: 'movement-form', dataset:{}, querySelectorAll:()=>[], values: { concept: 'Prueba de ingreso', amount: '100.50', business: '2', type: 'income', date: '2026-12-03', category: 'Servicios', method: 'Efectivo', notes: '' } } });
+await new Promise(resolve=>setTimeout(resolve,0));
 assert.equal(evaluate('totals(filteredMovements()).balance'), 7950.5);
 const before = evaluate('state.people.length');
 listeners.submit({ preventDefault() {}, target: { id: 'person-form', values: { name: 'Prueba', relation: 'Hija', birth: '2020-01-01', death: '2019-01-01' } } });
@@ -89,5 +93,5 @@ evaluate('openPerson(1)');
 assert.equal(evaluate("view"), 'persona');
 assert.equal(evaluate('window.JauFamily.isDetail(1)'), true);
 assert.equal(evaluate('window.JauFamily.personUrl(1)'), '/familia/1');
-console.log('Demo checks passed, including optional parents, sex, name-only matching, accented names, family profiles and legacy data.');
+console.log('Workspace fixture checks passed, including optional parents, sex, name-only matching, accented names, family profiles and legacy data.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

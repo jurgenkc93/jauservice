@@ -1,5 +1,21 @@
 # Verificación de integración
 
+## Espacio privado y fotografías de negocios
+
+La vista general, familia, negocios, movimientos y detalles requieren sesión. Los detalles verifican pertenencia al árbol activo o cuenta y rechazan registros ajenos con 404. La interfaz carga únicamente datos del servidor; se retiraron los registros ficticios y la fecha fija del dashboard. El antiguo ejemplo genealógico está en `tests/fixtures`, fuera de los recursos públicos. Las copias previas del navegador siguen disponibles para importación explícita.
+
+Se agregó imagen privada del negocio con vista previa, reemplazo, validación de formato/tamaño/dimensiones, revisión concurrente y metadatos persistidos. Una modificación JSON no permite falsificar la URL ni quitar la imagen guardada. Se registran los flujos de carga y consulta, incluidos rechazos, sin contenido ni nombres de archivos.
+
+Verificado en esta tarea:
+
+- **SQLite aislado:** 30 pruebas PHP, 881 aserciones.
+- **MySQL 8.4.13 aislado:** las mismas 30 pruebas PHP, 881 aserciones.
+- **Navegadores con ambos motores:** personas, progenitores, parejas, historias, documentos, negocios, productos, ventas, gastos, cortes, importación repetida sin duplicación y conservación de originales. La imagen se cargó mediante el formulario, sobrevivió a recarga/cierre de sesión y estuvo disponible al acceder desde Edge después de Chrome; otra cuenta recibió 404.
+- Las diez suites JavaScript configuradas en CI pasaron con fixtures explícitos. Se comprobaron las 38 dependencias públicas actuales. La prueba HTTP de recursos y telemetría pasó con ambos motores; incluye redirección de invitados, MIME correctos y conversión WebP mediante worker.
+- Se creó y abrió un respaldo íntegro del SQLite efectivo `database/database.sqlite` antes de aplicar la migración aditiva de imágenes. `quick_check` pasó nuevamente después. El `.env` no se modificó y no se trasladaron datos a producción.
+
+**Publicación pendiente:** estos cambios se implementaron en `main` local. No se accedió al panel ni se desplegó en Coolify. El arranque Docker existente aplicará la nueva migración al desplegar esta versión; las imágenes utilizan el volumen persistente `/app/storage/app/private`. Docker/CI remoto no se ejecutaron desde este equipo.
+
 ## Separación de entornos y preparación automática
 
 Se añadió una imagen de producción con arranque separado del XAMPP local: `Dockerfile`, `.dockerignore`, configuración Apache/PHP y `docker/entrypoint.sh`. El contenedor limpia su caché de configuración y ejecuta `app:production-prepare` antes de arrancar Apache. El comando exige producción y MySQL tanto en las variables actuales como en la configuración activa, valida URLs, clave, directorios y conexión, serializa preparaciones con un bloqueo MySQL y aplica solo migraciones pendientes, `KinshipTypeSeeder` y cachés de ejecución. No se genera una clave ni se copia `.env`/SQLite a la imagen.

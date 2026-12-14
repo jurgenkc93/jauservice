@@ -52,4 +52,14 @@ Se mantienen los pasos de [Coolify](coolify.md). `php artisan migrate --force` c
 
 La suite PHP incluye `BusinessPersistenceTest`: persistencia entre sesiones, privacidad incluso para colaboradores del árbol, venta/ingreso atómicos, importes alterados, productos de otro negocio, revisiones e idempotencia, conservación de precios históricos, cortes y importaciones repetidas/parciales. Usa SQLite `:memory:` o el runner MySQL aislado `tests/run-mysql.php`.
 
-`node tests/business-sales.cjs` verifica la demo y los tickets. Con el servidor aislado `php tests/serve-browser-tests.php` (o `--mysql` y las variables `TEST_DB_*`), ejecuta `node tests/browser-business-persistence.cjs`: prueba las operaciones reales, la importación y el cierre de Chrome seguido de acceso con la misma cuenta desde Edge. No apunta al servidor local normal ni a producción.
+`node tests/business-sales.cjs` verifica los cálculos y tickets con datos de prueba explícitos. Con el servidor aislado `php tests/serve-browser-tests.php` (o `--mysql` y las variables `TEST_DB_*`), ejecuta `node tests/browser-business-persistence.cjs`: prueba las operaciones reales, la importación, la imagen y el cierre de Chrome seguido de acceso con la misma cuenta desde Edge. No apunta al servidor local normal ni a producción.
+
+## Espacio privado e imagen del negocio
+
+Las páginas de familia, negocios, movimientos y vista general requieren sesión. Los detalles devuelven 404 cuando la persona no pertenece al árbol activo o el negocio no pertenece a la cuenta. La pantalla de acceso y los enlaces de invitación siguen disponibles para iniciar sesión. Las páginas privadas y las imágenes se entregan sin caché. La interfaz inicia con los registros del servidor, sin insertar personas, proyectos ni importes ficticios. Los ejemplos de genealogía se conservan solamente como fixtures de pruebas. Las copias antiguas del navegador se conservan para importación explícita; los registros ya importados no se borran automáticamente.
+
+Después de guardar un negocio, utiliza **Subir imagen** en su tarjeta o detalle. Hay vista previa y reemplazo. Se admiten JPG, PNG y WebP de hasta 5 MB y 4096 × 4096 píxeles. El servidor valida el archivo, genera su nombre y guarda metadatos en `business_projects`; la ruta privada nunca se acepta desde el navegador. Una actualización financiera no puede sustituir la imagen. Las revisiones impiden reemplazos desde pestañas desactualizadas.
+
+Los archivos están en `storage/app/private/businesses`, dentro del volumen persistente de Coolify `/app/storage/app/private`. No requieren `storage:link`. Los mismos endpoints autenticados comprueban propietario para subir y consultar. Reemplazar una imagen elimina la anterior después de confirmar la transacción. Se registra `business.image.updated` y los fallos de limpieza, sin nombres de archivos ni contenido.
+
+La migración `2026_12_13_000000_add_business_images` agrega columnas opcionales y conserva los registros existentes. En producción la ejecuta el arranque ya configurado del contenedor; requiere desplegar esta versión. La configuración y APP_KEY de Coolify siguen siendo las existentes.

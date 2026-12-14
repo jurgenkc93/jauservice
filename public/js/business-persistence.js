@@ -38,7 +38,17 @@
         if(!session.user)return '<div class="notice">Demostración local: los negocios se guardan en este navegador. <a href="/login" data-go="login">Inicia sesión para guardarlos en tu cuenta.</a></div>';
         return '<div class="notice">Tus negocios son privados y se guardan en tu cuenta, disponibles desde otros dispositivos.</div><div class="business-actions"><button class="btn button secondary" data-business-sync="refresh">Actualizar negocios</button><button class="btn button secondary" data-business-sync="import">Importar negocios de este navegador</button></div>';
     }
-    global.JauBusinessSync={persist,refresh,controls};
+    async function uploadImage(id,file){
+        if(pending)throw new Error('Espera a que termine el guardado actual.');pending=true;
+        try{
+            const body=new FormData();body.append('image',file);body.append('revision',revision);
+            const response=await fetch('/api/businesses/'+id+'/image',{method:'POST',credentials:'same-origin',headers:{Accept:'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},body});
+            let result;try{result=await response.json();}catch{throw new Error('No se pudo recibir la respuesta. Actualiza los negocios antes de reintentar.');}
+            if(!response.ok)throw new Error(Object.values(result.errors||{}).flat()[0]||result.message||'No se pudo subir la imagen.');
+            revision=result.revision;return result;
+        }finally{pending=false;}
+    }
+    global.JauBusinessSync={persist,refresh,controls,uploadImage};
     document.addEventListener('click',async event=>{
         const button=event.target.closest('[data-business-sync]');if(!button)return;event.preventDefault();button.disabled=true;
         try{if(button.dataset.businessSync==='refresh'){await refresh();global.JauBusiness.toast('Negocios actualizados.');}else dialog();}

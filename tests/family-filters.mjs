@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {defaultFilters,generationLimits,matchesFilters,searchPeople} from '../public/js/family-chart-filters.js';
 import {toChartData} from '../public/js/family-chart-data.js';
 const context=vm.createContext({window:{},console,setTimeout,clearTimeout,setInterval,clearInterval,structuredClone});
-for(const file of ['public/js/family-demo.js','public/vendor/d3/d3.min.js','public/vendor/family-chart/family-chart.min.js'])vm.runInContext(fs.readFileSync(file,'utf8'),context);
+for(const file of ['tests/fixtures/family-demo.js','public/vendor/d3/d3.min.js','public/vendor/family-chart/family-chart.min.js'])vm.runInContext(fs.readFileSync(file,'utf8'),context);
 const people=structuredClone(context.window.JauFamilyDemo.people),data=toChartData(people);
 assert.deepEqual(generationLimits(defaultFilters()),{ancestry:1,progeny:1});
 const calculate=filters=>{const depth=generationLimits(filters);return context.f3.CalculateTree({data:structuredClone(data),main_id:'5',ancestry_depth:depth.ancestry,progeny_depth:depth.progeny,single_parent_empty_card:false,show_siblings_of_main:filters.direction==='both',node_separation:240,level_separation:215});};

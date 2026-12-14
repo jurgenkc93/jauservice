@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {toChartData,kinship,unionLabel} from '../public/js/family-chart-data.js';
 
 const context=vm.createContext({window:{},console,setTimeout,clearTimeout,setInterval,clearInterval,structuredClone});
-vm.runInContext(fs.readFileSync('public/js/family-demo.js','utf8'),context);
+vm.runInContext(fs.readFileSync('tests/fixtures/family-demo.js','utf8'),context);
 vm.runInContext(fs.readFileSync('public/vendor/d3/d3.min.js','utf8'),context);
 vm.runInContext(fs.readFileSync('public/vendor/family-chart/family-chart.min.js','utf8'),context);
 const demo=context.window.JauFamilyDemo,people=structuredClone(demo.people),byId=new Map(people.map(p=>[p.id,p]));

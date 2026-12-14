@@ -16,7 +16,7 @@ if [ -z "${APP_KEY:-}" ]; then
 fi
 
 cd /app
-mkdir -p storage/app/private/family storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+mkdir -p storage/app/private/family storage/app/private/businesses storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
 
 if [ "$(id -u)" = "0" ]; then
     chown -R www-data:www-data storage bootstrap/cache

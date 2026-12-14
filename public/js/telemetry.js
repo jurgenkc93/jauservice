@@ -75,7 +75,7 @@
     document.addEventListener('submit',event=>{
         const map={'account-login':'login','account-register':'register','family-invite':'invite','family-import':'import','business-import-form':'import',
             'person-form':'person','person-email-form':'person','portrait-form':'portrait','story-form':'story','document-form':'document','memory-edit-form':'edit',
-            'business-form':'business','product-form':'product','sale-form':'sale','movement-form':'movement','closing-create':'closing','closing-close':'closing'};
+            'business-form':'business','business-image-form':'business','product-form':'product','sale-form':'sale','movement-form':'movement','closing-create':'closing','closing-close':'closing'};
         const action=map[event.target.getAttribute('id')];if(action)record('ui.form.submit',{action});
     });
     record('ui.navigation');

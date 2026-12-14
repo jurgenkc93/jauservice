@@ -27,7 +27,7 @@ function controls(){return `
 <div class="chart-legend" aria-label="Colores por sexo"><span><b class="chart-dot dot-male"></b>Masculino · azul</span><span><b class="chart-dot dot-female"></b>Femenino · rosa</span><span><b class="chart-dot dot-intersex"></b>Intersexual · verde turquesa</span></div>
 <div class="chart-legend"><span><b class="chart-dot dot-self"></b>Yo · punto de partida</span><span><b class="chart-dot dot-selected"></b>Persona seleccionada</span><span><b class="chart-dot dot-path"></b>Camino de parentesco</span><span><b class="chart-dot dot-muted"></b>Fuera de los filtros</span><span>Arrastra para moverte · rueda o pellizco para zoom</span></div>
 <p id="chart-summary" class="chart-summary" role="status"></p>
-<details class="kinship-panel"><summary>Comparar parentescos y explorar ejemplos</summary><div class="row g-3 mt-1"><label class="field col-md-6">Relación desde<select class="form-select" id="kinship-from"></select></label><label class="field col-md-6">Consultar a<select class="form-select" id="kinship-to"></select></label></div><div id="kinship-result" class="mt-3" role="status"></div><div class="d-flex flex-wrap align-items-end gap-3 mt-3"><label class="field flex-grow-1">Ejemplos de parentesco<select class="form-select" id="kinship-example"><option value="">Selecciona un ejemplo…</option></select></label><button class="btn button secondary" id="kinship-branch">Mostrar camino completo ↗</button></div></details>`;}
+<details class="kinship-panel"><summary>Comparar parentescos</summary><div class="row g-3 mt-1"><label class="field col-md-6">Relación desde<select class="form-select" id="kinship-from"></select></label><label class="field col-md-6">Consultar a<select class="form-select" id="kinship-to"></select></label></div><div id="kinship-result" class="mt-3" role="status"></div><div class="d-flex flex-wrap align-items-end gap-3 mt-3"><button class="btn button secondary" id="kinship-branch">Mostrar camino completo ↗</button></div></details>`;}
 function mount(){
     const target=document.querySelector('#family-chart-host');
     if(!target){destroy();return;}
@@ -72,7 +72,7 @@ function selectPerson(id){
     container.querySelector('#kinship-from').value=relationFrom;container.querySelector('#kinship-to').value=relationTo;
     renderKinship();focus(id,false,true);
 }
-function reset(){filters=defaultFilters();highlightedId=null;relationPath=[];const self=people.find(isSelf)||people[0];relationFrom=relationTo=self.id;syncFilterControls();container.querySelector('#kinship-from').value=self.id;container.querySelector('#kinship-to').value=self.id;container.querySelector('#kinship-example').value='';container.querySelector('#chart-person-search').value='';container.querySelector('#chart-person-options').hidden=true;container.querySelector('#chart-person-search').setAttribute('aria-expanded','false');renderKinship();focus(self.id);}
+function reset(){filters=defaultFilters();highlightedId=null;relationPath=[];const self=people.find(isSelf)||people[0];relationFrom=relationTo=self.id;syncFilterControls();container.querySelector('#kinship-from').value=self.id;container.querySelector('#kinship-to').value=self.id;container.querySelector('#chart-person-search').value='';container.querySelector('#chart-person-options').hidden=true;container.querySelector('#chart-person-search').setAttribute('aria-expanded','false');renderKinship();focus(self.id);}
 function selectionPanel(){
     if(!container)return;const person=people.find(p=>p.id===highlightedId),center=people.find(p=>String(p.id)===centerId);
     container.querySelector('#chart-selection').innerHTML=person?`<div><span class="selection-label">Persona seleccionada</span><strong>${esc(person.name)}</strong><p>${esc(relationshipTo(person,people.find(isSelf)||people[0],people))} respecto de Yo</p></div><div class="d-flex flex-wrap gap-2"><button class="btn button secondary" data-selection-profile>Ver ficha</button><a class="btn button secondary" data-detail="${person.id}" href="${api().personUrl(person.id)}">Ver detalle ↗</a><button class="btn button secondary" data-selection-clear>Quitar selección</button></div>`:`<div><span class="selection-label">Centro del árbol</span><strong>${esc(center?.name)}</strong><p>Busca un nombre o pulsa una tarjeta para seleccionarla.</p></div>`;
@@ -122,9 +122,7 @@ function setupKinship(){
     from.value=relationFrom;to.value=relationTo;
     const compare=()=>{relationFrom=Number(from.value);relationTo=Number(to.value);highlightedId=relationTo;const result=renderKinship();relationPath=result.path;selectionPanel();chart.updateTree({tree_position:'inherit',transition_time:0});return result;};
     from.addEventListener('change',compare);to.addEventListener('change',compare);
-    const examples=window.JauFamilyDemo?.examples||[],preset=container.querySelector('#kinship-example');preset.innerHTML+=examples.map((e,i)=>`<option value="${i}">${esc(e.label)}</option>`).join('');
     function fullBranch(id){filters.generations='all';filters.direction='both';syncFilterControls();focus(id,true);}
-    preset.addEventListener('change',()=>{if(preset.value==='')return;const e=examples[Number(preset.value)];from.value=e.from;to.value=e.to;compare();fullBranch(e.center);});
     container.querySelector('#kinship-branch').addEventListener('click',()=>{const result=compare();if(result.ancestorId)fullBranch(result.ancestorId);});renderKinship();
 }
 window.FamilyTreeChart={mount,destroy,selectPerson};

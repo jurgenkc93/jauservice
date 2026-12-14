@@ -129,7 +129,7 @@ jobs:
           }
           start_app
           wait_app
-          curl --fail --silent -H 'Host: jauservice.com' http://127.0.0.1:18080/ > /tmp/jauservice-page.html
+          curl --fail --silent -H 'Host: jauservice.com' http://127.0.0.1:18080/login > /tmp/jauservice-page.html
           grep -q 'src="https://jauservice.com/js/workspace.js"' /tmp/jauservice-page.html
           curl --fail --silent http://127.0.0.1:18080/js/workspace.js > /dev/null
           curl --fail --silent http://127.0.0.1:18080/css/workspace.css > /dev/null

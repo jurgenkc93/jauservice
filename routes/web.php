@@ -16,21 +16,26 @@ $workspace = function (Request $request) {
         $tree=$active?DB::table('family_trees')->find($active->id):null;
         $session=['user'=>['id'=>$user->id,'name'=>$user->name,'email'=>$user->email],'trees'=>$trees,'treeId'=>$tree?->id,'revision'=>$tree?->revision,'people'=>$tree?json_decode($tree->people,true):[]];
         $session['business']=app(BusinessWorkspace::class)->snapshot($user->id);
+        if ($request->route('person') !== null) abort_unless(collect($session['people'])->contains('id',(int)$request->route('person')),404);
+        if ($request->route('business') !== null) abort_unless(collect($session['business']['businesses'])->contains('id',(int)$request->route('business')),404);
     }
-    return view('workspace',['kinshipTypes'=>DB::table('kinship_types')->orderByRaw('proximity IS NULL')->orderBy('proximity')->orderBy('label')->get(),'collaboration'=>$session]);
+    return response()->view('workspace',['kinshipTypes'=>$request->user()?DB::table('kinship_types')->orderByRaw('proximity IS NULL')->orderBy('proximity')->orderBy('label')->get():collect(),'collaboration'=>$session])->header('Cache-Control','private, no-store');
 };
 
 foreach (['/', '/familia', '/negocios', '/movimientos', '/login'] as $path) {
     $route=Route::get($path, $workspace);
     if($path==='/login')$route->name('login');
+    else $route->middleware('auth');
 }
-Route::get('/familia/{person}', $workspace)->whereNumber('person');
-Route::get('/negocios/{business}', $workspace)->whereNumber('business');
+Route::get('/familia/{person}', $workspace)->whereNumber('person')->middleware('auth');
+Route::get('/negocios/{business}', $workspace)->whereNumber('business')->middleware('auth');
 Route::get('/invitaciones/{token}', $workspace)->where('token','[A-Za-z0-9]{64}');
 Route::post('/api/register',[FamilyCollaborationController::class,'register'])->middleware('throttle:10,1');
 Route::post('/api/login',[FamilyCollaborationController::class,'login'])->middleware('throttle:10,1');
 Route::post('/api/telemetry',[\App\Http\Controllers\TelemetryController::class,'store'])->middleware('throttle:30,1');
 Route::middleware('auth')->group(function(){
+    Route::get('/api/businesses/{business}/image',[\App\Http\Controllers\BusinessImageController::class,'show'])->whereNumber('business')->name('business.image');
+    Route::post('/api/businesses/{business}/image',[\App\Http\Controllers\BusinessImageController::class,'store'])->whereNumber('business');
     Route::get('/api/business-workspace',[BusinessWorkspaceController::class,'show']);
     Route::put('/api/business-workspace',[BusinessWorkspaceController::class,'save']);
     Route::post('/api/business-workspace/import',[BusinessWorkspaceController::class,'import']);
