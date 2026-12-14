@@ -8,7 +8,7 @@
         const path=location.pathname.replace(/\/$/,'');
         if(!path)return 'home';if(/^\/familia\/\d+$/.test(path))return 'person';
         if(/^\/negocios\/\d+$/.test(path))return 'business';if(path.startsWith('/invitaciones/'))return 'invitation';
-        return ({'/familia':'family','/negocios':'businesses','/movimientos':'movements','/login':'login'})[path]||'unknown';
+        return ({'/familia':'family','/negocios':'businesses','/movimientos':'movements','/usuarios':'users','/login':'login'})[path]||'unknown';
     };
     const type=error=>['Error','TypeError','RangeError','SyntaxError','ReferenceError','DOMException'].includes(error?.name)?error.name:'Other';
     const resource=value=>{try{const u=new URL(value,location.href);return u.origin===location.origin?u.pathname:undefined;}catch{return undefined;}};
@@ -61,6 +61,7 @@
         const target=event.target.closest?.('button,a');if(!target)return;
         const data=target.dataset;let action;
         if(data.go||data.page||data.detail||data.openBusiness)action='navigate';
+        else if(data.userAction)action='users';
         else if(data.ticket)action='ticket';else if(data.shareTicket)action='share';
         else if(data.newProduct)action='product';else if(data.newSale)action='sale';
         else if(data.newClosing||data.closeClosing)action='closing';else if(data.reviewClosing)action='review';
@@ -69,13 +70,13 @@
         else if(data.action)action=data.action;
         else if(data.memoryAction)action=data.memoryAction==='invitation'?'invite':data.memoryAction==='reload'?'refresh':data.memoryAction;
         else if(data.collaborate)action=data.collaborate;else if(data.businessSync)action=data.businessSync;
-        const allowed=['person','business','movement','export','story','document','portrait','invite','accept','refresh','import','logout','product','sale','closing','review','ticket','share','navigate','edit'];
+        const allowed=['person','business','movement','export','story','document','portrait','invite','accept','refresh','import','logout','product','sale','closing','review','ticket','share','navigate','edit','users'];
         if(allowed.includes(action))record('ui.action',{action});
     });
     document.addEventListener('submit',event=>{
-        const map={'account-login':'login','account-register':'register','family-invite':'invite','family-import':'import','business-import-form':'import',
+        const map={'account-login':'login','account-password-form':'password','account-profile-form':'settings','account-preferences-form':'settings','account-sessions-form':'settings','account-register':'register','family-invite':'invite','family-import':'import','business-import-form':'import',
             'person-form':'person','person-email-form':'person','portrait-form':'portrait','story-form':'story','document-form':'document','memory-edit-form':'edit',
-            'business-form':'business','business-image-form':'business','product-form':'product','sale-form':'sale','movement-form':'movement','closing-create':'closing','closing-close':'closing'};
+            'business-form':'business','business-image-form':'business','product-form':'product','sale-form':'sale','movement-form':'movement','closing-create':'closing','closing-close':'closing','user-management-form':'users'};
         const action=map[event.target.getAttribute('id')];if(action)record('ui.form.submit',{action});
     });
     record('ui.navigation');

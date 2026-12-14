@@ -1,5 +1,53 @@
 # Verificación de integración
 
+## Superadmin y proporciones de Usuarios
+
+Se agregó Superadmin protegido mediante columna aditiva `is_superadmin`, fuera de asignación masiva. No puede editarse, degradarse, bloquearse ni eliminarse desde Usuarios, ni por un administrador ni por otro Superadmin. El propietario conserva el cambio de datos/contraseña desde Mi cuenta. La promoción/creación se realiza exclusivamente con `app:superadmin`, reutilizando la validación y creación transaccional existentes. `app:admin` conserva los privilegios de un Superadmin. La privacidad de árboles y finanzas continúa por cuenta/membresía.
+
+Usuarios ahora tiene anchos de columna proporcionados, textos legibles, acciones compactas, etiquetas de rol/estado y una indicación de cuenta protegida sin botones de edición. En móvil las filas se convierten en fichas; el formulario pasa de dos columnas a una, con ancho y altura limitados al viewport, y scroll vertical cuando hace falta. La clase del diálogo se retira al cerrar para conservar los demás formularios.
+
+Pasaron **60 pruebas PHP y 1279 aserciones en SQLite y MySQL 8.4.13 aislados**. La prueba de navegador/SQLite comprobó rechazo de modificación directa por administrador, etiquetas de Superadmin y proporciones a 1440 y 390 píxeles sin desbordamiento horizontal; se inspeccionaron capturas de escritorio y móvil. También pasaron las referencias de recursos públicos y la prueba de colaboración JavaScript.
+
+Antes de aplicar la migración local se creó y abrió un respaldo íntegro de SQLite. Se ejecutó `app:superadmin jurgenkc@gmail.com` y se comprobó que la cuenta local quedó activa con rol Superadmin; su contraseña y datos se conservaron. `.env` y producción no se modificaron. Para producción hay que desplegar y ejecutar el comando documentado en [roles](roles.md) desde la terminal de Coolify.
+
+## Mi familia disponible para todos los roles
+
+Se ajustó la matriz según la aclaración posterior: Usuario, Persona de confianza y Administrador pueden acceder a Mi familia, sus historias/documentos y las API del árbol. Se conserva la comprobación de membresía por árbol; ser administrador o persona de confianza no permite leer árboles ajenos. Vista general/negocios/finanzas siguen reservados a Persona de confianza y Administrador, y la gestión de usuarios a Administrador. Los menús y accesos desde Mi cuenta reflejan esta separación.
+
+Pasaron **56 pruebas PHP y 1244 aserciones en SQLite y MySQL 8.4.13 aislados**, incluyendo acceso al árbol propio y rechazo de un árbol ajeno para cada rol. En navegador/SQLite pasaron la navegación de usuarios/administradores y el recorrido de Persona de confianza con menú, página y API familiares disponibles. No hubo migraciones ni cambios en `.env` o datos locales. Las secciones inferiores describen verificaciones anteriores y sus reglas previas; la matriz vigente es la de esta sección y [roles](roles.md).
+
+## Preferencias de cuenta y separación con Persona de confianza
+
+La configuración incorpora edición de nombre/correo, formato regional real de fechas/números, zona horaria, listado privado de sesiones y cierre de las demás sesiones. El correo y el cierre requieren contraseña actual; se revocan versiones anteriores conservando la sesión actual. El perfil y preferencias validan su revisión, y no aceptan cambios de rol. Las marcas de tiempo siguen almacenándose con la zona de la aplicación; el día financiero y la presentación usan la zona elegida.
+
+Los roles vigentes son Usuario (Mi familia), Persona de confianza (vista general, negocios y finanzas) y Administrador (usuarios y finanzas). Solo usuarios normales acceden a páginas/API familiares, aunque las otras cuentas hubieran sido miembros de un árbol. El parentesco no determina el acceso financiero. El inicio de sesión redirige por rol y el HTML financiero omite datos familiares. La administración permite asignar los tres roles, manteniendo la privacidad financiera por cuenta.
+
+Pasaron **56 pruebas PHP y 1238 aserciones en SQLite y MySQL 8.4.13 aislados**. Cubren perfiles, preferencias, sesiones sin exposición de identificadores/payloads, versiones revocadas, matriz de roles y calendario financiero en una zona adelantada a UTC. Se separaron los contadores de registro, telemetría, invitaciones y operaciones de cuenta para que un flujo no consuma el límite de otro; una prueba específica verifica que la telemetría no bloquee el registro. Pasaron las diez suites JavaScript y las 40 referencias públicas. Los recorridos nuevos de navegador pasaron sobre ambos motores: editar correo/nombre, preferencias persistidas, formato efectivo, cierre de otra sesión y asignación de Persona de confianza desde la interfaz con las restricciones correspondientes. Se volvió a comprobar el cambio de contraseña de usuario/administrador y la administración completa de usuarios sobre MySQL después de separar los roles. La comprobación de menús y redirecciones de ambos tipos de acceso también pasó.
+
+Se respaldó y verificó el SQLite local antes de aplicar las migraciones aditivas de preferencias/rol. No se cambió `.env`, no se sustituyeron datos ni se modificó el usuario local de prueba. La cuenta administradora local conserva su acceso administrativo/financiero; Mi familia requiere una cuenta de rol Usuario. Los cambios siguen en `main` local y deben desplegarse en Coolify; la preparación existente aplicará ambas migraciones, conservando APP_KEY y datos de producción.
+
+## Cambio de contraseña desde la cuenta
+
+Se agregó el formulario para ambos roles en Mi cuenta → Configuración de cuenta → Cambiar contraseña y el endpoint autenticado `PUT /api/account/password`. Valida la contraseña actual, la fortaleza/confirmación de la nueva y que sea distinta; aplica 5 solicitudes/minuto. El cambio se serializa en la cuenta, incrementa sus versiones de autenticación/revisión y revoca las demás sesiones. La actual se conserva renovando identificador y CSRF. Las contraseñas no se devuelven ni se registran en logs.
+
+La suite pasó **48 pruebas y 1121 aserciones en SQLite y en MySQL 8.4.13 aislados**. El recorrido de navegador sobre MySQL pasó para ambos roles con dos sesiones: formulario visible, cambio real, sesión actual conservada, otra sesión revocada, contraseña anterior rechazada y nueva aceptada; el logout posterior funcionó sin recargar, comprobando el token CSRF renovado. Pasaron también las comprobaciones de colaboración JavaScript y las 39 dependencias públicas. No se modificó la base local ni `.env` para este cambio; utiliza las columnas de seguridad ya incorporadas. La publicación en Coolify sigue pendiente.
+
+## Administración de usuarios, seguridad del login y vista general
+
+Se completó `/usuarios`, exclusiva de administradores activos: listado paginado, búsqueda, creación con árbol propio, edición de datos/rol/contraseña, bloqueo/desbloqueo y eliminación lógica. Todas las mutaciones requieren la contraseña actual del administrador, revisión vigente y CSRF. Se protegen la cuenta del propio administrador y la existencia de un administrador activo. Eliminar revoca el acceso y oculta la cuenta, conservando sus registros e historiales.
+
+El login rechaza cuentas bloqueadas/eliminadas con el mismo error de credenciales inválidas, normaliza entradas y limita 5 intentos por correo y 20 por IP/minuto. Los cambios sensibles revocan sesiones mediante versión de autenticación; desbloquear no restaura las anteriores. Se validan fortaleza/confirmación de contraseñas y longitud segura para bcrypt. Se registran acciones e identificadores sin contraseñas, correos ni nombres. Detalles en [roles y administración](roles.md).
+
+Verificaciones de esta versión:
+
+- **SQLite aislado:** 45 pruebas PHP, 1076 aserciones.
+- **MySQL 8.4.13 aislado:** las mismas 45 pruebas PHP, 1076 aserciones.
+- **Navegador con ambos motores:** crear, buscar, editar rol/contraseña, bloquear/desbloquear y eliminar; sesiones previas rechazadas; login bloqueado genérico; control real 429/Retry-After con caché persistente en la base aislada. Sin errores JavaScript inesperados.
+- **Vista general en navegador/MySQL:** ingresos, egresos y balance del mes; registro de ingreso y gasto desde la propia pantalla; persistencia al recargar; negocio obligatorio y resumen sin desbordamiento en ancho móvil. El recorrido completo de vista general no se repitió con SQLite; comparte la API financiera cubierta por las pruebas de ambos motores.
+- Las diez suites JavaScript existentes pasaron. El resumen nuevo pasó además `prototype.cjs`. Las 39 dependencias públicas se verificaron por referencias estáticas.
+
+Se creó y abrió un respaldo íntegro del SQLite local antes de aplicar `2026_12_15_000000_add_account_security`; `quick_check` pasó después. No se modificó `.env`, no se administraron cuentas reales ni se trasladaron datos. Los cambios continúan en `main` local y requieren publicar/desplegar esta versión en Coolify. El arranque ya configurado aplicará la migración pendiente; no se cambia APP_KEY. No se ejecutaron Docker ni CI remotos en esta tarea.
+
 ## Roles de usuario y administrador
 
 Se agregó `users.is_admin`, falso por defecto y excluido de asignación masiva. Registro público y cuentas existentes son usuarios normales. El árbol y las funciones de cuenta/invitación siguen disponibles para ambos roles; vista general financiera, negocios, movimientos y todas las API financieras requieren administrador. Los menús se adaptan al rol y la sesión HTML de un usuario normal omite los datos financieros. El rol no elude la privacidad entre cuentas ni las membresías del árbol.

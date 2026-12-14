@@ -11,7 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['admin'=>\App\Http\Middleware\RequireAdmin::class]);
+        $middleware->alias(['admin'=>\App\Http\Middleware\RequireAdmin::class,'family'=>\App\Http\Middleware\RequireFamilyUser::class,'finance'=>\App\Http\Middleware\RequireFinanceUser::class]);
+        $middleware->web(append:[\App\Http\Middleware\RequireActiveAccount::class]);
         $middleware->prepend(\App\Http\Middleware\AuditRequest::class);
         $middleware->append(\App\Http\Middleware\PublicUrlScheme::class);
         // Honor TLS termination from explicitly trusted proxies; do not trust a forwarded Host.

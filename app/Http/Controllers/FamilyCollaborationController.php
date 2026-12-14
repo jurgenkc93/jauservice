@@ -16,16 +16,18 @@ class FamilyCollaborationController extends Controller
 {
     public function register(Request $r)
     {
-        $r->merge(['email'=>strtolower(trim((string)$r->input('email')))]);
-        $d=$r->validate(['name'=>'required|string|max:100','email'=>'required|email|max:254|unique:users,email','password'=>'required|string|min:10|max:128|confirmed']);
+        $r->merge(['email'=>is_string($r->input('email'))?strtolower(trim($r->input('email'))):$r->input('email')]);
+        $r->merge(['name'=>is_string($r->input('name'))?trim($r->input('name')):$r->input('name')]);
+        $d=$r->validate(['name'=>'required|string|max:100','email'=>'required|email|max:254|unique:users,email','password'=>['required','string','max:128','confirmed',\App\Support\AccountRules::password()]]);
         $user=app(\App\Services\CreateAccount::class)->create($d['name'],$d['email'],$d['password']);
-        Auth::login($user);$r->session()->regenerate();return response()->json(['ok'=>true],201);
+        Auth::login($user);$r->session()->regenerate();$r->session()->put('auth_version',$user->fresh()->auth_version);return response()->json(['ok'=>true],201);
     }
     public function login(Request $r)
     {
-        $d=$r->validate(['email'=>'required|email','password'=>'required|string']);
-        abort_unless(Auth::attempt(['email'=>strtolower($d['email']),'password'=>$d['password']]),422,'Correo o contraseña incorrectos.');
-        $r->session()->regenerate();return response()->json(['ok'=>true]);
+        $r->merge(['email'=>is_string($r->input('email'))?strtolower(trim($r->input('email'))):$r->input('email')]);
+        $d=$r->validate(['email'=>'required|email|max:254','password'=>'required|string|max:128']);
+        abort_unless(Auth::attempt(['email'=>$d['email'],'password'=>$d['password'],'is_blocked'=>false]),422,'Correo o contraseña incorrectos.');
+        $r->session()->regenerate();$r->session()->put('auth_version',$r->user()->auth_version);return response()->json(['ok'=>true,'redirect'=>$r->user()->canManageFinance()?'/':'/familia']);
     }
     public function logout(Request $r)
     {Auth::logout();$r->session()->invalidate();$r->session()->regenerateToken();return response()->json(['ok'=>true]);}

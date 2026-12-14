@@ -19,7 +19,7 @@ $settings = [
     'DB_HOST'=>getenv('TEST_DB_HOST') ?: '127.0.0.1', 'DB_PORT'=>getenv('TEST_DB_PORT') ?: '3306',
     'DB_USERNAME'=>getenv('TEST_DB_USERNAME') ?: 'jauservice_test', 'DB_PASSWORD'=>getenv('TEST_DB_PASSWORD') ?: '',
     'SESSION_DRIVER'=>'database', 'SESSION_COOKIE'=>'jauservice_browser_test', 'SESSION_SECURE_COOKIE'=>'false',
-    'CACHE_STORE'=>'array', 'MAIL_MAILER'=>'array', 'BCRYPT_ROUNDS'=>'4', 'QUEUE_CONNECTION'=>'sync',
+    'CACHE_STORE'=>'database', 'CACHE_PREFIX'=>'browser-'.bin2hex(random_bytes(8)), 'MAIL_MAILER'=>'array', 'BCRYPT_ROUNDS'=>'4', 'QUEUE_CONNECTION'=>'sync',
     'FAMILY_STORAGE_PATH'=>$directory.'/files', 'BUSINESS_STORAGE_PATH'=>$directory.'/business-images',
     'AUDIT_LOG_CHANNELS'=>'audit_daily', 'AUDIT_LOG_PATH'=>$directory.'/audit.log',
     'AUDIT_LOG_ENABLED'=>'true', 'CLIENT_LOG_ENABLED'=>'true',
@@ -30,10 +30,10 @@ $app = require $root.'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 Illuminate\Support\Facades\Artisan::call('migrate', ['--force'=>true]);
 Illuminate\Support\Facades\Artisan::call('db:seed', ['--class'=>'KinshipTypeSeeder', '--force'=>true]);
-$accounts=['adminEmail'=>'admin-'.bin2hex(random_bytes(6)).'@example.com','otherAdminEmail'=>'admin-'.bin2hex(random_bytes(6)).'@example.com'];
-foreach($accounts as $email){
+$accounts=['adminEmail'=>'admin-'.bin2hex(random_bytes(6)).'@example.com','otherAdminEmail'=>'admin-'.bin2hex(random_bytes(6)).'@example.com','superadminEmail'=>'super-'.bin2hex(random_bytes(6)).'@example.com'];
+foreach($accounts as $kind=>$email){
     $app->make(\App\Services\CreateAccount::class)->create('Administrador de prueba',$email,'MiClaveSegura2026');
-    Illuminate\Support\Facades\Artisan::call('app:admin',['email'=>$email]);
+    Illuminate\Support\Facades\Artisan::call($kind==='superadminEmail'?'app:superadmin':'app:admin',['email'=>$email]);
 }
 file_put_contents($root.'/tmp/browser-test-accounts.json',json_encode($accounts));
 echo 'Isolated browser server: '.$settings['DB_CONNECTION'].' '.$database.PHP_EOL;

@@ -11,7 +11,7 @@ class Audit
         if (!config('audit.enabled',true)) return;
         $request = app()->bound('request') ? request() : null;
         // Explicit metadata only: never log request/response bodies, headers, names or exception messages.
-        $allowed = ['actor_id','tree_id','person_id','asset_id','business_id','revision','status','duration_ms','route','method',
+        $allowed = ['actor_id','target_user_id','tree_id','person_id','asset_id','business_id','revision','status','duration_ms','route','method',
             'outcome','exception_type','error_code','entity','created','updated','removed','count','pending_count','skipped',
             'email_sent','replayed','command','exit_code','page','page_id','correlation_id','action','resource','line','source'];
         $safe = array_intersect_key($context,array_flip($allowed));

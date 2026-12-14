@@ -1,7 +1,8 @@
 (function (global) {
     'use strict';
     const isDeceased=person=>Boolean(person?.deceased===true||person?.deceased==='1'||person?.deceased==='on'||person?.death);
-    const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+    const preferences=()=>global.JauSession?.user||global.window?.JauSession?.user||{};
+    const today=()=>{const d=new Date();if(preferences().timezone){const parts=new Intl.DateTimeFormat('en-US',{timeZone:preferences().timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d),get=key=>parts.find(part=>part.type===key).value;return get('year')+'-'+get('month')+'-'+get('day');}return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
     function bounds(value) {
         if(!/^\d{4}(?:-\d{2}-\d{2})?$/.test(value||'')||Number(value.slice(0,4))<1)return null;
         if(value.length===4)return {start:value+'-01-01',end:value+'-12-31'};
@@ -13,7 +14,7 @@
         if(!value)return unknown;
         if(/^\d{4}$/.test(value))return value;
         if(!bounds(value))return unknown;
-        return new Date(value+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
+        return new Date(value+'T12:00:00').toLocaleDateString(preferences().locale||'es-MX',{day:'numeric',month:'long',year:'numeric'});
     }
     function validate(person) {
         for(const [key,label] of [['birth','nacimiento'],['death','fallecimiento']]) {
@@ -71,7 +72,7 @@
                 input.placeholder=year?'AAAA':'AAAA-MM-DD';input.maxLength=year?4:10;input.inputMode=year?'numeric':'text';
                 input.pattern=year?'[0-9]{4}':'[0-9]{4}-[0-9]{2}-[0-9]{2}';
                 if(!global.flatpickr)return;
-                global.flatpickr(input,{locale:'es',dateFormat:year?'Y':'Y-m-d',allowInput:true,disableMobile:true,static:true,
+                global.flatpickr(input,{locale:preferences().locale==='en-US'?'default':'es',dateFormat:year?'Y':'Y-m-d',allowInput:true,disableMobile:true,static:true,
                     maxDate:today(),defaultDate:input.value||undefined,
                     parseDate(value){const b=bounds(String(value));return b?new Date(b.start+'T12:00:00'):undefined;},
                     plugins:year?[yearPicker()]:[]});

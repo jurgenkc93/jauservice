@@ -1,6 +1,6 @@
 # SQLite local y MySQL en Coolify
 
-La sección financiera requiere ahora una cuenta administradora. Después de desplegar, utiliza `php artisan app:admin tu-correo@ejemplo.com` en la terminal del contenedor para promover una cuenta existente. El registro público crea usuarios normales con acceso al árbol. Consulta [roles y creación de administradores](roles.md).
+La sección financiera requiere una cuenta administradora o el rol Persona de confianza. Después de desplegar, utiliza `php artisan app:admin tu-correo@ejemplo.com` en la terminal del contenedor para promover una cuenta existente a administrador. Desde Usuarios podrá asignar Persona de confianza a gente cercana, sin exigir parentesco. El registro público crea usuarios normales. Todos los roles acceden a Mi familia, limitados a sus árboles propios o compartidos. Consulta [roles y creación de administradores](roles.md).
 
 La opción preparada en este repositorio es ahora **Build Pack Dockerfile**: su entrypoint realiza la preparación de producción automáticamente antes de iniciar Apache. Sigue [los ajustes de despliegue y separación de entornos](deployment.md). Los comandos manuales de abajo sirven para diagnóstico o para una imagen distinta; no los dupliques como Post-deployment con este Dockerfile.
 

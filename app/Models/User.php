@@ -11,7 +11,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, \Illuminate\Database\Eloquent\SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -43,6 +43,10 @@ class User extends Authenticatable
     {
         return [
             'is_admin' => 'boolean',
+            'is_superadmin' => 'boolean',
+            'is_blocked' => 'boolean',
+            'auth_version' => 'integer',
+            'account_revision' => 'integer',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
@@ -50,6 +54,11 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->is_admin === true;
+        return $this->is_superadmin === true || $this->is_admin === true;
     }
+
+    public function isSuperadmin(): bool { return $this->is_superadmin === true; }
+    public function accessRole(): string { return $this->isSuperadmin()?'superadmin':($this->isAdmin()?'admin':($this->access_role==='trusted'?'trusted':'user')); }
+    public function isFamilyUser(): bool { return !$this->is_blocked && !$this->trashed(); }
+    public function canManageFinance(): bool { return $this->isAdmin() || $this->accessRole()==='trusted'; }
 }

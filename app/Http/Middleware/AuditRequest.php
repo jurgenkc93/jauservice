@@ -50,6 +50,7 @@ class AuditRequest
                 if (is_numeric($value)) $context[$key.'_id'] = (int)$value;
             }
             if (is_numeric($route?->parameter('id'))) $context['tree_id'] = (int)$route->parameter('id');
+            if (is_numeric($route?->parameter('user'))) $context['target_user_id'] = (int)$route->parameter('user');
             Audit::write($event,$context,$status >= 500 ? 'error' : ($status >= 400 || ($context['pending_count'] ?? 0) ? 'warning' : 'info'));
         }
         return $response;

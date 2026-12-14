@@ -21,13 +21,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Support\Facades\RateLimiter::for('login',function($request){
+            $account=hash('sha256',is_string($request->input('email'))?mb_strtolower(trim($request->input('email'))):'[invalid]');
+            return [\Illuminate\Cache\RateLimiting\Limit::perMinute(5)->by('account:'.$account),
+                \Illuminate\Cache\RateLimiting\Limit::perMinute(20)->by('ip:'.$request->ip())];
+        });
         Event::listen(\Illuminate\Auth\Events\Login::class,fn ($e) => Audit::write('auth.session.started',['actor_id'=>$e->user->id]));
         Event::listen(\Illuminate\Auth\Events\Failed::class,fn ($e) => Audit::write('auth.credentials.rejected',[], 'warning'));
         Event::listen(\Illuminate\Auth\Events\Logout::class,function ($e) {
             request()->attributes->set('audit_actor_id',$e->user?->id);
             Audit::write('auth.session.ended',['actor_id'=>$e->user?->id]);
         });
-        $commands = ['migrate','migrate:status','db:seed','app:admin','app:database-check','app:key-check','app:production-prepare','config:cache','config:clear','route:cache','route:clear','view:cache'];
+        $commands = ['migrate','migrate:status','db:seed','app:admin','app:superadmin','app:database-check','app:key-check','app:production-prepare','config:cache','config:clear','route:cache','route:clear','view:cache'];
         Event::listen(\Illuminate\Console\Events\CommandStarting::class,function ($e) use ($commands) {
             if (in_array($e->command,$commands,true)) Audit::write('console.started',['command'=>$e->command]);
         });

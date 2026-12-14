@@ -56,6 +56,8 @@ La suite PHP incluye `BusinessPersistenceTest`: persistencia entre sesiones, pri
 
 ## Espacio privado e imagen del negocio
 
+La vista general de administradores muestra ingresos, egresos y balance del mes actual. **Registrar movimiento** abre el mismo formulario de ingresos/gastos sin abandonar la página y guarda por la API financiera existente. Los totales se actualizan después del guardado. Si no existe un negocio, el botón queda deshabilitado y se ofrece crear uno. `tests/browser-dashboard.cjs` comprueba el guardado y la persistencia de ambos tipos desde esa pantalla.
+
 Las páginas de familia, negocios, movimientos y vista general requieren sesión. Los detalles devuelven 404 cuando la persona no pertenece al árbol activo o el negocio no pertenece a la cuenta. La pantalla de acceso y los enlaces de invitación siguen disponibles para iniciar sesión. Las páginas privadas y las imágenes se entregan sin caché. La interfaz inicia con los registros del servidor, sin insertar personas, proyectos ni importes ficticios. Los ejemplos de genealogía se conservan solamente como fixtures de pruebas. Las copias antiguas del navegador se conservan para importación explícita; los registros ya importados no se borran automáticamente.
 
 Después de guardar un negocio, utiliza **Subir imagen** en su tarjeta o detalle. Hay vista previa y reemplazo. Se admiten JPG, PNG y WebP de hasta 5 MB y 4096 × 4096 píxeles. El servidor valida el archivo, genera su nombre y guarda metadatos en `business_projects`; la ruta privada nunca se acepta desde el navegador. Una actualización financiera no puede sustituir la imagen. Las revisiones impiden reemplazos desde pestañas desactualizadas.

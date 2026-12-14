@@ -83,6 +83,7 @@ class BusinessWorkspace
 
     public function validate(array $data,array $old,bool $import=false): array
     {
+        $today=now(request()->user()?->timezone??config('app.timezone'))->toDateString();
         $id = 'required|regex:/^[a-zA-Z0-9_-]{1,80}$/';
         Validator::make($data,[
             'businesses'=>'present|array|max:1000','businesses.*'=>'required|array',
@@ -94,21 +95,21 @@ class BusinessWorkspace
             'products.*.business'=>'required|integer|min:1','products.*.name'=>'required|string|max:160',
             'products.*.priceCents'=>'required|integer|min:1|max:9999999999',
             'movements'=>'present|array|max:50000','movements.*.id'=>$id.'|distinct',
-            'movements.*.business'=>'required|integer|min:1','movements.*.date'=>'required|date_format:Y-m-d|before_or_equal:today',
+            'movements.*.business'=>'required|integer|min:1','movements.*.date'=>'required|date_format:Y-m-d|before_or_equal:'.$today,
             'movements.*.type'=>'required|in:income,expense','movements.*.amount'=>'required|numeric|gt:0',
             'movements.*.concept'=>'required|string|max:100','movements.*.category'=>'required|string|max:100',
             'movements.*.method'=>'required|in:Efectivo,Transferencia,Tarjeta','movements.*.notes'=>'nullable|string|max:100000',
             'movements.*.saleId'=>'nullable|regex:/^[a-zA-Z0-9_-]{1,80}$/',
             'sales'=>'present|array|max:50000','sales.*.id'=>$id.'|distinct',
             'sales.*.business'=>'required|integer|min:1','sales.*.movementId'=>$id.'|distinct',
-            'sales.*.date'=>'required|date_format:Y-m-d|before_or_equal:today','sales.*.method'=>'required|in:Efectivo,Transferencia,Tarjeta',
+            'sales.*.date'=>'required|date_format:Y-m-d|before_or_equal:'.$today,'sales.*.method'=>'required|in:Efectivo,Transferencia,Tarjeta',
             'sales.*.businessName'=>'required|string|max:80','sales.*.createdAt'=>'nullable|date',
             'sales.*.folio'=>'required|string|max:100','sales.*.totalCents'=>'required|integer|min:1|max:99999999900',
             'sales.*.items'=>'required|array|min:1|max:1000','sales.*.items.*.productId'=>$id,
             'sales.*.items.*.name'=>'required|string|max:160','sales.*.items.*.quantity'=>'required|integer|min:1|max:9999',
             'sales.*.items.*.unitCents'=>'required|integer|min:1|max:9999999999','sales.*.items.*.totalCents'=>'required|integer|min:1|max:99999999900',
             'closings'=>'present|array|max:10000','closings.*.id'=>$id.'|distinct','closings.*.business'=>'required|integer|min:1',
-            'closings.*.start'=>'required|date_format:Y-m-d|before_or_equal:today','closings.*.end'=>'required|date_format:Y-m-d|before_or_equal:today',
+            'closings.*.start'=>'required|date_format:Y-m-d|before_or_equal:'.$today,'closings.*.end'=>'required|date_format:Y-m-d|before_or_equal:'.$today,
             'closings.*.status'=>'required|in:open,closed,reviewed','closings.*.openingCash'=>'required|integer|min:0|max:99999999900',
             'closings.*.income'=>'required|integer|min:0','closings.*.expense'=>'required|integer|min:0',
             'closings.*.expectedCash'=>'required|integer','closings.*.movementIds'=>'present|array|max:50000',

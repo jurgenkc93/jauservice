@@ -2,7 +2,7 @@
     'use strict';
     const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const api=()=>global.JauBusiness;
-    const currency=cents=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(cents/100);
+    const currency=cents=>new Intl.NumberFormat(window.JauSession?.user?.locale||'es-MX',{style:'currency',currency:'MXN'}).format(cents/100);
     const uid=()=>global.crypto.randomUUID();
     function priceCents(value){
         if(!/^\d{1,8}(?:\.\d{1,2})?$/.test(String(value)))throw new Error('Escribe un precio válido con hasta dos decimales.');

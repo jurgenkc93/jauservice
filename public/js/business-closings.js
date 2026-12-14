@@ -1,6 +1,6 @@
 (function(global){
     const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n/100),api=()=>global.JauBusiness;
+    const money=n=>new Intl.NumberFormat(window.JauSession?.user?.locale||'es-MX',{style:'currency',currency:'MXN'}).format(n/100),api=()=>global.JauBusiness;
     function opening(state,business,start,end,openingCash){
         if(!global.JauDates.bounds(start)||start.length!==10||!global.JauDates.bounds(end)||end.length!==10||start>end||end>global.JauDates.today())throw new Error('Selecciona un período válido, sin fechas futuras.');
         if(state.closings.some(c=>c.business===business&&c.start<=end&&c.end>=start))throw new Error('El período se cruza con un corte existente.');

@@ -19,7 +19,7 @@ const context = vm.createContext({
     history: { pushState() {} }, location: { origin: 'http://localhost', pathname: '/' },
     FormData: class { constructor(form) { return Object.entries(form.values); } }
 });
-context.window.JauSession={user:{id:1,name:'Cuenta de prueba',isAdmin:true},people:require('./fixtures/workspace.json').people,business:require('./fixtures/workspace.json')};
+context.window.JauSession={user:{id:1,name:'Cuenta de prueba',isAdmin:true,canFamily:true,canFinance:true},people:require('./fixtures/workspace.json').people,business:require('./fixtures/workspace.json')};
 context.window.JauCollab={persist:async()=>{},controls:()=>''};
 context.window.JauKinships=[{code:'other',label:'Otro vínculo familiar',generation_offset:null,category:'social'}];
 vm.runInContext(fs.readFileSync('public/js/family-dates.js','utf8'),context);
@@ -28,6 +28,8 @@ vm.runInContext(fs.readFileSync('public/js/workspace.js', 'utf8'), context);
 context.window.JauBusiness.commit=function(next){context.window.JauBusiness.replaceFinancial(next);};
 const evaluate = source => vm.runInContext(source, context);
 assert.match(element('#app').innerHTML, /Todo lo importante/);
+assert.match(element('#app').innerHTML, /Egresos del mes/);
+assert.match(element('#app').innerHTML, /data-action="movement"/);
 assert.equal(evaluate('totals().balance'), 20050);
 evaluate("navigate('familia')");
 assert.match(element('#app').innerHTML, /4 generaciones/);

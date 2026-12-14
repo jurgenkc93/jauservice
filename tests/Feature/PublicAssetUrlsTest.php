@@ -25,7 +25,7 @@ class PublicAssetUrlsTest extends TestCase
     public function test_local_resources_follow_the_actual_host_and_port(): void
     {
         config(['app.asset_url'=>null,'trustedproxy.proxies'=>null]);
-        $response=$this->get('http://127.0.0.1:8000/familia')->assertOk();
+        $response=$this->get('http://127.0.0.1:8000/negocios')->assertOk();
         foreach ($this->assetUrls($response->getContent()) as $url) $this->assertStringStartsWith('http://127.0.0.1:8000/',$url);
     }
 
@@ -34,7 +34,7 @@ class PublicAssetUrlsTest extends TestCase
         config(['app.url'=>'https://jauservice.com','app.asset_url'=>null,'trustedproxy.proxies'=>['10.42.0.5']]);
         $response=$this->withServerVariables(['REMOTE_ADDR'=>'10.42.0.5'])->withHeaders([
             'Host'=>'jauservice.com','X-Forwarded-Proto'=>'https','X-Forwarded-Port'=>'443','X-Forwarded-Host'=>'attacker.invalid',
-        ])->get('http://jauservice.com/familia')->assertOk();
+        ])->get('http://jauservice.com/negocios')->assertOk();
         foreach ($this->assetUrls($response->getContent()) as $url) $this->assertStringStartsWith('https://jauservice.com/',$url);
         $this->assertStringNotContainsString('attacker.invalid',$response->getContent());
     }
@@ -42,12 +42,12 @@ class PublicAssetUrlsTest extends TestCase
     public function test_https_production_does_not_emit_http_urls_when_proxy_is_not_configured(): void
     {
         config(['app.env'=>'production','app.url'=>'https://jauservice.com','app.asset_url'=>null,'trustedproxy.proxies'=>null]);
-        foreach (['/','/familia','/negocios','/movimientos','/login'] as $path) {
+        foreach (['/','/negocios','/negocios','/movimientos','/login'] as $path) {
             $response=$this->get('http://jauservice.com'.$path)->assertOk();
             foreach ($this->assetUrls($response->getContent()) as $url) $this->assertStringStartsWith('https://jauservice.com/',$url);
             $this->assertStringNotContainsString('http://jauservice.com',$response->getContent());
             $this->assertSame('https://jauservice.com/api/telemetry',url('/api/telemetry'));
-            $this->assertStringContainsString('href="https://jauservice.com/familia"',$response->getContent());
+            $this->assertStringContainsString('href="https://jauservice.com/negocios"',$response->getContent());
         }
     }
 

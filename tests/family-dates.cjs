@@ -5,6 +5,10 @@ const dom=new JSDOM('<dialog open><form id="person-form"><label><input type="che
 const w=dom.window;
 for(const file of ['public/vendor/flatpickr/flatpickr.min.js','public/vendor/flatpickr/es.js','public/js/family-dates.js'])w.eval(fs.readFileSync(file,'utf8'));
 const dates=w.JauDates;
+w.JauSession={user:{locale:'en-US',timezone:'America/Tijuana'}};
+assert.equal(dates.format('2000-03-04'),'March 4, 2000');
+const OriginalDate=w.Date;w.Date=class extends OriginalDate{constructor(...args){super(...(args.length?args:['2026-12-14T02:00:00Z']));}};
+assert.equal(dates.today(),'2026-12-13');w.Date=OriginalDate;delete w.JauSession;
 assert.equal(dates.isDeceased({deceased:true,death:''}),true);
 assert.equal(dates.isDeceased({death:'1990'}),true);
 assert.equal(dates.isDeceased({death:'',deceased:false}),false);
