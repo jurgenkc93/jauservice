@@ -12,7 +12,8 @@ class WorkspaceAccess
     {
         if ($user === $owner) return true;
         return User::whereKey($owner)->where('is_blocked', false)->exists()
-            && DB::table('workspace_collaborators')->where('owner_id', $owner)->where('user_id', $user)->exists();
+            && DB::table('business_collaborators as c')->join('business_projects as p', 'p.id', '=', 'c.project_id')
+                ->where('p.user_id', $owner)->where('c.user_id', $user)->exists();
     }
 
     public static function owner(Request $r): int
@@ -40,10 +41,11 @@ class WorkspaceAccess
 
     public static function spaces(User $user): array
     {
-        $ids = DB::table('workspace_collaborators')->where('user_id', $user->id)->pluck('owner_id');
+        $ids = DB::table('business_collaborators as c')->join('business_projects as p', 'p.id', '=', 'c.project_id')
+            ->where('c.user_id', $user->id)->pluck('p.user_id');
         return User::where(fn ($q) => $q->whereKey($user->id)->orWhereIn('id', $ids))
             ->where('is_blocked', false)->orderBy('name')->get()->map(fn ($u) => [
-                'id' => $u->id, 'name' => $u->id === $user->id ? 'Mi espacio' : 'Espacio de '.$u->name,
+                'id' => $u->id, 'name' => $u->id === $user->id ? 'Mi espacio' : 'Proyectos de '.$u->name,
             ])->all();
     }
 
@@ -52,16 +54,33 @@ class WorkspaceAccess
         return ['id' => (string) $user->id, 'name' => $user->name, 'email' => $user->email, 'role' => $user->accessRole()];
     }
 
-    public static function members(int $owner): array
+    public static function businessIds(int $actor, int $owner): array
     {
-        $ids = DB::table('workspace_collaborators')->where('owner_id', $owner)->pluck('user_id');
+        $q = DB::table('business_projects as p')->where('p.user_id', $owner);
+        if ($actor !== $owner) $q->join('business_collaborators as c', 'c.project_id', '=', 'p.id')->where('c.user_id', $actor);
+        return $q->pluck('p.client_id')->map(fn ($id) => (int) $id)->all();
+    }
+
+    public static function canReadBusiness(int $actor, int $owner, ?int $business): bool
+    {
+        return $actor === $owner || ($business !== null && in_array($business, self::businessIds($actor, $owner), true));
+    }
+
+    public static function project(int $actor, int $owner, int $business): object
+    {
+        $p = DB::table('business_projects')->where('user_id', $owner)->where('client_id', $business)->first();
+        abort_unless($p && self::canReadBusiness($actor, $owner, $business), 404, 'No tienes acceso a este negocio o trabajo.');
+        return $p;
+    }
+
+    public static function members(int $owner, ?int $business = null, ?int $actor = null): array
+    {
+        $q = DB::table('business_collaborators as c')->join('business_projects as p', 'p.id', '=', 'c.project_id')->where('p.user_id', $owner);
+        if ($business !== null) $q->where('p.client_id', $business);
+        if ($actor !== null && $actor !== $owner) $q->whereIn('p.client_id', self::businessIds($actor, $owner));
+        $ids = $q->pluck('c.user_id');
         return User::where(fn ($q) => $q->whereKey($owner)->orWhereIn('id', $ids))
             ->where('is_blocked', false)->orderBy('name')->get()->map(fn ($u) => self::person($u))->all();
     }
 
-    public static function sharedTree(Request $r, int $tree): bool
-    {
-        $owner = DB::table('family_trees')->where('id', $tree)->value('owner_id');
-        return $owner && (int) $owner !== (int) $r->user()->id && self::canRead((int) $r->user()->id, (int) $owner);
-    }
 }

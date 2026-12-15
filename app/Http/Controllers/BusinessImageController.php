@@ -45,6 +45,7 @@ class BusinessImageController extends Controller
     {
         return DB::transaction(function() use($request,$business){
             $owner=\App\Support\WorkspaceAccess::owner($request);
+            \App\Support\WorkspaceAccess::project($request->user()->id,$owner,$business);
             User::whereKey($owner)->sharedLock()->firstOrFail();
             $project=DB::table('business_projects')->where('user_id',$owner)->where('client_id',$business)->first();
             abort_unless($project && $project->image_path,404);

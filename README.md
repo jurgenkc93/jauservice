@@ -1,5 +1,9 @@
 # JauService
 
+## Colaboradores de negocios y trabajos
+
+La colaboración se gestiona por proyecto. En **Colaboradores** elige un negocio o trabajo y pulsa **Invitar colaborador**, o utiliza la sección de colaboradores dentro de **Ver negocio / trabajo**. Las cuentas existentes reciben acceso inmediato al proyecto elegido y sus tareas; otros proyectos y la familia conservan sus permisos independientes. Los roles se muestran como información y solo se editan desde Usuarios por Administrador o Superadmin. La migración convierte los accesos generales anteriores en permisos para los proyectos actuales, sin incluir proyectos futuros. Consulta [funcionamiento y permisos](docs/task-board.md).
+
 ## Entornos y arranque de producción
 
 Local conserva su `.env` y SQLite y se inicia con `./start-local.ps1`. La imagen `Dockerfile` de producción toma las variables de Coolify y, antes de servir solicitudes, valida la clave y MySQL, aplica migraciones pendientes, carga solo el catálogo y reconstruye las cachés. No genera claves ni copia datos locales. Consulta [la configuración de Dockerfile, volúmenes y Auto Deploy](docs/deployment.md). El repositorio incluye CI para comprobar ambos motores y la imagen; activar el disparador de Coolify sigue siendo un ajuste del panel.

@@ -228,5 +228,5 @@
     const observer=new MutationObserver(()=>{if(document.querySelector('.task-workspace')&&!document.querySelector('#task-results').childElementCount)update();});
     observer.observe(document.documentElement,{childList:true,subtree:true});
     setInterval(()=>{if(document.visibilityState==='visible'&&document.querySelector('.task-workspace')&&!document.querySelector('dialog[open]'))refresh();},30000);
-    window.JauTasks={render};
+    window.JauTasks={render,filterBusiness(id){filters={business:String(id)};update();}};
 })();

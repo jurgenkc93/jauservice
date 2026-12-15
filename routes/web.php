@@ -18,13 +18,13 @@ $workspace = function (Request $request) {
         $owner=WorkspaceAccess::owner($request);
         $shared=$owner!==$user->id;
         if($request->is('invitaciones/*'))abort_unless($user->isFamilyUser(),403);
-        $trees=$shared?DB::table('family_trees')->where('owner_id',$owner)->select('id','name')->get()->map(fn($t)=>(object)['id'=>$t->id,'name'=>$t->name,'role'=>'viewer']):($user->isFamilyUser()?DB::table('family_trees')->join('family_members','family_members.tree_id','=','family_trees.id')->where('family_members.user_id',$user->id)->select('family_trees.id','family_trees.name','family_members.role')->get():collect());
+        $trees=$user->isFamilyUser()?DB::table('family_trees')->join('family_members','family_members.tree_id','=','family_trees.id')->where('family_members.user_id',$user->id)->select('family_trees.id','family_trees.name','family_members.role')->get():collect();
         $active=$trees->firstWhere('id',(int)$request->session()->get('active_tree_id'))??$trees->first();
         $tree=$active?DB::table('family_trees')->find($active->id):null;
         $session=['user'=>['id'=>$user->id,'name'=>$user->name,'email'=>$user->email,'isAdmin'=>$user->isAdmin(),'role'=>$user->accessRole(),'canFamily'=>$user->isFamilyUser(),'canFinance'=>$user->canManageFinance(),'locale'=>$user->locale??'es-MX','timezone'=>$user->timezone??'UTC'],'trees'=>$trees,'treeId'=>$tree?->id,'revision'=>$tree?->revision,'people'=>$tree?json_decode($tree->people,true):[]];
-        $session['workspace']=['ownerId'=>$owner,'isOwner'=>!$shared,'spaces'=>WorkspaceAccess::spaces($user),'members'=>WorkspaceAccess::members($owner)];
+        $session['workspace']=['ownerId'=>$owner,'isOwner'=>!$shared,'spaces'=>WorkspaceAccess::spaces($user),'members'=>WorkspaceAccess::members($owner,null,$user->id)];
         $session['user']['canViewFinance']=$user->canManageFinance()||$shared;
-        if($user->canManageFinance()||$shared)$session['business']=app(BusinessWorkspace::class)->snapshot($owner);
+        if($user->canManageFinance()||$shared)$session['business']=app(BusinessWorkspace::class)->snapshotFor($owner,$user->id);
         $session['taskBoard']=app(WorkspaceTaskController::class)->snapshot($owner,$user->id);
         if ($request->route('person') !== null) abort_unless(collect($session['people'])->contains('id',(int)$request->route('person')),404);
         if ($request->route('business') !== null) abort_unless(collect($session['business']['businesses'])->contains('id',(int)$request->route('business')),404);

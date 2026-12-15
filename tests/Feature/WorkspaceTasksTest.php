@@ -62,28 +62,28 @@ class WorkspaceTasksTest extends TestCase
         $this->assertDatabaseCount('workspace_tasks',2);
     }
 
-    public function test_collaboration_is_immediate_read_access_to_all_content_and_roles_stay_unchanged(): void
+    public function test_project_collaboration_is_immediate_and_roles_stay_unchanged(): void
     {
         $owner=$this->user('Owner',true);$collab=$this->user('Reader');$outsider=$this->user('Outsider',true);
         $this->business($owner);$tree=DB::table('family_trees')->where('owner_id',$owner->id)->value('id');
         $task=$this->task(['business'=>1]);
         $this->actor($owner)->postJson('/api/workspace-tasks',$task)->assertCreated();
-        $this->postJson('/api/workspace-collaborators/lookup',['email'=>$collab->email])->assertOk()->assertJsonPath('user.role','user');
-        $this->postJson('/api/workspace-collaborators',['userId'=>$collab->id,'role'=>'admin'])->assertUnprocessable();
-        $this->postJson('/api/workspace-collaborators',['userId'=>$collab->id])->assertOk()->assertJsonCount(2,'members');
-        $this->postJson('/api/workspace-collaborators',['userId'=>$collab->id])->assertOk();
-        $this->assertDatabaseCount('workspace_collaborators',1);
+        $this->postJson('/api/workspace-collaborators/lookup',['business'=>1,'email'=>$collab->email])->assertOk()->assertJsonPath('user.role','user');
+        $this->postJson('/api/workspace-collaborators',['business'=>1,'userId'=>$collab->id,'role'=>'admin'])->assertUnprocessable();
+        $this->postJson('/api/workspace-collaborators',['business'=>1,'userId'=>$collab->id])->assertOk()->assertJsonCount(2,'members');
+        $this->postJson('/api/workspace-collaborators',['business'=>1,'userId'=>$collab->id])->assertOk();
+        $this->assertDatabaseCount('business_collaborators',1);
         $this->actor($collab,$owner)->getJson('/api/workspace-tasks')->assertOk()->assertJsonPath('tasks.0.canEdit',false);
         $this->getJson('/api/business-workspace')->assertOk()->assertJsonPath('businesses.0.name','Negocio de Owner');
         $this->get('/negocios')->assertOk();$this->get('/movimientos')->assertOk();
         $this->get('/familia')->assertOk()->assertSee('workspace-shared');
-        $this->getJson('/api/trees/'.$tree)->assertOk();
+        $this->getJson('/api/trees/'.$tree)->assertForbidden();
         $this->putJson('/api/trees/'.$tree,['people'=>[],'revision'=>1])->assertForbidden();
         $this->postJson('/api/trees/'.$tree.'/invitations',[])->assertForbidden();
         $this->putJson('/api/business-workspace',[])->assertForbidden();
         $this->postJson('/api/businesses/1/image',[])->assertForbidden();
         $this->getJson('/api/users')->assertForbidden();
-        $this->postJson('/api/workspace-collaborators',['userId'=>$outsider->id])->assertForbidden();
+        $this->postJson('/api/workspace-collaborators',['business'=>1,'userId'=>$outsider->id])->assertForbidden();
         $this->deleteJson('/api/workspace-collaborators/'.$owner->id)->assertForbidden();
         $this->putJson('/api/workspace-tasks/'.$task['id'],$task+['revision'=>1])->assertForbidden();
         $own=$this->task(['parent'=>$task['id'],'business'=>1,'createdBy'=>$owner->id]);
@@ -96,7 +96,7 @@ class WorkspaceTasksTest extends TestCase
         $this->postJson('/api/workspace-tasks/'.Str::uuid().'/comments',$comment)->assertNotFound();
         $this->actor($outsider,$owner)->getJson('/api/workspace-tasks')->assertForbidden();
         $this->assertSame('user',$collab->fresh()->accessRole());
-        $this->actor($owner)->deleteJson('/api/workspace-collaborators/'.$collab->id)->assertOk();
+        $this->actor($owner)->deleteJson('/api/workspace-collaborators/'.$collab->id,['business'=>1])->assertOk();
         $this->actor($collab,$owner)->getJson('/api/workspace-tasks')->assertForbidden();
         $this->getJson('/api/business-workspace')->assertForbidden();$this->getJson('/api/trees/'.$tree)->assertForbidden();
         $this->assertDatabaseCount('workspace_tasks',2);$this->assertDatabaseCount('workspace_task_comments',1);
@@ -104,15 +104,15 @@ class WorkspaceTasksTest extends TestCase
 
     public function test_space_selection_blocked_users_and_membership_do_not_propagate(): void
     {
-        $owner=$this->user('Owner',true);$collab=$this->user('Reader');$third=$this->user('Third');
-        $this->actor($owner)->postJson('/api/workspace-collaborators',['userId'=>$collab->id])->assertOk();
-        $this->actor($collab)->postJson('/api/workspace-collaborators',['userId'=>$third->id])->assertOk();
+        $owner=$this->user('Owner',true);$collab=$this->user('Reader');$third=$this->user('Third');$this->business($owner);$this->business($collab);
+        $this->actor($owner)->postJson('/api/workspace-collaborators',['business'=>1,'userId'=>$collab->id])->assertOk();
+        $this->actor($collab)->postJson('/api/workspace-collaborators',['business'=>1,'userId'=>$third->id])->assertOk();
         $this->actor($third,$owner)->getJson('/api/workspace-tasks')->assertForbidden();
         $this->actor($collab)->postJson('/api/workspaces/select',['ownerId'=>$owner->id])->assertOk()->assertSessionHas('workspace_owner',$owner->id);
         $this->postJson('/api/workspaces/select',['ownerId'=>$third->id])->assertForbidden();
-        $this->actor($owner)->postJson('/api/workspace-collaborators',['userId'=>$owner->id])->assertUnprocessable();
+        $this->actor($owner)->postJson('/api/workspace-collaborators',['business'=>1,'userId'=>$owner->id])->assertUnprocessable();
         $third->forceFill(['is_blocked'=>true])->save();
-        $this->postJson('/api/workspace-collaborators',['userId'=>$third->id])->assertNotFound();
+        $this->postJson('/api/workspace-collaborators',['business'=>1,'userId'=>$third->id])->assertNotFound();
         $owner->forceFill(['is_blocked'=>true])->save();
         $this->actor($collab,$owner)->getJson('/api/workspace-tasks')->assertForbidden();
     }
@@ -129,13 +129,67 @@ class WorkspaceTasksTest extends TestCase
         $profile=DB::table('family_profiles')->insertGetId(['tree_id'=>$tree->id,'person_id'=>$person,'revision'=>1,'content'=>json_encode(['stories'=>[],'documents'=>[['id'=>'doc1','title'=>'Documento','name'=>'doc.txt']]]),'created_at'=>now(),'updated_at'=>now()]);
         \Illuminate\Support\Facades\Storage::disk('family')->put('shared/doc.txt','Documento compartido');
         $asset=DB::table('family_assets')->insertGetId(['profile_id'=>$profile,'client_id'=>'doc1','kind'=>'document','path'=>'shared/doc.txt','name'=>'doc.txt','mime'=>'text/plain','size'=>21,'created_at'=>now(),'updated_at'=>now()]);
-        $this->postJson('/api/workspace-collaborators',['userId'=>$reader->id])->assertOk();
+        $this->postJson('/api/workspace-collaborators',['business'=>1,'userId'=>$reader->id])->assertOk();
         $this->actor($reader,$owner)->get($url)->assertOk();
-        $this->get('/api/family-assets/'.$asset)->assertOk();
+        $this->get('/api/family-assets/'.$asset)->assertForbidden();
         $this->actor($stranger)->get($url)->assertNotFound();
         $this->get('/api/family-assets/'.$asset)->assertForbidden();
-        $this->actor($owner)->deleteJson('/api/workspace-collaborators/'.$reader->id)->assertOk();
+        $this->actor($owner)->deleteJson('/api/workspace-collaborators/'.$reader->id,['business'=>1])->assertOk();
         $this->actor($reader,$owner)->get($url)->assertNotFound();
         $this->get('/api/family-assets/'.$asset)->assertForbidden();
+    }
+
+    public function test_access_is_limited_to_the_selected_business_and_revocation_is_independent(): void
+    {
+        $owner=$this->user('Owner',true);$reader=$this->user('Reader');$privateReader=$this->user('PrivateReader');
+        $this->business($owner);
+        $service=app(BusinessWorkspace::class);$state=$service->snapshot($owner->id);
+        $state['businesses'][]=['id'=>2,'name'=>'Proyecto reservado','type'=>'Trabajo independiente','description'=>'Privado','icon'=>'P'];
+        foreach([1,2] as $business){
+            $state['products'][]=['id'=>'p'.$business,'business'=>$business,'name'=>'Producto '.$business,'priceCents'=>100];
+            $state['movements'][]=['id'=>'m'.$business,'business'=>$business,'type'=>'income','amount'=>10,'date'=>'2026-12-15','concept'=>'Ingreso '.$business,'category'=>'Servicios','method'=>'Efectivo','notes'=>''];
+        }
+        $service->save($owner->id,$state,1,(string)Str::uuid());
+        $one=$this->task(['business'=>1]);$two=$this->task(['business'=>2]);$unassigned=$this->task();
+        $this->actor($owner)->postJson('/api/workspace-tasks',$one)->assertCreated();
+        $this->postJson('/api/workspace-tasks',$two)->assertCreated();$this->postJson('/api/workspace-tasks',$unassigned)->assertCreated();
+        $this->postJson('/api/workspace-collaborators',['userId'=>$reader->id])->assertUnprocessable();
+        $this->postJson('/api/workspace-collaborators',['business'=>1,'userId'=>$reader->id])->assertOk();
+        $this->postJson('/api/workspace-collaborators',['business'=>2,'userId'=>$privateReader->id])->assertOk();
+        $this->actor($reader,$owner)->getJson('/api/business-workspace')->assertOk()->assertJsonCount(1,'businesses')->assertJsonCount(1,'products')->assertJsonCount(1,'movements')->assertJsonPath('businesses.0.id',1);
+        $this->get('/negocios/2')->assertNotFound();$this->get('/negocios/1')->assertOk()->assertDontSee('Proyecto reservado');
+        $this->getJson('/api/workspace-collaborators?business=2')->assertNotFound();
+        $this->getJson('/api/workspace-collaborators?business=1')->assertOk()->assertJsonCount(2,'members')->assertJsonCount(2,'allMembers');
+        $this->getJson('/api/workspace-tasks')->assertOk()->assertJsonCount(1,'tasks')->assertJsonPath('tasks.0.id',$one['id']);
+        $this->postJson('/api/workspace-tasks',$this->task(['business'=>2]))->assertForbidden();
+        $this->postJson('/api/workspace-tasks',$this->task())->assertForbidden();
+        $this->putJson('/api/workspace-tasks/'.$two['id'],array_replace($two,['revision'=>1,'business'=>1]))->assertNotFound();
+        $this->postJson('/api/workspace-tasks/'.$two['id'].'/comments',['id'=>(string)Str::uuid(),'text'=>'Fuera del proyecto'])->assertNotFound();
+        $this->actor($owner)->postJson('/api/workspace-collaborators',['business'=>2,'userId'=>$reader->id])->assertOk();
+        $this->actor($reader,$owner)->getJson('/api/workspace-tasks')->assertJsonCount(2,'tasks');
+        $authored=$this->task(['business'=>1]);$this->postJson('/api/workspace-tasks',$authored)->assertCreated();
+        $this->actor($owner)->deleteJson('/api/workspace-collaborators/'.$reader->id,['business'=>1])->assertOk();
+        $this->actor($reader,$owner)->getJson('/api/business-workspace')->assertOk()->assertJsonCount(1,'businesses')->assertJsonPath('businesses.0.id',2);
+        $this->getJson('/api/workspace-tasks')->assertJsonCount(1,'tasks')->assertJsonPath('tasks.0.id',$two['id']);
+        // Authorship cannot be used to move a revoked project's task into an accessible one.
+        $this->putJson('/api/workspace-tasks/'.$authored['id'],array_replace($authored,['revision'=>1,'business'=>2]))->assertNotFound();
+        $this->getJson('/api/workspace-collaborators?business=1')->assertNotFound();
+        $this->actor($owner)->getJson('/api/workspace-tasks')->assertJsonCount(4,'tasks');
+    }
+
+    public function test_legacy_space_access_is_migrated_only_to_existing_projects(): void
+    {
+        $owner=$this->user('Owner',true);$reader=$this->user('Reader');$this->business($owner);
+        DB::table('workspace_collaborators')->insert(['owner_id'=>$owner->id,'user_id'=>$reader->id,'created_at'=>now(),'updated_at'=>now()]);
+        $migration=require database_path('migrations/2026_12_20_000000_scope_collaborators_to_businesses.php');
+        $migration->copyExistingAccess();$migration->copyExistingAccess();
+        $this->assertDatabaseCount('business_collaborators',1);
+        $service=app(BusinessWorkspace::class);$state=$service->snapshot($owner->id);
+        $state['businesses'][]=['id'=>2,'name'=>'Nuevo proyecto','type'=>'Negocio','description'=>'Nuevo','icon'=>'N'];
+        $service->save($owner->id,$state,1,(string)Str::uuid());
+        $this->actor($reader,$owner)->getJson('/api/business-workspace')->assertJsonCount(1,'businesses')->assertJsonPath('businesses.0.id',1);
+        $this->actor($owner)->deleteJson('/api/workspace-collaborators/'.$reader->id,['business'=>1])->assertOk();
+        $this->assertDatabaseCount('workspace_collaborators',1); // Archived rows no longer grant access.
+        $this->actor($reader,$owner)->getJson('/api/business-workspace')->assertForbidden();
     }
 }

@@ -60,6 +60,8 @@ jobs:
         run: php tests/production-prepare.php
       - name: SQLite application suite
         run: php artisan test
+      - name: Workspace migration upgrade and rollback with existing records
+        run: php tests/workspace-migrations.php
       - name: MySQL application suite
         run: php tests/run-mysql.php
       - name: Install test tools outside the application

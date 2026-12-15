@@ -13,7 +13,13 @@ class WorkspaceCollaborationController extends Controller
     public function index(Request $r)
     {
         $owner = WorkspaceAccess::owner($r);
-        return response()->json(['ownerId' => $owner, 'members' => WorkspaceAccess::members($owner), 'spaces' => WorkspaceAccess::spaces($r->user())]);
+        $d=$r->validate(['business'=>'nullable|integer|min:1']);
+        $ids=WorkspaceAccess::businessIds($r->user()->id,$owner);
+        $business=isset($d['business'])?(int)$d['business']:($ids[0]??null);
+        if($business!==null)WorkspaceAccess::project($r->user()->id,$owner,$business);
+        return response()->json(['ownerId'=>$owner,'business'=>$business,
+            'members'=>$business!==null?WorkspaceAccess::members($owner,$business):[],
+            'allMembers'=>WorkspaceAccess::members($owner,null,$r->user()->id),'spaces'=>WorkspaceAccess::spaces($r->user())]);
     }
 
     public function select(Request $r)
@@ -28,7 +34,8 @@ class WorkspaceCollaborationController extends Controller
     public function lookup(Request $r)
     {
         $owner = WorkspaceAccess::own($r);
-        $data = $r->validate(['email' => 'required|email|max:254']);
+        $data = $r->validate(['email' => 'required|email|max:254','business'=>'required|integer|min:1']);
+        WorkspaceAccess::project($owner,$owner,(int)$data['business']);
         $user = User::where('email', strtolower(trim($data['email'])))->where('is_blocked', false)->first();
         abort_unless($user && $user->id !== $owner, 404, 'No se encontró otra cuenta activa con ese correo.');
         return response()->json(['user' => WorkspaceAccess::person($user)]);
@@ -37,27 +44,30 @@ class WorkspaceCollaborationController extends Controller
     public function store(Request $r)
     {
         $owner = WorkspaceAccess::own($r);
-        $d = $r->validate(['userId' => 'required|integer|min:1', 'role' => 'prohibited']);
+        $d = $r->validate(['userId' => 'required|integer|min:1', 'role' => 'prohibited','business'=>'required|integer|min:1']);
         DB::transaction(function () use ($r, $owner, $d) {
             User::whereKey($owner)->lockForUpdate()->firstOrFail();
+            $project=WorkspaceAccess::project($owner,$owner,(int)$d['business']);
             $user = User::whereKey($d['userId'])->where('is_blocked', false)->lockForUpdate()->firstOrFail();
             abort_if($user->id === $owner, 422, 'Ya eres el propietario de este espacio.');
-            if (!DB::table('workspace_collaborators')->where('owner_id', $owner)->where('user_id', $user->id)->exists()) {
-                DB::table('workspace_collaborators')->insert(['owner_id' => $owner, 'user_id' => $user->id, 'created_at' => now(), 'updated_at' => now()]);
+            if (!DB::table('business_collaborators')->where('project_id', $project->id)->where('user_id', $user->id)->exists()) {
+                DB::table('business_collaborators')->insert(['project_id' => $project->id, 'user_id' => $user->id, 'created_at' => now(), 'updated_at' => now()]);
             }
         });
-        Audit::write('workspace.collaborator.added', ['owner_id' => $owner, 'target_user_id' => $d['userId']]);
+        Audit::write('business.collaborator.added', ['owner_id'=>$owner,'business_id'=>$d['business'],'target_user_id'=>$d['userId']]);
         return $this->index($r);
     }
 
     public function destroy(Request $r, int $user)
     {
         $owner = WorkspaceAccess::own($r);
-        DB::transaction(function () use ($owner, $user) {
+        $d=$r->validate(['business'=>'required|integer|min:1']);
+        DB::transaction(function () use ($owner, $user, $d) {
             User::whereKey($owner)->lockForUpdate()->firstOrFail();
-            DB::table('workspace_collaborators')->where('owner_id', $owner)->where('user_id', $user)->delete();
+            $project=WorkspaceAccess::project($owner,$owner,(int)$d['business']);
+            DB::table('business_collaborators')->where('project_id',$project->id)->where('user_id',$user)->delete();
         });
-        Audit::write('workspace.collaborator.removed', ['owner_id' => $owner, 'target_user_id' => $user]);
+        Audit::write('business.collaborator.removed', ['owner_id'=>$owner,'business_id'=>$d['business'],'target_user_id'=>$user]);
         return $this->index($r);
     }
 }

@@ -14,6 +14,16 @@ class BusinessWorkspace
     public const TABLES = ['businesses'=>'business_projects', 'products'=>'business_products',
         'movements'=>'business_movements', 'sales'=>'business_sales', 'closings'=>'business_closings'];
 
+    public function snapshotFor(int $owner, int $actor): array
+    {
+        $state = $this->snapshot($owner);
+        if ($owner === $actor) return $state;
+        $allowed = \App\Support\WorkspaceAccess::businessIds($actor, $owner);
+        foreach (self::TABLES as $key => $table) $state[$key] = array_values(array_filter($state[$key],
+            fn ($row) => in_array((int) ($key === 'businesses' ? $row['id'] : $row['business']), $allowed, true)));
+        return $state;
+    }
+
     public function snapshot(int $user): array
     {
         if (DB::transactionLevel() === 0) return DB::transaction(function () use ($user) {

@@ -18,7 +18,9 @@ class WorkspaceTaskController extends Controller
 
     public function snapshot(int $owner, int $actor): array
     {
-        $tasks = DB::table('workspace_tasks')->where('owner_id', $owner)->orderBy('id')->get();
+        $query = DB::table('workspace_tasks')->where('owner_id', $owner);
+        if ($actor !== $owner) $query->whereIn('business_id', WorkspaceAccess::businessIds($actor, $owner));
+        $tasks = $query->orderBy('id')->get();
         $ids = $tasks->pluck('id');
         $names = User::withTrashed()->whereIn('id', $tasks->pluck('author_id'))->pluck('name', 'id');
         $comments = DB::table('workspace_task_comments as c')->join('users as u', 'u.id', '=', 'c.author_id')
@@ -63,9 +65,11 @@ class WorkspaceTaskController extends Controller
             $old = DB::table('workspace_tasks')->where('owner_id', $owner)->where('client_id', $clientId)->first();
             if ($task) {
                 abort_unless($old, 404);
+                abort_unless(WorkspaceAccess::canReadBusiness($r->user()->id,$owner,$old->business_id ? (int)$old->business_id : null),404);
                 abort_unless($owner === $r->user()->id || (int) $old->author_id === $r->user()->id, 403, 'Solo el autor o el propietario puede editar esta tarea.');
                 abort_unless((int) $old->revision === (int) $v['revision'], 409, 'La tarea cambió. Actualiza el tablero antes de reintentar.');
             } else abort_if($old, 409, 'Esta tarea ya se guardó. Actualiza el tablero.');
+            abort_unless(WorkspaceAccess::canReadBusiness($r->user()->id,$owner,$d['business_id'] ? (int)$d['business_id'] : null),403,'Selecciona un negocio o trabajo al que tengas acceso.');
             if ($d['business_id']) abort_unless(DB::table('business_projects')->where('user_id', $owner)->where('client_id', $d['business_id'])->exists(), 422, 'Selecciona un negocio de este espacio.');
             $parent = $r->input('parent') ? DB::table('workspace_tasks')->where('owner_id', $owner)->where('client_id', $r->input('parent'))->first() : null;
             if ($r->input('parent')) {
@@ -93,6 +97,7 @@ class WorkspaceTaskController extends Controller
             abort_unless(WorkspaceAccess::canRead($r->user()->id, $owner), 403);
             $row = DB::table('workspace_tasks')->where('owner_id', $owner)->where('client_id', $task)->first();
             abort_unless($row, 404, 'Crea primero la tarea para comentar.');
+            abort_unless(WorkspaceAccess::canReadBusiness($r->user()->id,$owner,$row->business_id ? (int)$row->business_id : null),404);
             $existing = DB::table('workspace_task_comments')->where('task_id', $row->id)->where('client_id', $d['id'])->first();
             if ($existing) abort_unless((int) $existing->author_id === $r->user()->id && $existing->body === $d['text'], 409);
             else DB::table('workspace_task_comments')->insert(['task_id' => $row->id, 'author_id' => $r->user()->id, 'client_id' => $d['id'], 'body' => $d['text'], 'created_at' => now(), 'updated_at' => now()]);

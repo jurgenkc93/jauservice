@@ -1,6 +1,12 @@
 # Negocios guardados con Laravel
 
-Con sesión iniciada, negocios, productos, ventas, movimientos y cortes se guardan en la conexión activa: SQLite local o MySQL de producción. Son privados del propietario de la cuenta. Invitar a alguien al árbol familiar no le da acceso a los negocios. La demostración sin sesión conserva los datos ficticios y su almacenamiento local.
+Con sesión iniciada, negocios, productos, ventas, movimientos y cortes se guardan en la conexión activa: SQLite local o MySQL de producción. El propietario puede invitar colaboradores por negocio o trabajo; cada colaborador solo consulta los proyectos asignados. Invitar a alguien al árbol familiar no le da acceso a los negocios, y la colaboración de negocios tampoco da acceso a la familia.
+
+## Colaboradores por negocio o trabajo
+
+En **Colaboradores**, selecciona el proyecto y pulsa **Invitar colaborador**. También puedes hacerlo desde **Ver negocio / trabajo**, donde se muestra la lista completa de personas con acceso y sus roles de consulta. Busca una cuenta por correo y utiliza **Dar acceso**: queda incorporada inmediatamente, sin aceptación ni envío de correo. Los roles se administran exclusivamente desde Usuarios con los permisos existentes de Administrador y Superadmin.
+
+Compartir un proyecto permite consultar sus productos, ventas, tickets, movimientos, cortes e imágenes y participar en sus tareas y comentarios. Las finanzas las modifica el propietario. **Quitar acceso** afecta únicamente al proyecto elegido. El servidor filtra los listados, detalles, archivos y tareas, incluso cuando un mismo propietario tiene otros proyectos privados. Consulta [tareas y permisos por proyecto](task-board.md).
 
 ## Operaciones y consistencia
 

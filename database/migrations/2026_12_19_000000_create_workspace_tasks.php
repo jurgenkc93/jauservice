@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration {
     public function up(): void
@@ -48,6 +49,9 @@ return new class extends Migration {
     public function down(): void
     {
         Schema::dropIfExists('workspace_task_comments');
+        // SQLite applies the self-reference's RESTRICT rule during DROP TABLE.
+        // Detach children only when rolling back the entire task feature.
+        if (Schema::hasTable('workspace_tasks')) DB::table('workspace_tasks')->whereNotNull('parent_id')->update(['parent_id'=>null]);
         Schema::dropIfExists('workspace_tasks');
         Schema::dropIfExists('workspace_collaborators');
     }

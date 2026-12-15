@@ -1,5 +1,15 @@
 # Verificación de integración
 
+## Migraciones y adaptación de negocios, colaboradores y tareas
+
+La revisión comprobó instalación nueva y actualización desde el esquema anterior con usuarios, proyectos, tareas madre/hija y comentarios, sin modificar sus registros. Se verificaron permisos por proyecto, repetición de migraciones sin duplicados ni restitución de accesos revocados, rollback con datos y reaplicación en SQLite y MySQL Community 8.4.13 aislados. Se corrigió la reversión de tareas: SQLite impedía eliminar la tabla mientras existían referencias autorrestrictivas de subtareas. El `down()` ahora desvincula esas relaciones antes de eliminar las tablas de la función. El `up()` y los datos locales existentes se conservan.
+
+Pasaron **69 pruebas PHP y 1691 aserciones en cada motor**. `tests/workspace-migrations.php` conserva la comprobación completa del ciclo y su variante SQLite se agregó a CI. MySQL utilizó una instancia nueva limitada a `127.0.0.1:13326`, con bases vacías exclusivas de pruebas dentro de `tmp/mysql-test/responsive-review`; se mantuvo la conexión local SQLite del usuario.
+
+La revisión responsiva usa 11 vistas a ocho anchos, de 320 a 1600 px, con textos largos y cuentas reales de una base desechable. Se ajustaron mínimos de ancho en tarjetas y rejillas Kanban, formularios y candidatos de invitación, nombres de colaboradores, disposición de cabeceras de negocios y botones en Movimientos. Las capturas y el informe medido están en `tmp/responsive-review/`. El recorrido funcional de persistencia, conflictos, colaboradores y revocación también pasó. La prueba táctil a 390 px confirmó cambio de columna y ajuste de duración guardados sin aperturas accidentales de detalle.
+
+Comandos reproducibles y límites de las pruebas: [revisión de tareas y pantallas](task-board.md#revisión-de-migraciones-y-pantallas).
+
 ## Selección de imagen de negocio mediante canvas
 
 La carga y el reemplazo del negocio ahora permiten elegir el área mediante canvas: arrastre con puntero, zoom, flechas de teclado y restablecimiento. Se carga también la imagen guardada para ajustar su área sin elegir otro archivo. El encuadre 7:3 coincide con el mostrado en tarjetas/detalle y se exporta a PNG de 1400 × 600 sin guías. Archivos inválidos bloquean el guardado y no sustituyen la imagen previa; cierre y envíos duplicados se bloquean durante la petición. Se limpian recursos y se ignoran cargas antiguas cuando se cambia de archivo o se cierra el diálogo.

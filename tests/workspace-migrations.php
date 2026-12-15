@@ -1,0 +1,69 @@
+<?php
+// Disposable migration lifecycle checks. Never reads or migrates the user's database.
+$root=dirname(__DIR__);
+$mysql=in_array('--mysql',$argv,true);
+$database=$mysql?(getenv('TEST_DB_DATABASE')?:''):':memory:';
+if($mysql&&!preg_match('/\A[a-zA-Z0-9_]+_(test|testing)\z/',$database)){
+    fwrite(STDERR,"Use a dedicated empty TEST_DB_DATABASE ending in _test or _testing.\n");exit(1);
+}
+$settings=['APP_ENV'=>'testing','APP_CONFIG_CACHE'=>$root.'/tmp/migration-review-unused-config.php',
+    'APP_KEY'=>'base64:'.base64_encode(random_bytes(32)),'DB_URL'=>'','DB_CONNECTION'=>$mysql?'mysql':'sqlite',
+    'DB_DATABASE'=>$database,'DB_HOST'=>getenv('TEST_DB_HOST')?:'127.0.0.1','DB_PORT'=>getenv('TEST_DB_PORT')?:'3306',
+    'DB_USERNAME'=>getenv('TEST_DB_USERNAME')?:'jauservice_test','DB_PASSWORD'=>getenv('TEST_DB_PASSWORD')?:'',
+    'CACHE_STORE'=>'array','SESSION_DRIVER'=>'array','MAIL_MAILER'=>'array','QUEUE_CONNECTION'=>'sync',
+    'BCRYPT_ROUNDS'=>'4','AUDIT_LOG_CHANNELS'=>'null'];
+foreach($settings as $key=>$value){putenv($key.'='.$value);$_ENV[$key]=$_SERVER[$key]=$value;}
+require $root.'/vendor/autoload.php';
+$app=require $root.'/bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+function check($condition,string $message):void{if(!$condition)throw new RuntimeException($message);}
+function runMigration(string $command,array $options=[]):void{
+    $code=Artisan::call($command,$options+['--force'=>true]);
+    check($code===0,Artisan::output());
+}
+function contents(string $table):string{return json_encode(DB::table($table)->orderBy('id')->get(),JSON_THROW_ON_ERROR);}
+try{
+    check(count(Schema::getTables())===0,'The migration lifecycle runner requires an empty disposable database.');
+    if($mysql)check(stripos(DB::selectOne('SELECT VERSION() AS version')->version,'mariadb')===false,'Use MySQL, not MariaDB.');
+    $paths=[];
+    foreach(glob($root.'/database/migrations/*.php') as $file)if(basename($file)<'2026_12_20')$paths[]=$file;
+    runMigration('migrate',['--path'=>$paths,'--realpath'=>true]);
+    $owner=app(App\Services\CreateAccount::class)->create('Owner','owner@example.com','MiClaveSegura2026');
+    $reader=app(App\Services\CreateAccount::class)->create('Reader','reader@example.com','MiClaveSegura2026');
+    $businesses=app(App\Services\BusinessWorkspace::class);
+    $state=['businesses'=>[['id'=>1,'name'=>'Negocio uno','type'=>'Negocio','description'=>'Migración','icon'=>'N'],['id'=>2,'name'=>'Trabajo dos','type'=>'Trabajo independiente','description'=>'Migración','icon'=>'T']],
+        'products'=>[],'movements'=>[],'sales'=>[],'closings'=>[]];
+    $businesses->save($owner->id,$state,0,(string)Illuminate\Support\Str::uuid());
+    DB::table('workspace_collaborators')->insert(['owner_id'=>$owner->id,'user_id'=>$reader->id,'created_at'=>now(),'updated_at'=>now()]);
+    $task=['owner_id'=>$owner->id,'author_id'=>$reader->id,'business_id'=>1,'title'=>'Conservar tarea','description'=>'Texto original','status'=>'En curso','priority'=>'Alta','tag'=>'Migración','starts_on'=>'2026-12-15','ends_on'=>'2026-12-20','progress'=>35,'revision'=>4,'created_at'=>now(),'updated_at'=>now()];
+    $parent=DB::table('workspace_tasks')->insertGetId($task+['client_id'=>(string)Illuminate\Support\Str::uuid()]);
+    $child=DB::table('workspace_tasks')->insertGetId($task+['parent_id'=>$parent,'client_id'=>(string)Illuminate\Support\Str::uuid()]);
+    DB::table('workspace_task_comments')->insert(['task_id'=>$child,'author_id'=>$reader->id,'client_id'=>(string)Illuminate\Support\Str::uuid(),'body'=>'Comentario original','created_at'=>now(),'updated_at'=>now()]);
+    $preserved=[];
+    foreach(['users','family_trees','business_projects','workspace_tasks','workspace_task_comments','workspace_collaborators'] as $table)$preserved[$table]=contents($table);
+    runMigration('migrate');
+    foreach($preserved as $table=>$data)check(contents($table)===$data,'Upgrade modified existing '.$table);
+    check(DB::table('business_collaborators')->count()===2,'Legacy grants were not migrated to both existing projects.');
+    runMigration('migrate');
+    check(DB::table('business_collaborators')->count()===2,'Repeated migrate duplicated grants.');
+    $next=$businesses->snapshot($owner->id);$next['businesses'][]=['id'=>3,'name'=>'Proyecto nuevo','type'=>'Negocio','description'=>'Privado','icon'=>'P'];
+    $businesses->save($owner->id,$next,1,(string)Illuminate\Support\Str::uuid());
+    check(!App\Support\WorkspaceAccess::canReadBusiness($reader->id,$owner->id,3),'A future project inherited a grant.');
+    $project=DB::table('business_projects')->where('user_id',$owner->id)->where('client_id',1)->value('id');
+    DB::table('business_collaborators')->where('project_id',$project)->delete();runMigration('migrate');
+    check(!App\Support\WorkspaceAccess::canReadBusiness($reader->id,$owner->id,1),'Repeated deploy restored a revoked grant.');
+    runMigration('migrate:rollback',['--step'=>1]);
+    check(!Schema::hasTable('business_collaborators'),'Project membership table not rolled back.');
+    check(contents('workspace_tasks')===$preserved['workspace_tasks'],'Project rollback changed tasks.');
+    check(contents('workspace_task_comments')===$preserved['workspace_task_comments'],'Project rollback changed comments.');
+    runMigration('migrate:rollback',['--step'=>1]);
+    check(!Schema::hasTable('workspace_tasks')&&!Schema::hasTable('workspace_task_comments'),'Task tables not rolled back.');
+    check(DB::table('users')->count()===2&&DB::table('business_projects')->count()===3,'Task rollback removed users or projects.');
+    runMigration('migrate');
+    check(Schema::hasTable('workspace_tasks')&&Schema::hasTable('business_collaborators'),'Reapplication failed.');
+    if(!$mysql)check(DB::selectOne('PRAGMA integrity_check')->integrity_check==='ok','SQLite integrity check failed.');
+    echo ($mysql?'MySQL':'SQLite').": fresh schema, data-preserving upgrade, repeatability, scoped grants, rollback with subtasks and reapplication passed.\n";
+}catch(Throwable $error){fwrite(STDERR,$error->getMessage()."\n");exit(1);}

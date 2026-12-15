@@ -4,19 +4,21 @@
 
 ## Espacios y permisos
 
-Cada cuenta conserva su espacio propio. El selector **Espacio** de la cabecera permite abrir aquellos que otra persona le haya compartido. La selección se guarda en la sesión; las solicitudes de tareas y negocios identifican además el propietario para evitar confundir cuentas entre pestañas.
+Cada cuenta conserva su espacio propio. El selector **Espacio** de la cabecera permite abrir los proyectos que otra persona le haya compartido. La selección se guarda en la sesión; las solicitudes identifican además el propietario y el servidor limita todos los resultados a los proyectos autorizados.
 
-El propietario busca una cuenta existente por su correo completo en **Colaboradores → Agregar colaborador**. Al agregarla, esa cuenta puede abrir el espacio sin correo, invitación ni aceptación. Si ya tenía una sesión abierta, basta con actualizar la página para que aparezca el espacio en la cabecera.
+El propietario selecciona un negocio o trabajo en **Colaboradores** y utiliza **Invitar colaborador**, buscando una cuenta existente por su correo completo. La misma lista y los controles de invitación y revocación están dentro de **Ver negocio / trabajo → Colaboradores**. El acceso es inmediato, sin envío de correo ni aceptación. Si la otra persona ya tenía una sesión abierta, basta con actualizar la página para que aparezcan los proyectos compartidos en la cabecera.
 
-Los colaboradores pueden consultar los negocios, productos, ventas, movimientos, cortes, imágenes, árboles propios del propietario, recuerdos, documentos y todas las tareas. Pueden crear sus tareas y agregar comentarios. Cada tarea la editan su autor y el propietario; el propietario es quien modifica finanzas y administra los accesos. Las colaboraciones existentes en árboles familiares conservan sus permisos originales. Compartir un espacio no comparte a su vez los espacios de terceros a los que tenga acceso el propietario.
+Los colaboradores solo pueden consultar el negocio o trabajo asignado, sus productos, ventas, movimientos, cortes, imágenes y tareas asociadas. Pueden crear tareas dentro de ese proyecto y agregar comentarios. Cada tarea la editan su autor y el propietario; el propietario es quien modifica finanzas y administra los accesos. Otros proyectos y las tareas sin proyecto permanecen privados. La autoría de una tarea no permite recuperarla o moverla después de perder acceso a su proyecto.
+
+El árbol familiar, sus recuerdos y documentos mantienen exclusivamente sus permisos de colaboración familiar. Invitar a un negocio nunca concede acceso a la familia. Tampoco se comparten proyectos de terceros a los que tenga acceso el propietario.
 
 Los roles actuales (Usuario, Persona de confianza, Administrador y Superadmin) se muestran como información. Agregar colaboradores no modifica roles. La edición de roles conserva las restricciones del módulo Usuarios y sus API: solo Administrador y Superadmin, con las protecciones existentes de cuentas Superadmin.
 
-**Quitar acceso** revoca las siguientes lecturas y escrituras del espacio y elimina su opción del selector al recargar. Las tareas y los comentarios de esa persona se conservan. Las cuentas bloqueadas o eliminadas no pueden acceder y no se pueden agregar como colaboradores activos.
+**Quitar acceso** revoca las siguientes lecturas y escrituras únicamente del proyecto seleccionado. Los permisos de otros negocios no cambian. Cuando deja de haber proyectos compartidos de un propietario, desaparece su opción del selector al recargar. Las tareas y comentarios históricos se conservan. Las cuentas bloqueadas o eliminadas no pueden acceder y no se pueden agregar como colaboradores activos.
 
 ## Tablero
 
-- **Mis tareas** muestra las creadas por la cuenta actual; **Todas las tareas** incluye el espacio completo. **Tareas creadas por** filtra por una persona sin cambiar la identidad de quien guarda o comenta.
+- **Mis tareas** muestra las creadas por la cuenta actual; **Todas las tareas** incluye las tareas autorizadas de ese propietario. **Tareas creadas por** filtra por una persona sin cambiar la identidad de quien guarda o comenta. Desde un colaborador dentro del negocio se puede abrir su vista de tareas filtrada también por ese proyecto.
 - **Kanban** presenta Por hacer, En curso, En revisión y Terminada. Arrastrar a otra columna guarda el nuevo estado. Terminar lleva el avance al 100%; reabrir desde Terminada lo restablece al 0%.
 - **Gantt** tiene períodos de 2, 4 y 8 semanas. Mover la barra cambia ambas fechas conservando duración. Estirar un extremo cambia inicio o fin con precisión de un día y duración mínima de un día. Madre e hijas se mueven independientemente. Escape cancela sin guardar. Las tareas que solo sirven como contexto de una hija filtrada se identifican como Contexto.
 - **Teclado en Gantt:** flechas mueven un día, Mayús + flechas ajusta el fin y Alt + flechas ajusta el inicio. Las fechas y el estado también se pueden modificar desde el detalle.
@@ -36,6 +38,18 @@ Aplicar la migración aditiva, sin eliminar registros existentes:
 
 La migración `2026_12_19_000000_create_workspace_tasks` agrega `workspace_collaborators`, `workspace_tasks` y `workspace_task_comments` con claves foráneas e identificadores únicos. Los comentarios usan un UUID de operación para evitar duplicados al reintentar. Las tareas nuevas también usan UUID; repetir una creación ya confirmada responde 409 y permite actualizar sin duplicarla.
 
+La migración `2026_12_20_000000_scope_collaborators_to_businesses` agrega `business_collaborators`, con una membresía única por proyecto y usuario. Convierte cada acceso general anterior en accesos a los proyectos existentes de ese propietario. No concede permisos para proyectos futuros ni para familia. La tabla anterior se conserva como archivo y ya no autoriza acceso; nuevas invitaciones y revocaciones operan únicamente sobre la tabla por proyecto.
+
 Pruebas de permisos, aislamiento y persistencia: `php artisan test --filter=WorkspaceTasksTest`. Suite completa: `php artisan test`.
 
 Para probar la interfaz con una base desechable, inicia `php tests/serve-browser-tests.php` y ejecuta `node tests/task-board.cjs`. Se verifican recarga desde base de datos, arrastres Kanban/Gantt, ambos extremos, comentarios, dos cuentas, subtareas, conflictos de edición, acceso a contenido compartido, revocación, filtros y ancho móvil. Las capturas se generan en `tmp/task-board/*-live.png`. El servidor de pruebas usa el puerto 18080 y nunca la base local del usuario.
+
+### Revisión de migraciones y pantallas
+
+`php tests/workspace-migrations.php` crea SQLite en memoria y comprueba instalación, actualización desde el esquema anterior con usuarios/proyectos/tareas/subtareas/comentarios, conservación de registros, permisos migrados sin duplicados, proyectos futuros privados, revocaciones, rollback con datos y reaplicación. Para MySQL usa `--mysql` con `TEST_DB_*` apuntando a una base dedicada **vacía** cuyo nombre termine en `_test` o `_testing`; el script rechaza una base ya poblada. La prueba de ciclo de migraciones SQLite está incluida en CI.
+
+El `down()` de tareas desvincula las referencias padre/hija justo antes de eliminar sus tablas: SQLite aplica la restricción autorreferenciada también durante `DROP TABLE`. Esa operación solo ocurre al revertir toda la función de tareas; el arranque y las migraciones normales no modifican las relaciones existentes.
+
+Con el servidor de navegador aislado, `node tests/workspace-responsive.cjs` comprueba 11 vistas en 320, 360, 390, 650, 768, 1024, 1280 y 1600 px. Incluye nombres, correos, títulos y etiquetas extensos, formularios, invitaciones, colaboradores, negocios, movimientos, familia, Kanban y Gantt. Verifica desbordamiento de página, ancho útil de nombres y contenedores. El desplazamiento interior de tablas, tableros y árbol interactivo es intencional. Genera capturas y `tmp/responsive-review/report.json`.
+
+`node tests/workspace-touch.cjs` usa emulación táctil a 390 px y comprueba que cambiar una columna y estirar una barra de Gantt guarda los cambios sin abrir detalles por accidente. Ambas pruebas usan cuentas y datos temporales, sin tocar la base local normal.
