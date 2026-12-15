@@ -7,7 +7,7 @@
     const pick=state=>Object.fromEntries(keys.map(k=>[k,state[k]||[]]));
     async function request(path,data,method='POST'){
         const r=await fetch(path,{method,credentials:'same-origin',headers:{Accept:'application/json','Content-Type':'application/json',
-            'X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},...(method==='GET'?{}:{body:JSON.stringify(data)})});
+            'X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content,...(session.workspace?{'X-Workspace-Owner':String(session.workspace.ownerId)}:{})},...(method==='GET'?{}:{body:JSON.stringify(data)})});
         let value;try{value=await r.json();}catch{throw new Error('El servidor no devolvió una respuesta válida. Actualiza antes de reintentar.');}
         if(!r.ok){const e=new Error(Object.values(value.errors||{}).flat()[0]||value.message||'No se pudo guardar el negocio.');e.status=r.status;throw e;}
         return value;
@@ -35,6 +35,7 @@
         global.JauBusiness.modal('Importar negocios del navegador',`<form id="business-import-form" class="business-form"><label class="field">Origen<select class="form-select" name="source">${options.map(key=>`<option value="${esc(key)}">${key==='raices-demo-v1'?'Demostración pública (incluye datos ficticios)':key.startsWith('jauservice-finance')?'Copia financiera anterior de mi cuenta':'Copia anterior del espacio de mi cuenta'}</option>`).join('')}</select></label><p>Se copiarán negocios, productos, ventas, movimientos y cortes a tu cuenta. Los originales se conservan. Los negocios con datos incompletos se mostrarán como pendientes; repetir desde el mismo origen omite lo ya importado.</p><button class="btn button">Importar a mi cuenta</button></form>`);
     }
     function controls(){
+        if(session.workspace&&!session.workspace.isOwner)return '<div class="notice">Espacio compartido: consulta de negocios y finanzas.</div><button class="btn button secondary" data-business-sync="refresh">Actualizar negocios</button>';
         if(!session.user)return '<div class="notice">Demostración local: los negocios se guardan en este navegador. <a href="/login" data-go="login">Inicia sesión para guardarlos en tu cuenta.</a></div>';
         return '<div class="notice">Tus negocios son privados y se guardan en tu cuenta, disponibles desde otros dispositivos.</div><div class="business-actions"><button class="btn button secondary" data-business-sync="refresh">Actualizar negocios</button><button class="btn button secondary" data-business-sync="import">Importar negocios de este navegador</button></div>';
     }

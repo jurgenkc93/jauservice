@@ -44,8 +44,9 @@ class BusinessImageController extends Controller
     public function show(Request $request,int $business)
     {
         return DB::transaction(function() use($request,$business){
-            User::whereKey($request->user()->id)->sharedLock()->firstOrFail();
-            $project=DB::table('business_projects')->where('user_id',$request->user()->id)->where('client_id',$business)->first();
+            $owner=\App\Support\WorkspaceAccess::owner($request);
+            User::whereKey($owner)->sharedLock()->firstOrFail();
+            $project=DB::table('business_projects')->where('user_id',$owner)->where('client_id',$business)->first();
             abort_unless($project && $project->image_path,404);
             if($request->has('v'))abort_unless($request->query('v')===$project->image_version,404);
             $disk=Storage::disk('business'); abort_unless($disk->exists($project->image_path),404);

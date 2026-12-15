@@ -9,8 +9,9 @@ class FamilyAccess
 {
     public static function tree(Request $request, int $id, bool $lock = false): object
     {
-        abort_unless(DB::table('family_members')->where('tree_id', $id)
-            ->where('user_id', $request->user()->id)->exists(), 403, 'No tienes acceso a este árbol.');
+        $member=DB::table('family_members')->where('tree_id', $id)->where('user_id', $request->user()->id)->exists();
+        $read=$request->isMethod('GET')||$request->is('api/trees/*/select');
+        abort_unless($member||($read&&WorkspaceAccess::sharedTree($request,$id)),403,'No tienes permiso para esta operación en el árbol.');
         $query = DB::table('family_trees')->where('id', $id);
         $tree = ($lock ? $query->lockForUpdate() : $query)->first();
         abort_unless($tree, 404);

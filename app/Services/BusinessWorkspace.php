@@ -28,7 +28,7 @@ class BusinessWorkspace
         $versions=DB::table('business_projects')->where('user_id',$user)->pluck('image_version','client_id');
         foreach ($state['businesses'] as &$business) {
             $version=$versions[$business['id']]??null;
-            if($version)$business['imageUrl']=route('business.image',['business'=>$business['id'],'v'=>$version],false);
+            if($version)$business['imageUrl']=route('business.image',['business'=>$business['id'],'v'=>$version,'workspace_owner'=>$user],false);
         }
         unset($business);
         return $state;

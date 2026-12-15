@@ -9,7 +9,7 @@ class BusinessWorkspaceController extends Controller
 {
     public function show(Request $request,BusinessWorkspace $workspace)
     {
-        return response()->json($workspace->snapshot($request->user()->id))->header('Cache-Control','private, no-store');
+        return response()->json($workspace->snapshot(\App\Support\WorkspaceAccess::owner($request)))->header('Cache-Control','private, no-store');
     }
 
     public function save(Request $request,BusinessWorkspace $workspace)
@@ -35,7 +35,7 @@ class BusinessWorkspaceController extends Controller
 
     public function sale(Request $request,string $sale,BusinessWorkspace $workspace)
     {
-        $record = collect($workspace->snapshot($request->user()->id)['sales'])->firstWhere('id',$sale);
+        $record = collect($workspace->snapshot(\App\Support\WorkspaceAccess::owner($request))['sales'])->firstWhere('id',$sale);
         abort_unless($record,404);
         return response()->json($record)->header('Cache-Control','private, no-store');
     }
