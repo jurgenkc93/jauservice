@@ -18,7 +18,9 @@ Los roles actuales (Usuario, Persona de confianza, Administrador y Superadmin) s
 
 ## Tablero
 
-- **Mis tareas** muestra las creadas por la cuenta actual; **Todas las tareas** incluye las tareas autorizadas de ese propietario. **Tareas creadas por** filtra por una persona sin cambiar la identidad de quien guarda o comenta. Desde un colaborador dentro del negocio se puede abrir su vista de tareas filtrada también por ese proyecto.
+- El tablero abre en **Todas las tareas**. En el espacio seleccionado, Kanban y Gantt muestran las tareas y subtareas de todos los autores de cada proyecto al que tienes acceso. Cada tarea indica quién la creó. Las tareas sin proyecto solo aparecen en el espacio de su propietario.
+- En el detalle del negocio o en **Colaboradores**, **Ver tareas del proyecto** abre el tablero filtrado por ese negocio. **Ver sus tareas** añade el filtro por autor. Al crear una tarea se preselecciona el proyecto filtrado.
+- **Mis tareas** filtra por tu cuenta. **Tareas creadas por** permite elegir otra persona. **Todas las tareas** quita el filtro de autor y conserva el proyecto seleccionado. **Limpiar filtros** restablece el tablero completo. Estos filtros no cambian la identidad de quien guarda o comenta.
 - **Kanban** presenta Por hacer, En curso, En revisión y Terminada. Arrastrar a otra columna guarda el nuevo estado. Terminar lleva el avance al 100%; reabrir desde Terminada lo restablece al 0%.
 - **Gantt** tiene períodos de 2, 4 y 8 semanas. Mover la barra cambia ambas fechas conservando duración. Estirar un extremo cambia inicio o fin con precisión de un día y duración mínima de un día. Madre e hijas se mueven independientemente. Escape cancela sin guardar. Las tareas que solo sirven como contexto de una hija filtrada se identifican como Contexto.
 - **Teclado en Gantt:** flechas mueven un día, Mayús + flechas ajusta el fin y Alt + flechas ajusta el inicio. Las fechas y el estado también se pueden modificar desde el detalle.
@@ -42,7 +44,7 @@ La migración `2026_12_20_000000_scope_collaborators_to_businesses` agrega `busi
 
 Pruebas de permisos, aislamiento y persistencia: `php artisan test --filter=WorkspaceTasksTest`. Suite completa: `php artisan test`.
 
-Para probar la interfaz con una base desechable, inicia `php tests/serve-browser-tests.php` y ejecuta `node tests/task-board.cjs`. Se verifican recarga desde base de datos, arrastres Kanban/Gantt, ambos extremos, comentarios, dos cuentas, subtareas, conflictos de edición, acceso a contenido compartido, revocación, filtros y ancho móvil. Las capturas se generan en `tmp/task-board/*-live.png`. El servidor de pruebas usa el puerto 18080 y nunca la base local del usuario.
+Para probar la interfaz con una base desechable, inicia `php tests/serve-browser-tests.php` y ejecuta `node tests/task-board.cjs`. Se verifican recarga desde base de datos, arrastres Kanban/Gantt, ambos extremos, comentarios, dos cuentas, subtareas, conflictos de edición, acceso a contenido compartido en ambos sentidos, revocación, filtros y ancho móvil. Las capturas se generan en `tmp/responsive-review/task-board/*-live.png`. El servidor de pruebas usa el puerto 18080 y nunca la base local del usuario.
 
 ### Revisión de migraciones y pantallas
 

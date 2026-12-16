@@ -9,14 +9,24 @@
     const days = (a,b) => Math.round((new Date(b+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/86400000);
     const short = d => new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
     let projects=[], tasks=structuredClone(window.JauSession?.taskBoard?.tasks||[]), mode='kanban', offset=0, scale=28, selected=null;
-    let filters={}, scope='mine', pending=false;
+    let filters={}, authorId='', pending=false;
     const collaboration=()=>window.JauVisualCollaboration;
     const actor=()=>collaboration()?.current()||{id:String(window.JauSession?.user?.id||''),name:window.JauSession?.user?.name||''};
-    const viewer=()=>collaboration()?.viewing()||actor();
-    const scopeTasks=()=>scope==='all'?tasks:tasks.filter(t=>t.createdBy===viewer().id);
     function personalBar(){
-        const users=collaboration()?.people()||[viewer()];
-        return `<section class="task-personal-bar"><div class="task-personal-copy"><strong>${e(viewer().name)} · ${viewer().id===actor().id?'Tu vista personal':'Tareas de esta persona'}</strong><p>Todas las tareas reúne el espacio completo. Las nuevas tareas y comentarios siempre se registran con tu cuenta.</p></div><label>Tareas creadas por<select id="task-preview-user">${users.map(p=>option(p.id,p.name,viewer().id)).join('')}</select></label><div class="task-scope-buttons" role="group" aria-label="Alcance de tareas"><button data-task-scope="mine" aria-pressed="${scope==='mine'}">${viewer().id===actor().id?'Mis tareas':'Tareas de esta persona'}</button><button data-task-scope="all" aria-pressed="${scope==='all'}">Todas las tareas</button></div><a class="task-personal-link" href="${document.querySelector('nav [data-page="colaboradores"]')?.getAttribute('href')||'/colaboradores'}" data-go="colaboradores">Ver colaboradores ↗</a></section>`;
+        const users=new Map((collaboration()?.people()||[actor()]).map(person=>[person.id,person.name]));
+        // Existing tasks keep their author even after access to a project is revoked.
+        for(const task of tasks)if(!users.has(task.createdBy))users.set(task.createdBy,task.author);
+        const title=authorId ? 'Tareas de '+users.get(authorId) : 'Tareas del equipo';
+        const choices=[option('','Todas las personas',authorId),...[...users].map(([id,name])=>option(id,name,authorId))];
+        return `<section class="task-personal-bar">
+            <div class="task-personal-copy"><strong>${e(title)}</strong><p>Quienes tienen acceso al negocio o trabajo ven todas sus tareas. Las tareas sin proyecto son privadas.</p></div>
+            <label>Tareas creadas por<select id="task-preview-user">${choices.join('')}</select></label>
+            <div class="task-scope-buttons" role="group" aria-label="Alcance de tareas">
+                <button data-task-scope="all" aria-pressed="${!authorId}">Todas las tareas</button>
+                <button data-task-scope="mine" aria-pressed="${authorId===actor().id}">Mis tareas</button>
+            </div>
+            <a class="task-personal-link" href="${document.querySelector('nav [data-page="colaboradores"]')?.getAttribute('href')||'/colaboradores'}" data-go="colaboradores">Ver colaboradores ↗</a>
+        </section>`;
     }
     const collapsed=new Set();
     const project = id => projects.find(p=>String(p.id)===String(id));
@@ -38,26 +48,33 @@
         <details ${Object.keys(filters).some(k=>!['q','business','status','priority'].includes(k))?'open':''}><summary>Más filtros <span>Tipo, jerarquía y fechas</span></summary><div class="task-filter-extra">${select('type','Tipo de proyecto',[...new Set(projects.map(p=>p.type))])}${select('tags','Etiqueta',unique('tags'))}${select('level','Jerarquía',[['parent','Solo tareas madre'],['child','Solo tareas hijas']])}${select('parent','Tarea madre',tasks.filter(t=>!t.parent).map(t=>[t.id,t.title]))}${select('timing','Vencimiento',[['late','Vencidas'],['active','En plazo'],['done','Finalizadas']])}${select('progress','Avance',[['zero','Sin iniciar · 0%'],['partial','En progreso · 1–99%'],['done','Completo · 100%']])}<label>Desde<input type="date" data-task-filter="from" value="${e(filters.from)}"></label><label>Hasta<input type="date" data-task-filter="to" value="${e(filters.to)}"></label></div><p>Las fechas filtran tareas que se cruzan con el intervalo seleccionado.</p></details></div>
         <p class="task-drag-help">${mode==='kanban'?'Arrastra las tarjetas entre columnas. En pantalla táctil usa el asa ⠿.':'Arrastra el centro de una barra para moverla; estira sus extremos para ajustar inicio y fin. Cada celda equivale a un día.'}</p><div id="task-drag-status" class="task-drag-status" role="status" aria-live="polite"></div><div class="task-resultbar"><span id="task-count" role="status"></span><button data-task-reset>Limpiar filtros ↺</button></div><div id="task-results"></div></section><p class="task-footnote">Selecciona una tarjeta o una barra para ver y editar sus detalles. Cada subtarea tiene su propio estado y fechas.</p></section>`;
     }
-    function card(t){const cs=children(t);return `<button class="task-card ${t.parent?'task-child':''}" data-task-open="${t.id}" ${t.canEdit?'data-task-drag="kanban"':''} title="Arrastra a otra columna para cambiar el estado"><div class="task-card-top"><span class="task-drag-handle" data-task-grip aria-hidden="true">⠿</span><span>${e(t.id)} · ${t.parent?'↳ Subtarea':'Tarea madre'}</span><span class="task-priority p-${priorities.indexOf(t.priority)}">${e(t.priority)}</span></div><h3>${e(t.title)}</h3><p>${e(project(t.business)?.name||'Sin proyecto asignado')}</p>${t.parent?`<div class="task-parent-name">↳ ${e(parent(t)?.title)}</div>`:''}<div class="task-tags">${e(t.tags)}</div><div class="task-progress"><span style="width:${t.progress}%"></span></div><div class="task-card-meta"><span>${t.progress}% ${cs.length?'· '+cs.filter(c=>c.status==='Terminada').length+'/'+cs.length+' subtareas':''}</span><span class="${late(t)?'task-late':''}">${late(t)?'⚑ ':''}${short(t.end)}</span></div><div class="task-comment-count">◌ ${(t.comments||[]).length} comentarios</div></button>`;}
+    function card(t){const cs=children(t);return `<button class="task-card ${t.parent?'task-child':''}" data-task-open="${t.id}" ${t.canEdit?'data-task-drag="kanban"':''} title="${t.canEdit?'Arrastra a otra columna para cambiar el estado':'Ver detalles y comentarios'}"><div class="task-card-top"><span class="task-drag-handle" data-task-grip aria-hidden="true">⠿</span><span>${e(t.id)} · ${t.parent?'↳ Subtarea':'Tarea madre'}</span><span class="task-priority p-${priorities.indexOf(t.priority)}">${e(t.priority)}</span></div><h3>${e(t.title)}</h3><p>${e(project(t.business)?.name||'Sin proyecto asignado')}</p>${t.parent?`<div class="task-parent-name">↳ ${e(parent(t)?.title)}</div>`:''}<div class="task-tags">${e(t.tags)}</div><div class="task-progress"><span style="width:${t.progress}%"></span></div><div class="task-card-meta"><span>${t.progress}% ${cs.length?'· '+cs.filter(c=>c.status==='Terminada').length+'/'+cs.length+' subtareas':''}</span><span class="${late(t)?'task-late':''}">${late(t)?'⚑ ':''}${short(t.end)}</span></div><div class="task-comment-count"><span class="task-author">Por ${e(t.author)}</span>◌ ${(t.comments||[]).length} comentarios</div></button>`;}
     function kanban(rows){return `<div class="task-kanban">${statuses.map((s,i)=>{const list=rows.filter(t=>t.status===s);return `<section class="task-column column-${i}" data-task-drop="${i}"><header><span class="task-dot"></span><h2>${s}</h2><span>${list.length}</span></header><div class="task-column-body">${list.map(card).join('')||'<div class="task-column-empty">Sin tareas en este estado</div>'}</div><button class="task-add" data-task-new data-task-status="${s}">＋ Agregar tarea</button></section>`;}).join('')}</div>`;}
     function gantt(rows){
         const start=add(today(),offset-7), end=add(start,scale-1), width=scale*38;
         const included=new Set(rows.map(t=>t.id));
         const ordered=[];tasks.filter(t=>!t.parent).forEach(t=>{const kids=children(t).filter(c=>included.has(c.id));if(included.has(t.id)||kids.length){ordered.push({...t,context:!included.has(t.id)});if(!collapsed.has(t.id))ordered.push(...kids);}});
         const ticks=Array.from({length:scale},(_,i)=>add(start,i));
-        return `<div class="task-gantt-tools"><div><button data-task-shift="-${scale}" aria-label="Período anterior">←</button><button data-task-today>Hoy</button><button data-task-shift="${scale}" aria-label="Período siguiente">→</button><strong>${short(start)} – ${short(end)} ${end.slice(0,4)}</strong></div><label>Escala <select id="task-scale"><option value="14" ${scale===14?'selected':''}>2 semanas</option><option value="28" ${scale===28?'selected':''}>4 semanas</option><option value="56" ${scale===56?'selected':''}>8 semanas</option></select></label></div><div class="task-gantt-scroll"><div class="task-gantt" style="--timeline:${width}px"><div class="task-gantt-label task-gantt-head">Tarea / avance</div><div class="task-gantt-days">${ticks.map(d=>`<div class="${d===today()?'is-today':''} ${[0,6].includes(new Date(d+'T12:00:00Z').getUTCDay())?'is-weekend':''}"><small>${new Intl.DateTimeFormat('es',{weekday:'short',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'))}</small>${short(d)}</div>`).join('')}</div>${ordered.map(t=>{const left=Math.max(0,days(start,t.start)),right=Math.min(scale,days(start,t.end)+1), visible=right>left;return `<div class="task-gantt-label ${t.parent?'task-gantt-child':''} ${t.context?'task-context':''}"><div>${!t.parent&&children(t).length?`<button data-task-collapse="${t.id}" aria-label="${collapsed.has(t.id)?'Expandir':'Contraer'} subtareas" aria-expanded="${!collapsed.has(t.id)}">${collapsed.has(t.id)?'▸':'▾'}</button>`:'<span>↳</span>'}<button data-task-open="${t.id}"><strong>${e(t.title)}</strong><small>${t.progress}%${t.context?' · Contexto':''}</small></button></div></div><div class="task-gantt-track">${ticks.map(d=>`<span class="${d===today()?'is-today':''} ${[0,6].includes(new Date(d+'T12:00:00Z').getUTCDay())?'is-weekend':''}"></span>`).join('')}${visible?`<button class="task-gantt-bar bar-${statuses.indexOf(t.status)} ${t.parent?'is-child':''}" style="left:${left*38+3}px;width:${(right-left)*38-6}px" ${t.canEdit?'data-task-drag="gantt"':''} data-task-open="${t.id}" aria-describedby="task-gantt-help" aria-label="${e(t.title)}, ${short(t.start)} a ${short(t.end)}, ${t.progress}%"><span style="width:${t.progress}%"></span>${t.canEdit&&t.start>=start?'<i class="task-resize task-resize-start" data-task-resize="start" aria-hidden="true"></i>':''}${t.canEdit&&t.end<=end?'<i class="task-resize task-resize-end" data-task-resize="end" aria-hidden="true"></i>':''}<b>${e(t.title)} · ${t.progress}%</b></button>`:`<button class="task-outside" data-task-open="${t.id}">Fuera del período ${t.end<start?'←':'→'}</button>`}</div>`;}).join('')}</div></div><p id="task-gantt-help" class="task-drag-help">Con la barra enfocada: flechas para mover; Mayús + flechas para ajustar el fin; Alt + flechas para ajustar el inicio. Escape cancela el arrastre. Cada tarea y subtarea se mueve por separado.</p><div class="task-gantt-legend">${statuses.map((s,i)=>`<span><i class="bar-${i}"></i>${s}</span>`).join('')}<span>│ Hoy</span><span>Madres atenuadas: contexto de subtareas filtradas</span></div>`;
+        return `<div class="task-gantt-tools"><div><button data-task-shift="-${scale}" aria-label="Período anterior">←</button><button data-task-today>Hoy</button><button data-task-shift="${scale}" aria-label="Período siguiente">→</button><strong>${short(start)} – ${short(end)} ${end.slice(0,4)}</strong></div><label>Escala <select id="task-scale"><option value="14" ${scale===14?'selected':''}>2 semanas</option><option value="28" ${scale===28?'selected':''}>4 semanas</option><option value="56" ${scale===56?'selected':''}>8 semanas</option></select></label></div><div class="task-gantt-scroll"><div class="task-gantt" style="--timeline:${width}px"><div class="task-gantt-label task-gantt-head">Tarea / avance</div><div class="task-gantt-days">${ticks.map(d=>`<div class="${d===today()?'is-today':''} ${[0,6].includes(new Date(d+'T12:00:00Z').getUTCDay())?'is-weekend':''}"><small>${new Intl.DateTimeFormat('es',{weekday:'short',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'))}</small>${short(d)}</div>`).join('')}</div>${ordered.map(t=>{const left=Math.max(0,days(start,t.start)),right=Math.min(scale,days(start,t.end)+1), visible=right>left;return `<div class="task-gantt-label ${t.parent?'task-gantt-child':''} ${t.context?'task-context':''}"><div>${!t.parent&&children(t).length?`<button data-task-collapse="${t.id}" aria-label="${collapsed.has(t.id)?'Expandir':'Contraer'} subtareas" aria-expanded="${!collapsed.has(t.id)}">${collapsed.has(t.id)?'▸':'▾'}</button>`:'<span>↳</span>'}<button data-task-open="${t.id}"><strong>${e(t.title)}</strong><small title="Por ${e(t.author)}">${t.progress}%${t.context?' · Contexto':''} · ${e(t.author)}</small></button></div></div><div class="task-gantt-track">${ticks.map(d=>`<span class="${d===today()?'is-today':''} ${[0,6].includes(new Date(d+'T12:00:00Z').getUTCDay())?'is-weekend':''}"></span>`).join('')}${visible?`<button class="task-gantt-bar bar-${statuses.indexOf(t.status)} ${t.parent?'is-child':''}" style="left:${left*38+3}px;width:${(right-left)*38-6}px" ${t.canEdit?'data-task-drag="gantt"':''} data-task-open="${t.id}" aria-describedby="task-gantt-help" aria-label="${e(t.title)}, ${short(t.start)} a ${short(t.end)}, ${t.progress}%"><span style="width:${t.progress}%"></span>${t.canEdit&&t.start>=start?'<i class="task-resize task-resize-start" data-task-resize="start" aria-hidden="true"></i>':''}${t.canEdit&&t.end<=end?'<i class="task-resize task-resize-end" data-task-resize="end" aria-hidden="true"></i>':''}<b>${e(t.title)} · ${t.progress}%</b></button>`:`<button class="task-outside" data-task-open="${t.id}">Fuera del período ${t.end<start?'←':'→'}</button>`}</div>`;}).join('')}</div></div><p id="task-gantt-help" class="task-drag-help">Con la barra enfocada: flechas para mover; Mayús + flechas para ajustar el fin; Alt + flechas para ajustar el inicio. Escape cancela el arrastre. Cada tarea y subtarea se mueve por separado.</p><div class="task-gantt-legend">${statuses.map((s,i)=>`<span><i class="bar-${i}"></i>${s}</span>`).join('')}<span>│ Hoy</span><span>Madres atenuadas: contexto de subtareas filtradas</span></div>`;
     }
     function update(){
         const root=document.querySelector('.task-workspace');if(!root)return;
-        const available=scopeTasks(),rows=available.filter(matches), complete=rows.filter(t=>t.status==='Terminada').length;
+        const rows=tasks.filter(t=>(!authorId||t.createdBy===authorId)&&matches(t)), complete=rows.filter(t=>t.status==='Terminada').length;
         root.querySelector('#task-summary').innerHTML=`<div class="task-metrics">${[['Tareas visibles',rows.length,'Según tus filtros'],['En curso',rows.filter(t=>t.status==='En curso').length,'Trabajo en movimiento'],['Vencidas',rows.filter(late).length,'Pendientes de atención'],['Avance promedio',(rows.length?Math.round(rows.reduce((n,t)=>n+t.progress,0)/rows.length):0)+'%',complete+' tareas terminadas']].map(([label,value,note])=>`<div><span>${label}</span><strong>${value}</strong><small>${note}</small></div>`).join('')}</div>`;
-        root.querySelector('#task-count').textContent=`${rows.length} de ${available.length} tareas · ${rows.filter(t=>!t.parent).length} madres · ${rows.filter(t=>t.parent).length} hijas`;
+        root.querySelector('#task-count').textContent=`${rows.length} de ${tasks.length} tareas · ${rows.filter(t=>!t.parent).length} madres · ${rows.filter(t=>t.parent).length} hijas`;
         root.querySelector('#task-results').innerHTML=filters.from&&filters.to&&filters.from>filters.to?'<div class="task-empty">Revisa el intervalo: la fecha inicial debe ser anterior a la final.</div>':!rows.length?'<div class="task-empty"><h2>No hay tareas con estos filtros</h2><p>Ajusta la búsqueda o limpia los filtros para ver el tablero.</p></div>':mode==='kanban'?kanban(rows):gantt(rows);
     }
     function repaint(){const root=document.querySelector('.task-workspace');if(root){root.outerHTML=render(projects);update();}}
     async function refresh(){
         if(pending||gesture)return;pending=true;
-        try{tasks=(await window.JauWorkspaceAPI.request('/api/workspace-tasks')).tasks;update();announce('Tareas actualizadas.');}
+        try{
+            const previous=personalBar();
+            tasks=(await window.JauWorkspaceAPI.request('/api/workspace-tasks')).tasks;
+            if(authorId&&!tasks.some(t=>t.createdBy===authorId)&&!collaboration()?.people().some(p=>p.id===authorId))authorId='';
+            const bar=document.querySelector('.task-personal-bar');
+            if(bar&&previous!==personalBar())bar.outerHTML=personalBar();
+            update();announce('Tareas actualizadas.');
+        }
         catch(error){announce(error.message);}finally{pending=false;}
     }
     async function persistTask(data,isNew=false){
@@ -75,11 +92,14 @@
     function editor(id,status='Por hacer',parentId=null){
         document.querySelector('#task-dialog')?.remove();
         const existing=tasks.find(t=>t.id===id), mother=tasks.find(t=>t.id===parentId);
-        const t=existing||{title:'',business:mother?.business||projects[0]?.id||'',status,priority:'Media',start:today(),end:add(today(),7),progress:0,tags:'Operación',description:'',parent:parentId};selected=existing?.id||null;
+        const business=mother ? mother.business : filters.business||projects[0]?.id||'';
+        const businessOptions=projects.map(p=>[p.id,p.name]);
+        if(window.JauSession?.workspace?.isOwner!==false)businessOptions.unshift(['','Sin proyecto asignado']);
+        const t=existing||{title:'',business,status,priority:'Media',start:today(),end:add(today(),7),progress:0,tags:'Operación',description:'',parent:parentId};selected=existing?.id||null;
         const dialog=document.createElement('dialog');dialog.id='task-dialog';dialog.className='task-dialog';
         const field=(key,label,type='text',extra='')=>`<label>${label}<input name="${key}" type="${type}" value="${e(t[key])}" ${extra}></label>`;
         const sel=(key,label,values)=>`<label>${label}<select name="${key}">${values.map(v=>option(Array.isArray(v)?v[0]:v,Array.isArray(v)?v[1]:v,t[key])).join('')}</select></label>`;
-        dialog.innerHTML=`<div class="task-dialog-head"><div><span class="eyebrow">PLANIFICACIÓN</span><h2>${existing?'Detalle de tarea':'Nueva tarea'}</h2></div><button type="button" data-task-close aria-label="Cerrar">×</button></div><form id="task-form"><div class="task-form-grid">${field('title','Título','text','required maxlength="120"')}${sel('business','Negocio o trabajo',[['','Sin proyecto asignado'],...projects.map(p=>[p.id,p.name])])}${sel('parent','Tarea madre',[['','Ninguna · tarea principal'],...tasks.filter(p=>!p.parent&&p.id!==id&&!children(existing||{}).length).map(p=>[p.id,p.title])])}${sel('status','Estado',statuses)}${sel('priority','Prioridad',priorities)}${field('start','Inicio','date','required')}${field('end','Fin','date','required')}${field('progress','Avance (%)','number','required min="0" max="100" step="1"')}${field('tags','Etiqueta','text','required maxlength="40"')}<label class="task-form-wide">Descripción<textarea name="description" maxlength="1000" rows="3">${e(t.description)}</textarea></label></div><p class="task-form-error" role="alert"></p><p class="task-form-note">Un solo nivel: las subtareas no pueden tener hijas.</p><div class="task-dialog-actions">${existing&&!existing.parent?`<button type="button" data-task-sub="${existing.id}">＋ Agregar subtarea</button>`:''}<button type="button" data-task-close>Cancelar</button><button class="btn button" type="submit">Guardar tarea</button></div></form>${existing?commentsPanel(existing):''}`;
+        dialog.innerHTML=`<div class="task-dialog-head"><div><span class="eyebrow">PLANIFICACIÓN</span><h2>${existing?'Detalle de tarea':'Nueva tarea'}</h2>${existing?`<span class="task-author">Creada por ${e(t.author)}</span>`:''}</div><button type="button" data-task-close aria-label="Cerrar">×</button></div><form id="task-form"><div class="task-form-grid">${field('title','Título','text','required maxlength="120"')}${sel('business','Negocio o trabajo',businessOptions)}${sel('parent','Tarea madre',[['','Ninguna · tarea principal'],...tasks.filter(p=>!p.parent&&p.id!==id&&!children(existing||{}).length).map(p=>[p.id,p.title])])}${sel('status','Estado',statuses)}${sel('priority','Prioridad',priorities)}${field('start','Inicio','date','required')}${field('end','Fin','date','required')}${field('progress','Avance (%)','number','required min="0" max="100" step="1"')}${field('tags','Etiqueta','text','required maxlength="40"')}<label class="task-form-wide">Descripción<textarea name="description" maxlength="1000" rows="3">${e(t.description)}</textarea></label></div><p class="task-form-error" role="alert"></p><p class="task-form-note">Un solo nivel: las subtareas no pueden tener hijas.</p><div class="task-dialog-actions">${existing&&!existing.parent?`<button type="button" data-task-sub="${existing.id}">＋ Agregar subtarea</button>`:''}<button type="button" data-task-close>Cancelar</button><button class="btn button" type="submit">Guardar tarea</button></div></form>${existing?commentsPanel(existing):''}`;
         document.body.append(dialog);dialog.showModal();
         const form=dialog.querySelector('#task-form');
         form.dataset.revision=String(existing?.revision||0);form.dataset.clientId=existing?.id||crypto.randomUUID();
@@ -188,15 +208,26 @@
         if('taskClose'in d)document.querySelector('#task-dialog')?.close();
         if('taskSub'in d){document.querySelector('#task-dialog')?.close();editor(null,'Por hacer',d.taskSub);}
         if('taskView'in d){mode=d.taskView;repaint();}
-        if('taskScope'in d){scope=d.taskScope;filters={};repaint();}
-        if('taskReset'in d){filters={};repaint();}
+        if('taskScope'in d){authorId=d.taskScope==='mine'?actor().id:'';repaint();}
+        if('taskReset'in d){filters={};authorId='';collapsed.clear();repaint();}
         if('taskShift'in d){offset+=Number(d.taskShift);update();}
         if('taskToday'in d){offset=0;update();}
         if('taskCollapse'in d){collapsed.has(d.taskCollapse)?collapsed.delete(d.taskCollapse):collapsed.add(d.taskCollapse);update();}
     });
     document.addEventListener('input',ev=>{if(ev.target.matches('[data-task-filter]')){filters[ev.target.dataset.taskFilter]=ev.target.value;update();}});
-    document.addEventListener('change',ev=>{if(ev.target.id==='task-scale'){scale=Number(ev.target.value);update();}if(ev.target.id==='task-preview-user'){scope='mine';collaboration()?.setViewer(ev.target.value);}});
-    window.addEventListener('jau-visual-collaboration',()=>{filters={};scope='mine';document.querySelector('#task-dialog')?.close();repaint();});
+    document.addEventListener('change',ev=>{
+        if(ev.target.id==='task-scale'){scale=Number(ev.target.value);update();}
+        if(ev.target.id==='task-preview-user'){authorId=ev.target.value;repaint();}
+    });
+    // A normal navigation opens the shared board. Only "Ver sus tareas" requests an author.
+    document.addEventListener('click',ev=>{
+        const link=ev.target.closest('[data-go="tareas"]');
+        if(!link)return;
+        authorId=link.dataset.collabTasks||'';
+        filters=link.dataset.collabBusiness?{business:link.dataset.collabBusiness}:{};
+        collapsed.clear();
+        refresh();
+    });
     document.addEventListener('submit',async ev=>{
         if(ev.target.id==='task-comment-form'){
             ev.preventDefault();const form=ev.target, task=tasks.find(t=>t.id===form.dataset.taskId), text=form.elements.comment.value.trim();
@@ -221,12 +252,12 @@
         if(data.status==='Terminada')data.progress=100;
         data.id=form.dataset.clientId;data.revision=Number(form.dataset.revision);
         const buttons=[...form.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
-        try{await persistTask(data,!selected);document.querySelector('#task-dialog').close();if(scope==='mine'&&viewer().id!==actor().id){scope='all';}repaint();}
+        try{await persistTask(data,!selected);document.querySelector('#task-dialog').close();if(!selected&&authorId!==actor().id)authorId='';repaint();}
         catch(err){error.textContent=err.message;}finally{buttons.forEach(b=>b.disabled=false);}
     });
     // The host renders synchronously; update only after its DOM is attached.
     const observer=new MutationObserver(()=>{if(document.querySelector('.task-workspace')&&!document.querySelector('#task-results').childElementCount)update();});
     observer.observe(document.documentElement,{childList:true,subtree:true});
     setInterval(()=>{if(document.visibilityState==='visible'&&document.querySelector('.task-workspace')&&!document.querySelector('dialog[open]'))refresh();},30000);
-    window.JauTasks={render,filterBusiness(id){filters={business:String(id)};update();}};
+    window.JauTasks={render};
 })();

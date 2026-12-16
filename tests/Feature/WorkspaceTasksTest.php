@@ -177,6 +177,41 @@ class WorkspaceTasksTest extends TestCase
         $this->actor($owner)->getJson('/api/workspace-tasks')->assertJsonCount(4,'tasks');
     }
 
+    public function test_a_collaborators_tasks_are_visible_to_every_member_of_the_same_business(): void
+    {
+        $owner = $this->user('Owner', true);
+        $author = $this->user('Author');
+        $peer = $this->user('Peer');
+        $this->business($owner);
+        $this->actor($owner)->postJson('/api/workspace-tasks', $this->task(['title' => 'Personal']))->assertCreated();
+        foreach ([$author, $peer] as $member) {
+            $this->postJson('/api/workspace-collaborators', ['business' => 1, 'userId' => $member->id])->assertOk();
+        }
+
+        $root = $this->task(['business' => 1, 'title' => 'Entrega en equipo']);
+        $child = $this->task(['business' => 1, 'parent' => $root['id'], 'title' => 'Preparar datos']);
+        $this->actor($author, $owner)->postJson('/api/workspace-tasks', $root)->assertCreated();
+        $this->postJson('/api/workspace-tasks', $child)->assertCreated();
+        $this->postJson('/api/workspace-tasks/'.$child['id'].'/comments', [
+            'id' => (string) Str::uuid(), 'text' => 'Datos listos',
+        ])->assertCreated();
+
+        foreach ([$owner, $peer] as $viewer) {
+            $board = $this->actor($viewer, $owner)->get('/tareas')->assertOk()->viewData('collaboration')['taskBoard'];
+            $this->assertSame($board, $this->getJson('/api/workspace-tasks')->assertOk()->json());
+            $tasks = collect($board['tasks'])->keyBy('id');
+            $this->assertCount($viewer === $owner ? 3 : 2, $tasks);
+            $this->assertSame((string) $author->id, $tasks[$root['id']]['createdBy']);
+            $this->assertSame($viewer === $owner, $tasks[$root['id']]['canEdit']);
+            $this->assertSame($root['id'], $tasks[$child['id']]['parent']);
+            $this->assertSame('Datos listos', $tasks[$child['id']]['comments'][0]['text']);
+        }
+        $this->putJson('/api/workspace-tasks/'.$root['id'], $root + ['revision' => 1])->assertForbidden();
+        $this->actor($owner)->deleteJson('/api/workspace-collaborators/'.$author->id, ['business' => 1])->assertOk();
+        $this->actor($author, $owner)->getJson('/api/workspace-tasks')->assertForbidden();
+        $this->actor($peer, $owner)->getJson('/api/workspace-tasks')->assertJsonCount(2, 'tasks');
+    }
+
     public function test_legacy_space_access_is_migrated_only_to_existing_projects(): void
     {
         $owner=$this->user('Owner',true);$reader=$this->user('Reader');$this->business($owner);

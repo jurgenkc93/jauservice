@@ -4,17 +4,14 @@
     const roleName=role=>({user:'Usuario',trusted:'Persona de confianza',admin:'Administrador',superadmin:'Superadmin'})[role]||'Usuario';
     const account=window.JauSession?.user,context=window.JauSession?.workspace||{};
     const self={id:String(account?.id||''),name:account?.name||'',email:account?.email||'',role:account?.role||'user'};
-    let members=context.members||[],viewer=self.id,search='',notice='',snapshot={},business='',candidate=null,pending=false;
+    let members=context.members||[],search='',notice='',snapshot={},business='',candidate=null,pending=false;
     const cache=new Map(),loading=new Set(),errors=new Map();
     const request=(...args)=>window.JauWorkspaceAPI.request(...args);
     const projects=()=>window.JauBusiness?.getState()?.businesses||snapshot.businesses||[];
     const project=id=>projects().find(p=>String(p.id)===String(id));
-    const current=()=>self, people=()=>members,viewing=()=>members.find(p=>p.id===viewer)||self;
-    const emit=()=>window.dispatchEvent(new CustomEvent('jau-visual-collaboration'));
-    function setViewer(id){if(members.some(p=>p.id===id)){viewer=id;emit();}}
+    const current=()=>self, people=()=>members;
     function accept(result){
         cache.set(String(result.business),result.members);members=result.allMembers;context.members=members;
-        if(!members.some(p=>p.id===viewer))viewer=self.id;emit();
     }
     async function load(id){
         const key=String(id);if(!id||loading.has(key))return;loading.add(key);errors.delete(key);
@@ -27,9 +24,9 @@
         if(errors.has(key))return `<p class="empty" role="alert">${esc(errors.get(key))}</p>`;
         if(!list)return '<p class="empty">Cargando colaboradores…</p>';
         const text=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-        return list.filter(p=>text([p.name,p.email,roleName(p.role)].join(' ')).includes(text(query))).map(p=>`<article class="collab-member"><span class="avatar">${esc(p.name.split(' ').slice(0,2).map(n=>n[0]).join(''))}</span><div class="collab-member-name"><strong>${esc(p.name)}${p.id===self.id?' · Tú':''}${String(context.ownerId)===p.id?' · Propietario':''}</strong><small>${esc(p.email)}</small></div><span class="collab-role">${esc(roleName(p.role))}</span><span class="collab-access">● Acceso activo<small>Este negocio / trabajo</small></span><div class="collab-member-actions"><button class="btn button secondary" data-collab-tasks="${p.id}" data-collab-business="${esc(id)}">Ver sus tareas</button>${context.isOwner&&String(context.ownerId)!==p.id?`<button class="collab-remove" data-collab-remove="${p.id}" data-collab-business="${esc(id)}">Quitar acceso</button>`:''}</div></article>`).join('')||'<p class="empty">No hay personas con esta búsqueda.</p>';
+        return list.filter(p=>text([p.name,p.email,roleName(p.role)].join(' ')).includes(text(query))).map(p=>`<article class="collab-member"><span class="avatar">${esc(p.name.split(' ').slice(0,2).map(n=>n[0]).join(''))}</span><div class="collab-member-name"><strong>${esc(p.name)}${p.id===self.id?' · Tú':''}${String(context.ownerId)===p.id?' · Propietario':''}</strong><small>${esc(p.email)}</small></div><span class="collab-role">${esc(roleName(p.role))}</span><span class="collab-access">● Acceso activo<small>Este negocio / trabajo</small></span><div class="collab-member-actions"><button class="btn button secondary" data-go="tareas" data-collab-tasks="${p.id}" data-collab-business="${esc(id)}">Ver sus tareas</button>${context.isOwner&&String(context.ownerId)!==p.id?`<button class="collab-remove" data-collab-remove="${p.id}" data-collab-business="${esc(id)}">Quitar acceso</button>`:''}</div></article>`).join('')||'<p class="empty">No hay personas con esta búsqueda.</p>';
     }
-    function actions(id){return `<div class="business-actions"><button class="btn button secondary" data-collab-refresh data-collab-business="${esc(id)}">Actualizar</button>${context.isOwner?`<button class="btn button" data-collab-add data-collab-business="${esc(id)}">＋ Invitar colaborador</button>`:''}</div>`;}
+    function actions(id){return `<div class="business-actions"><button class="btn button secondary" data-go="tareas" data-collab-tasks="" data-collab-business="${esc(id)}">Ver tareas del proyecto</button><button class="btn button secondary" data-collab-refresh data-collab-business="${esc(id)}">Actualizar</button>${context.isOwner?`<button class="btn button" data-collab-add data-collab-business="${esc(id)}">＋ Invitar colaborador</button>`:''}</div>`;}
     function businessSection(p){
         schedule(p.id);
         return `<section class="card business-collab-section" data-collab-project="${p.id}"><div class="card-head"><div><h2>Colaboradores de ${esc(p.name)}</h2><p>Acceso a este proyecto y sus tareas · roles de consulta</p></div>${actions(p.id)}</div><p class="collab-notice" role="status">${esc(notice)}</p><div>${rows(p.id)}</div></section>`;
@@ -66,7 +63,6 @@
         const b=ev.target.closest('button');if(!b)return;const d=b.dataset,id=d.collabBusiness;
         if('collabAdd'in d&&context.isOwner&&!pending)addDialog(id);
         if('collabClose'in d)document.querySelector('#collab-dialog')?.close();
-        if(d.collabTasks){setViewer(d.collabTasks);window.JauTasks?.filterBusiness(id);document.querySelector('[data-go="tareas"]')?.click();}
         if(!('collabRefresh'in d||d.collabConfirm||d.collabRemove)||pending)return;
         pending=true;b.disabled=true;
         try{
@@ -77,5 +73,5 @@
     });
     document.addEventListener('input',ev=>{if(ev.target.id==='collab-search'){search=ev.target.value;document.querySelector('#collab-members').innerHTML=rows(business,search);}});
     document.addEventListener('change',ev=>{if(ev.target.id==='collab-project'){business=ev.target.value;search='';notice='';repaint();}});
-    window.JauVisualCollaboration={render,businessSection,people,current,viewing,setViewer,roleName,refresh:()=>load(business)};
+    window.JauVisualCollaboration={render,businessSection,people,current,roleName,refresh:()=>load(business)};
 })();
