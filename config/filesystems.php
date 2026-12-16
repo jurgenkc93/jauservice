@@ -29,6 +29,13 @@ return [
     */
 
     'disks' => [
+        'portfolio' => [
+            'driver' => 'local',
+            'root' => env('PORTFOLIO_STORAGE_PATH', storage_path('app/private/portfolio')),
+            'visibility' => 'private',
+            'throw' => true,
+        ],
+
         'business' => [
             'driver' => 'local',
             'root' => env('BUSINESS_STORAGE_PATH', storage_path('app/private/businesses')),

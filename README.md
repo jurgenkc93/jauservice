@@ -1,5 +1,15 @@
 # JauService
 
+## Portafolio
+
+En **Administración → Portafolio** (`/administracion/portafolio`), los administradores y superadministradores editan un único portafolio del sitio. Empieza en **Editar perfil** y añade elementos a las secciones. Puedes cambiar el nombre, la ubicación y la presentación de cada sección, ordenar los elementos con las flechas y moverlos a otra sección al editarlos. La vista previa oculta las secciones vacías.
+
+El editor admite enlaces, imágenes y texto HTML con formato básico. Selecciona una o varias líneas y usa la barra para crear listas, títulos, negritas, saltos o separadores. **Ver resultado** muestra el HTML que se conservará. Los scripts y estilos se eliminan. Para añadir una imagen usa el selector de archivos JPG, PNG o WebP de hasta 5 MB y 4096 × 4096 px.
+
+**Publicar** solicita una contraseña de al menos 8 caracteres. Comparte el enlace a `/portafolio` y la contraseña por separado. El visitante puede leer la publicación sin crear una cuenta. Los cambios posteriores se guardan en el borrador hasta que pulses **Publicar cambios** y confirmes. En **Compartir** puedes cambiar la contraseña o retirar la publicación. Ambas operaciones invalidan los accesos anteriores.
+
+La migración crea `portfolios` sin contenido publicado. Respalda la base de datos y el directorio privado `storage/app/private/portfolio` (configurable con `PORTFOLIO_STORAGE_PATH`). Para probar, ejecuta `php artisan test --filter=PortfolioTest`. El recorrido `node tests/portfolio.cjs` usa el servidor desechable de `php tests/serve-browser-tests.php` y reemplaza su portafolio de prueba.
+
 ## Colaboradores de negocios y trabajos
 
 La colaboración se gestiona por proyecto. En **Colaboradores** elige un negocio o trabajo y pulsa **Invitar colaborador**, o utiliza la sección de colaboradores dentro de **Ver negocio / trabajo**. Las cuentas existentes reciben acceso inmediato al proyecto elegido y sus tareas; otros proyectos y la familia conservan sus permisos independientes. Los roles se muestran como información y solo se editan desde Usuarios por Administrador o Superadmin. La migración convierte los accesos generales anteriores en permisos para los proyectos actuales, sin incluir proyectos futuros. Consulta [funcionamiento y permisos](docs/task-board.md).

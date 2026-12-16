@@ -26,7 +26,8 @@ function runMigration(string $command,array $options=[]):void{
 }
 function contents(string $table):string{return json_encode(DB::table($table)->orderBy('id')->get(),JSON_THROW_ON_ERROR);}
 try{
-    check(count(Schema::getTables())===0,'The migration lifecycle runner requires an empty disposable database.');
+    check(DB::connection()->getDatabaseName()===$database,'Unexpected test connection.');
+    check(count(Schema::getTables($mysql?$database:null))===0,'The migration lifecycle runner requires an empty disposable database.');
     if($mysql)check(stripos(DB::selectOne('SELECT VERSION() AS version')->version,'mariadb')===false,'Use MySQL, not MariaDB.');
     $paths=[];
     foreach(glob($root.'/database/migrations/*.php') as $file)if(basename($file)<'2026_12_20')$paths[]=$file;
@@ -56,6 +57,8 @@ try{
     DB::table('business_collaborators')->where('project_id',$project)->delete();runMigration('migrate');
     check(!App\Support\WorkspaceAccess::canReadBusiness($reader->id,$owner->id,1),'Repeated deploy restored a revoked grant.');
     runMigration('migrate:rollback',['--step'=>1]);
+    check(!Schema::hasTable('portfolios')&&Schema::hasTable('business_collaborators'),'Portfolio rollback affected existing tables.');
+    runMigration('migrate:rollback',['--step'=>1]);
     check(!Schema::hasTable('business_collaborators'),'Project membership table not rolled back.');
     check(contents('workspace_tasks')===$preserved['workspace_tasks'],'Project rollback changed tasks.');
     check(contents('workspace_task_comments')===$preserved['workspace_task_comments'],'Project rollback changed comments.');
@@ -64,6 +67,7 @@ try{
     check(DB::table('users')->count()===2&&DB::table('business_projects')->count()===3,'Task rollback removed users or projects.');
     runMigration('migrate');
     check(Schema::hasTable('workspace_tasks')&&Schema::hasTable('business_collaborators'),'Reapplication failed.');
+    check(DB::table('portfolios')->whereNull('published')->whereNull('password_hash')->count()===1,'Portfolio must start private.');
     if(!$mysql)check(DB::selectOne('PRAGMA integrity_check')->integrity_check==='ok','SQLite integrity check failed.');
     echo ($mysql?'MySQL':'SQLite').": fresh schema, data-preserving upgrade, repeatability, scoped grants, rollback with subtasks and reapplication passed.\n";
 }catch(Throwable $error){fwrite(STDERR,$error->getMessage()."\n");exit(1);}

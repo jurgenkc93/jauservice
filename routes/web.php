@@ -10,6 +10,22 @@ use App\Services\BusinessWorkspace;
 use App\Support\WorkspaceAccess;
 use App\Http\Controllers\WorkspaceCollaborationController;
 use App\Http\Controllers\WorkspaceTaskController;
+use App\Http\Controllers\PortfolioController;
+
+Route::controller(PortfolioController::class)->name('portfolio.')->group(function () {
+    Route::get('/portafolio', 'show')->name('show');
+    Route::post('/portafolio/acceso', 'unlock')->middleware('throttle:6,1,portfolio-access')->name('unlock');
+    Route::post('/portafolio/salir', 'lock')->name('lock');
+    Route::get('/portafolio/imagen/{file}', 'image')->name('image');
+    Route::middleware(['auth', 'admin'])->group(function () {
+        Route::get('/administracion/portafolio', 'edit')->name('edit');
+        Route::get('/administracion/portafolio/imagen/{file}', 'image')->name('draft-image');
+        Route::post('/api/portafolio/borrador', 'save')->name('save');
+        Route::post('/api/portafolio/preview', 'preview')->name('preview');
+        Route::post('/api/portafolio/publicar', 'publish')->name('publish');
+        Route::post('/api/portafolio/retirar', 'unpublish')->name('unpublish');
+    });
+});
 
 $workspace = function (Request $request) {
     if ($request->path()==='/' && $request->user() && !$request->user()->canManageFinance() && WorkspaceAccess::owner($request)===$request->user()->id) return redirect('/familia');
