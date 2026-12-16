@@ -150,6 +150,9 @@ const password='MiClaveSegura2026';
         assert.match(await owner.locator(`.task-card[data-task-open="${childId}"]`).innerText(),/Colaborador de tareas/);
         await owner.locator('[data-task-view=gantt]').click();
         assert.equal(await owner.locator('.task-gantt-label [data-task-open]').count(),3);
+        const firstTime=await owner.locator('#task-clock strong').textContent();
+        assert.match(firstTime,/^\d\d:\d\d:\d\d/);
+        await owner.waitForFunction(time=>document.querySelector('#task-clock strong').textContent!==time,firstTime,{timeout:4000});
         await owner.locator('[data-task-view=kanban]').click();
         // A stale edit must not overwrite another user's change.
         await reader.locator(`[data-task-open="${childId}"]`).click();
@@ -172,6 +175,22 @@ const password='MiClaveSegura2026';
         const revoked=await reader.evaluate(async ownerId=>{const r=await fetch('/api/workspace-tasks',{headers:{Accept:'application/json','X-Workspace-Owner':String(ownerId)}});return r.status;},ownerId);assert.equal(revoked,403);
         await reader.reload();assert.equal(await reader.locator(`#workspace-owner option[value="${ownerId}"]`).count(),0);
         assert.equal(await reader.evaluate(()=>window.JauSession.user.role),'user');
+        // At midnight in Mexico City the clock and full date change without a board refresh.
+        await reader.evaluate(async()=>{
+            const api=window.JauWorkspaceAPI.request;
+            const {user}=await api('/api/account');
+            await api('/api/account/preferences',{locale:'es-MX',timezone:'America/Mexico_City',revision:user.revision},'PUT');
+        });
+        await reader.clock.setFixedTime(new Date('2026-09-16T05:59:59Z'));
+        await reader.setViewportSize({width:320,height:760});
+        await reader.reload();
+        assert.match(await reader.locator('#task-clock strong').textContent(),/^23:59:59/);
+        assert.match(await reader.locator('.task-clock-date').textContent(),/15 de septiembre de 2026/);
+        await reader.clock.setFixedTime(new Date('2026-09-16T06:00:00Z'));
+        await reader.waitForFunction(()=>document.querySelector('#task-clock strong').textContent.startsWith('00:00:00'),null,{timeout:4000});
+        assert.match(await reader.locator('.task-clock-date').textContent(),/16 de septiembre de 2026/);
+        assert.equal(await reader.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+        await reader.screenshot({path:output+'/clock-320.png'});
         assert.deepEqual(errors,[]);
         console.log('Live task board passed: database reload, Kanban/Gantt drag/resize, comments, collaborators, roles, conflicts, revocation, filters and mobile.');
     }finally{await browser.close();}

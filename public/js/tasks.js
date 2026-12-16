@@ -8,6 +8,22 @@
     const add = (day,n) => {const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
     const days = (a,b) => Math.round((new Date(b+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/86400000);
     const short = d => new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
+    const {locale='es-MX',timezone:timeZone}=window.JauSession?.user||{};
+    const clockTime=new Intl.DateTimeFormat(locale,{timeZone,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',timeZoneName:'short'});
+    const clockDate=new Intl.DateTimeFormat(locale,{timeZone,dateStyle:'full'});
+    let clockTimer;
+    function syncClock(){
+        clearTimeout(clockTimer);
+        const clock=document.querySelector('#task-clock');
+        if(!clock||document.hidden)return;
+        const now=new Date(),date=clockDate.format(now);
+        clock.dateTime=now.toISOString();
+        clock.querySelector('strong').textContent=clockTime.format(now);
+        const label=clock.querySelector('.task-clock-date');
+        if(label.textContent!==date)label.textContent=date;
+        clockTimer=setTimeout(syncClock,1000-now.getMilliseconds());
+    }
+    document.addEventListener('visibilitychange',syncClock);
     let projects=[], tasks=structuredClone(window.JauSession?.taskBoard?.tasks||[]), mode='kanban', offset=0, scale=28, selected=null;
     let filters={}, authorId='', pending=false;
     const collaboration=()=>window.JauVisualCollaboration;
@@ -42,7 +58,12 @@
     const unique=key=>[...new Set(tasks.map(t=>t[key]))].sort();
     function render(businesses){
         projects=businesses;
-        return `<section class="task-workspace"><div class="page-heading"><div><span class="eyebrow">PLANIFICA · ORGANIZA · AVANZA</span><h1>Seguimiento de tareas</h1><p>De la idea a la entrega, cada paso en su lugar.</p></div><div class="business-actions"><button class="btn button secondary" data-task-refresh>Actualizar tareas</button><button class="btn button" data-task-new>＋ Nueva tarea</button></div></div>
+        queueMicrotask(syncClock);
+        return `<section class="task-workspace"><div class="page-heading"><div><span class="eyebrow">PLANIFICA · ORGANIZA · AVANZA</span><h1>Seguimiento de tareas</h1>
+        <time id="task-clock" title="${e(clockTime.resolvedOptions().timeZone)}" aria-live="off">
+            <span class="task-clock-hour"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><strong></strong></span>
+            <span class="task-clock-date"></span>
+        </time></div><div class="business-actions"><button class="btn button secondary" data-task-refresh>Actualizar tareas</button><button class="btn button" data-task-new>＋ Nueva tarea</button></div></div>
         ${personalBar()}<div id="task-summary"></div><section class="task-panel"><div class="task-toolbar"><div class="task-tabs" role="group" aria-label="Vista del tablero"><button data-task-view="kanban" aria-pressed="${mode==='kanban'}">▥ Kanban</button><button data-task-view="gantt" aria-pressed="${mode==='gantt'}">▤ Gantt</button></div><span>Un objetivo. Un nivel de subtareas.</span></div>
         <div class="task-filters"><label class="task-search">Buscar en las tareas<input type="search" data-task-filter="q" value="${e(filters.q)}" placeholder="Título, texto, código, etiqueta o tarea madre…"></label>${select('business','Negocio o trabajo',projects.map(p=>[p.id,p.name]))}${select('status','Estado',statuses)}${select('priority','Prioridad',priorities)}
         <details ${Object.keys(filters).some(k=>!['q','business','status','priority'].includes(k))?'open':''}><summary>Más filtros <span>Tipo, jerarquía y fechas</span></summary><div class="task-filter-extra">${select('type','Tipo de proyecto',[...new Set(projects.map(p=>p.type))])}${select('tags','Etiqueta',unique('tags'))}${select('level','Jerarquía',[['parent','Solo tareas madre'],['child','Solo tareas hijas']])}${select('parent','Tarea madre',tasks.filter(t=>!t.parent).map(t=>[t.id,t.title]))}${select('timing','Vencimiento',[['late','Vencidas'],['active','En plazo'],['done','Finalizadas']])}${select('progress','Avance',[['zero','Sin iniciar · 0%'],['partial','En progreso · 1–99%'],['done','Completo · 100%']])}<label>Desde<input type="date" data-task-filter="from" value="${e(filters.from)}"></label><label>Hasta<input type="date" data-task-filter="to" value="${e(filters.to)}"></label></div><p>Las fechas filtran tareas que se cruzan con el intervalo seleccionado.</p></details></div>
