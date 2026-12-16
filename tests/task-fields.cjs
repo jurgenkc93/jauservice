@@ -18,6 +18,29 @@ fs.mkdirSync(output, {recursive:true});
     const snapshot = ()=>page.evaluate(()=>window.JauWorkspaceAPI.request('/api/workspace-tasks'));
     const shot = name=>page.screenshot({path:output+'/'+name+'.png'});
     const statusDialog = find('#task-status-dialog');
+    const grip = name=>statusDialog.getByRole('button',{name:'Mover '+name,exact:true});
+    const order = ()=>statusDialog.locator('li strong').allTextContents();
+    const waitForOrder = (name,position)=>statusDialog.getByText(name+' · Posición '+position+' de 5',{exact:true}).waitFor();
+    async function dragStatus(name,target,{cancel=false,touch=false}={}){
+        const from=await grip(name).boundingBox(),to=await grip(target).boundingBox();
+        const x=from.x+from.width/2, y=from.y+from.height/2, end=to.y+to.height/2;
+        if(touch){
+            const session=await page.context().newCDPSession(page);
+            await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+            for(const next of [(y+end)/2,end]){
+                await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:next}]});
+            }
+            await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+            await session.detach();
+        }else{
+            await page.mouse.move(x,y);
+            await page.mouse.down();
+            await page.mouse.move(x,end,{steps:8});
+            await statusDialog.locator('.is-sorting').waitFor();
+            if(cancel)await page.keyboard.press('Escape');
+            await page.mouse.up();
+        }
+    }
     const form = find('#task-form');
     const saveTask = async()=>{
         await form.locator('[type=submit]').click();
@@ -64,6 +87,29 @@ fs.mkdirSync(output, {recursive:true});
         const root=(await snapshot()).tasks[0];
         assert.deepEqual(root.tags,['Diseño','Cliente']);
         assert.equal(root.status,'En validación');
+
+        await click('[data-task-statuses]');
+        const initialOrder=await order();
+        const revision=(await snapshot()).workflowRevision;
+        await dragStatus('En validación','Terminada',{cancel:true});
+        assert.deepEqual(await order(),initialOrder);
+        assert.equal((await snapshot()).workflowRevision,revision);
+        await page.route('**/api/workspace-task-statuses/*',r=>r.fulfill({
+            status:409,json:{message:'Los estados cambiaron.'}
+        }),{times:1});
+        await dragStatus('En validación','En curso');
+        await statusDialog.getByRole('alert').waitFor();
+        assert.deepEqual(await order(),initialOrder);
+        await dragStatus('En validación','En revisión');
+        await waitForOrder('En validación',4);
+        assert.deepEqual(await order(),['Por hacer','En curso','En revisión','En validación','Terminada']);
+        assert.deepEqual(await find('.task-column h2').allTextContents(),await order());
+        await grip('En validación').press('ArrowUp');
+        await waitForOrder('En validación',3);
+        await click('[data-close]');
+        await page.reload();
+        assert.deepEqual(await find('.task-column h2').allTextContents(),['Por hacer','En curso','En validación','En revisión','Terminada']);
+        assert.deepEqual((await snapshot()).tasks[0],root);
 
         await find('[data-task-new]').first().click();
         await form.locator('[name=title]').fill('Probar colores');
@@ -124,6 +170,10 @@ fs.mkdirSync(output, {recursive:true});
         await page.setViewportSize({width:360,height:800});
         await click('[data-task-statuses]');
         await shot('statuses-mobile');
+        await dragStatus('Lista <QA>','Por hacer',{touch:true});
+        await waitForOrder('Lista <QA>',1);
+        assert.equal((await snapshot()).statuses[0].name,'Lista <QA>');
+        assert.equal(await find('.task-gantt-legend span').first().innerText(),'Lista <QA>');
         await statusDialog.getByRole('button',{name:'Eliminar Lista <QA>'}).click();
         await statusDialog.locator('[name=replacement]').selectOption({label:'Por hacer'});
         await saveStatus();
@@ -142,8 +192,25 @@ fs.mkdirSync(output, {recursive:true});
         await saveTask();
         assert.deepEqual((await snapshot()).tasks[1].tags,['Operación','Diseño','Cliente']);
         assert.deepEqual((await snapshot()).tasks[1].parents,[second.id]);
+        await page.setViewportSize({width:320,height:570});
+        await click('[data-task-statuses]');
+        const scroller=statusDialog.locator('.task-status-list');
+        const bounds=await scroller.boundingBox(), first=await grip('Por hacer').boundingBox();
+        assert.ok(await scroller.evaluate(el=>el.scrollHeight>el.clientHeight));
+        assert.ok(await statusDialog.evaluate(el=>el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight+1));
+        await page.mouse.move(first.x+15,first.y+20);
+        await page.mouse.down();
+        await page.mouse.move(first.x+15,bounds.y+bounds.height-6,{steps:8});
+        await page.waitForFunction(()=>{
+            const el=document.querySelector('.task-status-list');
+            return el.scrollTop+el.clientHeight>=el.scrollHeight-1;
+        });
+        await page.mouse.up();
+        await statusDialog.getByText('Por hacer · Posición 4 de 4',{exact:true}).waitFor();
+        assert.equal((await snapshot()).statuses.at(-1).name,'Por hacer');
+        await shot('statuses-scroll');
         assert.deepEqual(errors,[]);
-        console.log('Task status management, reassignment, tag and parent search, filters, keyboard and touch passed.');
+        console.log('Status drag, cancel, conflict, keyboard, touch, reassignment, tag and parent search and filters passed.');
     }catch(error){
         await shot('task-fields-error');
         console.error(errors,await find('dialog[open]').allTextContents());

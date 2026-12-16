@@ -308,19 +308,154 @@
         const title=dialog.querySelector('h2'), body=dialog.querySelector('.task-status-body');
         const kinds={pending:'Pendiente',active:'En proceso',done:'Finalizado'};
         const count=s=>tasks.filter(t=>t.status===s.name).length;
-        function list(message=''){
+        let drag=null;
+        function list(message='',focusId=null){
             title.textContent='Administrar estados';
             body.innerHTML=`<p>Los estados se comparten entre los proyectos de este espacio. Conserva al menos uno abierto y uno finalizado.</p>
+                <p class="task-sort-help" id="task-sort-help">Arrastra desde los puntos o usa las flechas ↑ y ↓. El orden se guarda automáticamente.</p>
                 <ol class="task-status-list">${statuses.map(s=>`
-                    <li><span class="task-dot tone-${tone(s)}"></span>
+                    <li data-status-id="${s.id}">
+                        <button type="button" data-status-grip aria-label="Mover ${e(s.name)}" aria-describedby="task-sort-help" aria-keyshortcuts="ArrowUp ArrowDown">
+                            <svg width="16" height="20" viewBox="0 0 16 20" fill="currentColor" aria-hidden="true">
+                                <circle cx="5" cy="4" r="1.6"/><circle cx="11" cy="4" r="1.6"/>
+                                <circle cx="5" cy="10" r="1.6"/><circle cx="11" cy="10" r="1.6"/>
+                                <circle cx="5" cy="16" r="1.6"/><circle cx="11" cy="16" r="1.6"/>
+                            </svg>
+                        </button>
+                        <span class="task-dot tone-${tone(s)}"></span>
                         <div><strong>${e(s.name)}</strong><small>${kinds[s.kind]} · ${count(s)} ${count(s)===1?'tarea':'tareas'}</small></div>
                         <button data-edit="${s.id}" aria-label="Editar ${e(s.name)}">Editar</button>
                         <button data-delete="${s.id}" aria-label="Eliminar ${e(s.name)}">Eliminar</button>
                     </li>`).join('')}</ol>
-                <div class="task-dialog-actions"><span role="status">${e(message)}</span>
+                <div class="task-dialog-actions"><span data-sort-message role="status">${e(message)}</span>
                     <button type="button" class="btn button" data-create>＋ Nuevo estado</button>
                 </div>`;
-            body.querySelector('[data-create]').focus({preventScroll:true});
+            const grip=body.querySelector(`[data-status-id="${focusId}"] [data-status-grip]`);
+            (grip||body.querySelector('[data-create]')).focus({preventScroll:true});
+            grip?.scrollIntoView({block:'nearest'});
+        }
+        function sortMessage(message,failed=false){
+            const feedback=body.querySelector('[data-sort-message]');
+            feedback.classList.toggle('task-form-error',failed);
+            feedback.setAttribute('role',failed?'alert':'status');
+            feedback.textContent=message;
+        }
+        async function saveStatus(status,fields,remove=false){
+            pending=true;
+            const buttons=dialog.querySelectorAll('button');
+            buttons.forEach(b=>b.disabled=true);
+            try{
+                const path='/api/workspace-task-statuses'+(status?'/'+status.id:'');
+                const data={...fields,revision:workflowRevision};
+                applyBoard(await window.JauWorkspaceAPI.request(path,data,remove?'DELETE':status?'PUT':'POST'));
+            }finally{
+                pending=false;
+                buttons.forEach(b=>b.disabled=false);
+            }
+        }
+        async function move(row,position){
+            const status=statuses.find(s=>s.id===Number(row.dataset.statusId));
+            if(position===statuses.indexOf(status)+1)return;
+            sortMessage('Guardando orden…');
+            try{
+                await saveStatus(status,{name:status.name,kind:status.kind,position});
+                list(`${status.name} · Posición ${position} de ${statuses.length}`,status.id);
+            }catch(error){
+                // Rebuild from the last confirmed order if the server rejected the drop.
+                list('',status.id);
+                sortMessage(error.message,true);
+            }
+        }
+        dialog.addEventListener('keydown',ev=>{
+            if(ev.key==='Escape'&&drag){
+                ev.preventDefault();
+                finishSort(true);
+                return;
+            }
+            if(!ev.target.closest('[data-status-grip]')||!['ArrowUp','ArrowDown'].includes(ev.key))return;
+            ev.preventDefault();
+            if(drag||pending)return;
+            const row=ev.target.closest('li');
+            const index=[...row.parentElement.children].indexOf(row);
+            const next=index+(ev.key==='ArrowUp'?-1:1);
+            if(next>=0&&next<statuses.length)move(row,next+1);
+        });
+        dialog.addEventListener('pointerdown',ev=>{
+            const row=ev.target.closest('[data-status-id]');
+            if(!row||pending||drag||!ev.isPrimary||ev.button!==0)return;
+            if(!ev.target.closest('[data-status-grip]')&&(ev.pointerType!=='mouse'||ev.target.closest('button')))return;
+            const container=row.parentElement, rows=[...container.children], from=rows.indexOf(row);
+            rows.splice(from,1);
+            // Calculate the gaps without the moving row so different row heights work on mobile.
+            let height=0;
+            const thresholds=rows.map(item=>{
+                const h=item.getBoundingClientRect().height;
+                height+=h;
+                return height-h/2;
+            });
+            drag={row,container,rows,from,to:from,thresholds,height,pointer:ev.pointerId,
+                start:ev.clientY,y:ev.clientY,offset:ev.clientY-row.getBoundingClientRect().top};
+            container.setPointerCapture(ev.pointerId);
+            window.addEventListener('blur',cancelSort);
+            window.addEventListener('resize',cancelSort);
+        });
+        function previewSort(){
+            const g=drag;
+            const y=g.y-g.offset-g.container.getBoundingClientRect().top+g.container.scrollTop;
+            const top=Math.max(0,Math.min(g.height,y));
+            const to=g.thresholds.filter(mid=>top>mid).length;
+            if(g.to!==to){
+                g.container.insertBefore(g.row,g.rows[to]||null);
+                g.to=to;
+            }
+            g.row.style.transform=`translateY(${top-g.row.offsetTop}px)`;
+        }
+        function scrollSort(){
+            if(!drag?.active)return;
+            const {container,y}=drag;
+            const bounds=container.getBoundingClientRect(), previous=container.scrollTop;
+            if(y<bounds.top+38)container.scrollTop-=9;
+            else if(y>bounds.bottom-38)container.scrollTop+=9;
+            if(previous!==container.scrollTop)previewSort();
+            drag.frame=requestAnimationFrame(scrollSort);
+        }
+        dialog.addEventListener('pointermove',ev=>{
+            if(drag?.pointer!==ev.pointerId)return;
+            drag.y=ev.clientY;
+            if(!drag.active){
+                if(Math.abs(drag.y-drag.start)<5)return;
+                drag.active=true;
+                drag.row.classList.add('is-sorting');
+                drag.frame=requestAnimationFrame(scrollSort);
+            }
+            previewSort();
+        });
+        function cancelSort(){finishSort(true);}
+        function finishSort(cancel){
+            const g=drag;
+            if(!g)return;
+            drag=null;
+            cancelAnimationFrame(g.frame);
+            window.removeEventListener('blur',cancelSort);
+            window.removeEventListener('resize',cancelSort);
+            if(g.container.hasPointerCapture(g.pointer))g.container.releasePointerCapture(g.pointer);
+            if(!g.active)return;
+            g.row.classList.remove('is-sorting');
+            g.row.style.transform='';
+            if(cancel){
+                g.container.insertBefore(g.row,g.rows[g.from]||null);
+                sortMessage('Movimiento cancelado.');
+            }else move(g.row,g.to+1);
+        }
+        dialog.addEventListener('pointerup',ev=>{
+            if(drag?.pointer!==ev.pointerId)return;
+            const box=dialog.getBoundingClientRect();
+            finishSort(ev.clientX<box.left||ev.clientX>box.right||ev.clientY<box.top||ev.clientY>box.bottom);
+        });
+        for(const type of ['pointercancel','lostpointercapture']){
+            dialog.addEventListener(type,ev=>{
+                if(drag?.pointer===ev.pointerId&&ev.target===drag.container)cancelSort();
+            });
         }
         function edit(status,remove=false){
             title.textContent=remove?'Eliminar estado':status?'Editar estado':'Nuevo estado';
@@ -358,33 +493,28 @@
             form.addEventListener('submit',async ev=>{
                 ev.preventDefault();
                 if(pending)return;
-                pending=true;
-                const data={...Object.fromEntries(new FormData(form)),revision:workflowRevision};
-                const buttons=dialog.querySelectorAll('button');
-                buttons.forEach(b=>b.disabled=true);
                 try{
-                    const path='/api/workspace-task-statuses'+(status?'/'+status.id:'');
-                    const result=await window.JauWorkspaceAPI.request(path,data,remove?'DELETE':status?'PUT':'POST');
-                    applyBoard(result);
+                    await saveStatus(status,Object.fromEntries(new FormData(form)),remove);
                     list(remove?'Estado eliminado.':'Estado guardado.');
                 }catch(error){
                     form.querySelector('[role="alert"]').textContent=error.message;
-                }finally{
-                    pending=false;
-                    buttons.forEach(b=>b.disabled=false);
                 }
             });
         }
         dialog.addEventListener('click',ev=>{
             const d=ev.target.closest('button')?.dataset;
-            if(!d||pending)return;
+            if(!d||pending||drag)return;
             if('close' in d)dialog.close();
             else if('back' in d)list();
             else if('create' in d)edit();
             else if('edit' in d||'delete' in d)edit(statuses.find(s=>s.id===Number(d.edit||d.delete)),'delete' in d);
         });
-        dialog.addEventListener('cancel',ev=>{if(pending)ev.preventDefault();});
+        dialog.addEventListener('cancel',ev=>{
+            if(pending||drag)ev.preventDefault();
+            cancelSort();
+        });
         dialog.addEventListener('close',()=>{
+            cancelSort();
             dialog.remove();
             document.querySelector('[data-task-statuses]')?.focus({preventScroll:true});
         });
