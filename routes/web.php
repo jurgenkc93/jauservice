@@ -69,6 +69,10 @@ Route::middleware('auth')->group(function(){
     Route::post('/api/workspace-collaborators',[WorkspaceCollaborationController::class,'store'])->middleware('throttle:30,1,workspace-members');
     Route::delete('/api/workspace-collaborators/{user}',[WorkspaceCollaborationController::class,'destroy'])->whereNumber('user');
     Route::get('/api/workspace-tasks',[WorkspaceTaskController::class,'index']);
+    Route::middleware('throttle:60,1,workspace-task-statuses')->group(function () {
+        Route::post('/api/workspace-task-statuses', [WorkspaceTaskController::class, 'status']);
+        Route::match(['put', 'delete'], '/api/workspace-task-statuses/{status}', [WorkspaceTaskController::class, 'status'])->whereNumber('status');
+    });
     Route::post('/api/workspace-tasks',[WorkspaceTaskController::class,'save'])->middleware('throttle:120,1,workspace-tasks');
     Route::put('/api/workspace-tasks/{task}',[WorkspaceTaskController::class,'save'])->whereUuid('task')->middleware('throttle:120,1,workspace-tasks');
     Route::post('/api/workspace-tasks/{task}/comments',[WorkspaceTaskController::class,'comment'])->whereUuid('task')->middleware('throttle:60,1,workspace-comments');

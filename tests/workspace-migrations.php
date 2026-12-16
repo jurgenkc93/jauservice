@@ -24,7 +24,12 @@ function runMigration(string $command,array $options=[]):void{
     $code=Artisan::call($command,$options+['--force'=>true]);
     check($code===0,Artisan::output());
 }
-function contents(string $table):string{return json_encode(DB::table($table)->orderBy('id')->get(),JSON_THROW_ON_ERROR);}
+function contents(string $table):string{
+    $rows=DB::table($table)->orderBy('id')->get();
+    // Compare all existing fields, allowing only the new, initially null column.
+    if($table==='workspace_tasks')foreach($rows as $row)if(!isset($row->extra_tags))unset($row->extra_tags);
+    return json_encode($rows,JSON_THROW_ON_ERROR);
+}
 try{
     check(DB::connection()->getDatabaseName()===$database,'Unexpected test connection.');
     check(count(Schema::getTables($mysql?$database:null))===0,'The migration lifecycle runner requires an empty disposable database.');
@@ -47,6 +52,10 @@ try{
     foreach(['users','family_trees','business_projects','workspace_tasks','workspace_task_comments','workspace_collaborators'] as $table)$preserved[$table]=contents($table);
     runMigration('migrate');
     foreach($preserved as $table=>$data)check(contents($table)===$data,'Upgrade modified existing '.$table);
+    check(Schema::hasColumn('workspace_tasks','extra_tags')&&Schema::hasTable('workspace_task_workflows'),'Missing task customization schema.');
+    $board=app(App\Http\Controllers\WorkspaceTaskController::class)->snapshot($owner->id,$owner->id);
+    check($board['tasks'][1]['tags']===['Migración']&&$board['statuses'][1]['name']==='En curso','Existing task labels were not preserved.');
+    check($board['tasks'][1]['parents']===[$board['tasks'][0]['id']],'Existing parent was not preserved.');
     check(DB::table('business_collaborators')->count()===2,'Legacy grants were not migrated to both existing projects.');
     runMigration('migrate');
     check(DB::table('business_collaborators')->count()===2,'Repeated migrate duplicated grants.');
@@ -56,6 +65,10 @@ try{
     $project=DB::table('business_projects')->where('user_id',$owner->id)->where('client_id',1)->value('id');
     DB::table('business_collaborators')->where('project_id',$project)->delete();runMigration('migrate');
     check(!App\Support\WorkspaceAccess::canReadBusiness($reader->id,$owner->id,1),'Repeated deploy restored a revoked grant.');
+    runMigration('migrate:rollback',['--step'=>1]);
+    check(!Schema::hasTable('workspace_task_extra_parents'),'Additional task parents not rolled back.');
+    runMigration('migrate:rollback',['--step'=>1]);
+    check(!Schema::hasColumn('workspace_tasks','extra_tags')&&!Schema::hasTable('workspace_task_workflows'),'Task customization not rolled back.');
     runMigration('migrate:rollback',['--step'=>1]);
     check(!Schema::hasTable('portfolios')&&Schema::hasTable('business_collaborators'),'Portfolio rollback affected existing tables.');
     runMigration('migrate:rollback',['--step'=>1]);

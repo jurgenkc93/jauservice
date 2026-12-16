@@ -6,3 +6,84 @@
 #task-clock{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;margin-top:8px;color:#586b60;font-size:12px;line-height:1.5}
 .task-clock-hour{display:inline-flex;align-items:center;gap:6px;color:var(--task-green);font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
 .task-clock-date::first-letter{text-transform:uppercase}
+
+/* A workspace can have any number of columns. */
+.task-kanban{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr)}
+.task-column h2,.task-gantt-legend span{min-width:0;overflow-wrap:anywhere}
+.task-dot,.task-gantt-legend i{flex:none}
+.task-dot.tone-1{background:#c19a4b}
+.task-dot.tone-2{background:#8b82ba}
+.task-dot.tone-3{background:#64917b}
+.task-dot.tone-4{background:#568fa4}
+.task-dot.tone-5{background:#c48677}
+.bar-4{background:#c7e3ee}
+.bar-5{background:#f4d4cc}
+.task-tag-list{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.task-tag-list .task-tags{margin:0;color:#54694e;font-size:10px}
+.task-toolbar{gap:10px;flex-wrap:wrap}
+.task-workspace .task-manage,.task-status-list button{
+    background:#fff;border:1px solid #dce5da;color:#365f4b;border-radius:7px;
+    font-size:12px;font-weight:600;padding:9px 12px
+}
+.task-workspace .task-manage:hover,.task-status-list button:hover{background:#f2f6ee}
+.task-status-body{font-size:13px;overflow-wrap:anywhere}
+.task-status-body p{font-size:12px;line-height:1.6;margin-bottom:15px}
+.task-status-list{margin:14px 0 20px;padding:0;list-style:none;border-top:1px solid #e3e9e3}
+.task-status-list li{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #e3e9e3}
+.task-status-list .task-dot{width:10px;height:10px}
+.task-status-list div{min-width:0;flex:1}
+.task-status-list small{display:block;color:#667966;margin-top:3px}
+.task-status-list [data-delete]{color:#9c4837;border-color:transparent}
+.task-status-list [data-delete]:hover{background:#fcf1ec}
+.task-status-body .task-danger{background:#a04636;border-color:#a04636;color:#fff}
+.task-status-body [role="status"]{margin-right:auto;align-self:center}
+.task-status-hint{margin-top:12px;color:#637859}
+.task-dialog input[readonly],.task-dialog input:disabled{background:#f5f7f3;color:#657763}
+
+/* Shared searchable fields in the task form and the advanced filters. */
+.task-picker{min-width:0;position:relative;align-self:start}
+.task-picker>label{margin-bottom:7px}
+.task-picker-box{
+    display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:39px;
+    background:#fff;border:1px solid #dfe6de;border-radius:7px;padding:4px 7px
+}
+.task-picker-box:focus-within{border-color:#719372;box-shadow:0 0 0 3px #6b93691f}
+.task-picker-box:has(input:disabled){background:#f5f7f3}
+.task-picker .task-picker-box>input{
+    min-width:0;width:0;min-height:29px;flex:1 1 145px;padding:4px;
+    line-height:1.4;background:transparent;outline:none;border:0;box-shadow:none
+}
+.task-choices{display:contents}
+.task-choice{
+    min-width:0;max-width:100%;display:inline-flex;align-items:center;gap:2px;
+    padding-left:8px;border-radius:6px;background:#edf3e8;color:#3d6145;font-size:12px
+}
+.task-choice span{overflow-wrap:anywhere;padding:3px 0}
+.task-choice button{flex:none;min-width:27px;min-height:27px;font-size:17px;line-height:1;color:inherit;border-radius:5px}
+.task-choice button:hover{background:#dcead7}
+.task-choice button:disabled{display:none}
+.task-choice:has(button:disabled){padding-right:8px}
+.task-picker ul{
+    position:absolute;z-index:10;inset:calc(100% + 4px) 0 auto;max-height:min(215px,32vh);
+    overflow:auto;overscroll-behavior:contain;margin:0;padding:4px;
+    list-style:none;background:white;border:1px solid #dfe6de;border-radius:8px;
+    box-shadow:0 8px 22px #1b362619;text-align:left
+}
+.task-picker li{
+    display:flex;align-items:center;justify-content:space-between;gap:6px;
+    border-radius:5px;font-size:12px;color:#344f3e;padding:10px;overflow-wrap:anywhere
+}
+.task-picker li[role="option"]{cursor:pointer}
+.task-picker li small{display:block;color:#6b7f70;margin-top:3px}
+.task-picker li[aria-selected="true"]{background:#eff5ec;font-weight:600}
+.task-picker li[aria-selected="true"]::after{content:"✓";color:#365f4b}
+.task-picker li[role="option"]:hover,.task-picker li.is-active{background:#e2eddd}
+@media(min-width:1500px){.task-kanban{grid-auto-columns:minmax(245px,1fr)}}
+@media(max-width:650px){
+    .task-kanban{grid-auto-columns:260px}
+    .task-workspace .task-manage{flex:1}
+    .task-status-list li{display:grid;grid-template-columns:10px 1fr 1fr;gap:8px}
+    .task-status-list div{grid-column:2/-1}
+    .task-status-list [data-edit]{grid-column:2}
+    .task-choice button{min-height:32px;min-width:32px}
+}

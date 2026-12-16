@@ -43,7 +43,7 @@ class WorkspaceTasksTest extends TestCase
     public function test_tasks_are_private_persisted_versioned_and_have_one_level(): void
     {
         $owner=$this->user('Owner',true);$other=$this->user('Other',true);$this->business($owner);
-        $this->actor($owner)->getJson('/api/workspace-tasks')->assertOk()->assertExactJson(['tasks'=>[]]);
+        $this->actor($owner)->getJson('/api/workspace-tasks')->assertOk()->assertJsonPath('tasks', [])->assertJsonCount(4, 'statuses');
         $parent=$this->task(['business'=>1]);
         $this->postJson('/api/workspace-tasks',$parent+['createdBy'=>$other->id])->assertCreated()->assertJsonPath('tasks.0.createdBy',(string)$owner->id);
         $child=$this->task(['business'=>1,'parent'=>$parent['id']]);
@@ -56,10 +56,96 @@ class WorkspaceTasksTest extends TestCase
         $this->putJson('/api/workspace-tasks/'.$parent['id'],$change)->assertOk()->assertJsonPath('tasks.0.progress',100)->assertJsonPath('tasks.0.revision',2);
         $this->putJson('/api/workspace-tasks/'.$parent['id'],$change)->assertConflict();
         $this->putJson('/api/workspace-tasks/'.$parent['id'],array_replace($change,['revision'=>2,'parent'=>$child['id']]))->assertUnprocessable();
-        $this->actor($other)->getJson('/api/workspace-tasks')->assertExactJson(['tasks'=>[]]);
+        $this->actor($other)->getJson('/api/workspace-tasks')->assertJsonPath('tasks', []);
         $this->actor($other,$owner)->getJson('/api/workspace-tasks')->assertForbidden();
         $this->putJson('/api/workspace-tasks/'.$parent['id'],$change)->assertForbidden();
         $this->assertDatabaseCount('workspace_tasks',2);
+    }
+
+    public function test_statuses_are_versioned_per_owner_and_reassign_tasks_without_losing_progress(): void
+    {
+        $owner = $this->user('Owner');
+        $other = $this->user('Other');
+        $url = '/api/workspace-task-statuses';
+        $status = ['name' => 'En espera', 'kind' => 'pending', 'position' => 2, 'revision' => 0];
+        $id = $this->actor($owner)->postJson($url, $status)->assertCreated()
+            ->assertJsonPath('statuses.1.name', 'En espera')->assertJsonPath('workflowRevision', 1)->json('statuses.1.id');
+        $this->postJson($url, $status)->assertConflict();
+        $this->postJson($url, ['name' => 'EN REVISION', 'kind' => 'active', 'revision' => 1])->assertUnprocessable();
+        $task = $this->task(['status' => 'En espera', 'progress' => 25, 'tags' => ['Diseño', 'Pruebas']]);
+        $this->postJson('/api/workspace-tasks', $task)->assertCreated();
+        $this->actor($other)->getJson('/api/workspace-tasks')->assertJsonCount(4, 'statuses');
+        $this->postJson('/api/workspace-tasks', $task)->assertUnprocessable();
+        $this->actor($owner)->putJson("$url/$id", ['name' => 'Pausada', 'kind' => 'pending', 'revision' => 1])
+            ->assertOk()->assertJsonPath('tasks.0.status', 'Pausada')->assertJsonPath('tasks.0.revision', 2)
+            ->assertJsonPath('tasks.0.progress', 25)->assertJsonPath('tasks.0.tags', $task['tags']);
+        $this->putJson('/api/workspace-tasks/'.$task['id'], $task + ['revision' => 1])->assertConflict();
+        $this->deleteJson("$url/$id", ['revision' => 2])->assertUnprocessable();
+        $this->deleteJson("$url/$id", ['revision' => 2, 'replacement' => $id])->assertUnprocessable();
+        $this->putJson("$url/4", ['revision' => 2, 'name' => 'Entregada', 'kind' => 'done'])->assertOk();
+        $this->deleteJson("$url/$id", ['revision' => 3, 'replacement' => 4])->assertOk()
+            ->assertJsonCount(4, 'statuses')->assertJsonPath('tasks.0.status', 'Entregada')->assertJsonPath('tasks.0.progress', 100);
+        $this->deleteJson("$url/4", ['revision' => 4, 'replacement' => 1])->assertUnprocessable();
+        $this->putJson('/api/workspace-tasks/'.$task['id'], array_replace($task, ['status' => 'Por hacer', 'revision' => 3, 'progress' => 100]))
+            ->assertOk()->assertJsonPath('tasks.0.progress', 0);
+        $this->deleteJson("$url/2", ['revision' => 4])->assertOk()->assertJsonCount(3, 'statuses');
+        $this->putJson("$url/1", ['revision' => 5, 'name' => 'Por hacer', 'kind' => 'pending', 'position' => 2])
+            ->assertOk()->assertJsonPath('statuses.1.id', 1)->assertJsonPath('tasks.0.revision', 4);
+    }
+
+    public function test_tags_are_individual_selections_and_collaborators_use_the_owners_statuses(): void
+    {
+        $owner = $this->user('Owner', true);
+        $reader = $this->user('Reader');
+        $this->business($owner);
+        $this->actor($owner)->postJson('/api/workspace-collaborators', ['business' => 1, 'userId' => $reader->id])->assertOk();
+        $url = '/api/workspace-task-statuses';
+        $status = ['name' => 'Entregada', 'kind' => 'done', 'revision' => 0];
+        $this->postJson($url, $status)->assertCreated();
+        $this->actor($reader, $owner)->postJson($url, $status)->assertForbidden();
+        $this->putJson("$url/1", $status)->assertForbidden();
+        $this->deleteJson("$url/1", ['revision' => 1])->assertForbidden();
+        foreach ([[], [''], ['Diseño', 'diseno'], [str_repeat('x', 41)], [['a']]] as $invalid) {
+            $this->postJson('/api/workspace-tasks', $this->task(['business' => 1, 'tags' => $invalid]))->assertUnprocessable();
+        }
+        $task = $this->task(['business' => 1, 'status' => 'Entregada', 'tags' => ['Diseño', 'A, B', 'Operación']]);
+        $this->postJson('/api/workspace-tasks', $task)->assertCreated()->assertJsonPath('tasks.0.progress', 100);
+        $this->getJson('/api/workspace-tasks')->assertJsonPath('tasks.0.tags', $task['tags']);
+        $this->putJson('/api/workspace-tasks/'.$task['id'], array_replace($task, ['revision' => 1, 'tags' => 'Legado']))
+            ->assertOk()->assertJsonPath('tasks.0.tags', ['Legado']);
+    }
+
+    public function test_multiple_parents_are_kept_in_one_project_and_one_level(): void
+    {
+        $owner = $this->user('Owner', true);
+        $this->business($owner);
+        $this->actor($owner);
+        $url = '/api/workspace-tasks';
+        $one = $this->task(['business' => 1]);
+        $two = $this->task(['business' => 1]);
+        $three = $this->task(['business' => 1]);
+        $private = $this->task();
+        foreach ([$one, $two, $three, $private] as $task) {
+            $this->postJson($url, $task)->assertCreated();
+        }
+        $parents = [$two['id'], $one['id']];
+        $child = $this->task(['business' => 1, 'parents' => $parents]);
+        $this->postJson($url, $child)->assertCreated()->assertJsonPath('tasks.4.parent', $two['id'])
+            ->assertJsonPath('tasks.4.parents', $parents);
+        foreach ([$one['id'], $child['id'], $private['id'], (string) Str::uuid()] as $invalid) {
+            $this->postJson($url, $this->task(['business' => 1, 'parents' => [$one['id'], $invalid]]))->assertUnprocessable();
+        }
+        $this->putJson($url.'/'.$one['id'], $one + ['revision' => 1, 'parents' => [$three['id']]])->assertUnprocessable();
+        $this->putJson($url.'/'.$one['id'], array_replace($one, ['revision' => 1, 'business' => null]))->assertUnprocessable();
+        $this->putJson($url.'/'.$child['id'], array_replace($child, ['revision' => 1, 'parents' => [$child['id']]]))->assertUnprocessable();
+        $legacy = array_replace($child, ['parent' => $two['id'], 'revision' => 1]);
+        unset($legacy['parents']);
+        $this->putJson($url.'/'.$child['id'], $legacy)->assertOk()->assertJsonPath('tasks.4.parents', $parents);
+        $this->putJson($url.'/'.$child['id'], array_replace($child, ['revision' => 2, 'parents' => [$one['id']]]))
+            ->assertOk()->assertJsonPath('tasks.4.parents', [$one['id']])->assertJsonPath('tasks.4.parent', $one['id']);
+        $this->assertDatabaseCount('workspace_task_extra_parents', 0);
+        $this->putJson($url.'/'.$child['id'], array_replace($child, ['revision' => 3, 'parents' => []]))
+            ->assertOk()->assertJsonPath('tasks.4.parents', [])->assertJsonPath('tasks.4.parent', null);
     }
 
     public function test_project_collaboration_is_immediate_and_roles_stay_unchanged(): void
