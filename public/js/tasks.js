@@ -549,7 +549,7 @@
                 ${field('end','Fin','date','required')}
                 ${field('progress','Avance (%)','number','required min="0" max="100" step="1"')}
                 ${picker('tags','Etiquetas','Buscar o crear una etiqueta…',true)}
-                <label class="task-form-wide">Descripción<textarea name="description" maxlength="1000" rows="3">${e(t.description)}</textarea></label>
+                <label class="task-form-wide">Descripción<textarea name="description" maxlength="1000" rows="7">${e(t.description)}</textarea></label>
             </div>
             <p class="task-form-error" role="alert"></p>
             <p class="task-form-note">Puedes elegir varias tareas madre del mismo proyecto y varias etiquetas. Pulsa Enter para seleccionar una coincidencia o crear una etiqueta.</p>
