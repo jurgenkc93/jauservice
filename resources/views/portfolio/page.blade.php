@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="{{ asset('css/portfolio.css') }}">
     @if ($editing)
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <script src="{{ asset('js/html-format.js') }}" defer></script>
         <script src="{{ asset('js/portfolio.js') }}" defer></script>
     @endif
 </head>

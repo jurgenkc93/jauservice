@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Support\PortfolioDocument;
-use App\Support\PortfolioHtml;
+use App\Support\SafeHtml;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -161,7 +161,7 @@ class PortfolioTest extends TestCase
             .'<a href="javascript:bad()">sin enlace</a><a href="https://example.org/" onclick="bad()">Ver</a><img src="bad">';
         $clean = '<h3>Diseño</h3><br><ol><li>UX</li></ol><b>Web</b>sin enlace<a href="https://example.org/" target="_blank" rel="noopener noreferrer">Ver</a>';
         $this->postJson('/api/portafolio/preview', ['html' => $raw])->assertOk()->assertJsonPath('html', $clean);
-        $this->assertSame($clean, PortfolioHtml::clean($clean));
+        $this->assertSame($clean, SafeHtml::clean($clean));
         $doc = $this->draft();
         $doc['profile']['html'] = $raw;
         $this->save($doc)->assertOk()->assertJsonPath('document.profile.html', $clean);

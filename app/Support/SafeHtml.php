@@ -7,7 +7,7 @@ use DOMElement;
 use DOMNode;
 use DOMText;
 
-final class PortfolioHtml
+final class SafeHtml
 {
     private const TAGS = [
         'p', 'div', 'br', 'hr', 'b', 'strong', 'i', 'em', 'u', 's', 'small', 'mark',

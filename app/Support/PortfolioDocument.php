@@ -88,11 +88,11 @@ final class PortfolioDocument
             }
             $block[$field] = trim($value);
         }
-        $block['html'] = PortfolioHtml::clean($block['html']);
+        $block['html'] = SafeHtml::clean($block['html']);
         if (mb_strlen($block['html']) > $limits['html']) {
             throw ValidationException::withMessages(['html' => 'Acorta la descripción a 20 000 caracteres HTML.']);
         }
-        if ($block['url'] !== '' && ! PortfolioHtml::safeLink($block['url'])) {
+        if ($block['url'] !== '' && ! SafeHtml::safeLink($block['url'])) {
             throw ValidationException::withMessages(['url' => 'Usa un enlace con https://, http://, mailto: o tel:.']);
         }
         if ($block['image'] === 'upload' && $newImage) {

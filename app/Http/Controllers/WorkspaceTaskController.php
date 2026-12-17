@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\TaskWorkflow;
+use App\Support\SafeHtml;
 use App\Support\WorkspaceAccess;
 use App\Support\Audit;
 use Illuminate\Http\Request;
@@ -37,6 +38,7 @@ class WorkspaceTaskController extends Controller
             ->whereIn('task_id', $ids)->orderBy('id')->get()->groupBy('task_id');
         return TaskWorkflow::forOwner($owner) + ['tasks' => $tasks->map(fn ($t) => [
             'id' => $t->client_id, 'title' => $t->title, 'description' => $t->description ?? '',
+            'descriptionHtml' => $t->description_html,
             'business' => $t->business_id ? (string) $t->business_id : '', 'parent' => $t->parent_id ? $clientIds[$t->parent_id] : null,
             'parents' => $t->parent_id ? [
                 $clientIds[$t->parent_id],
@@ -73,6 +75,33 @@ class WorkspaceTaskController extends Controller
         return response()->json($this->snapshot($owner, $owner), $status === null ? 201 : 200);
     }
 
+    public function previewDescription(Request $r)
+    {
+        WorkspaceAccess::owner($r);
+        return response()->json(['html' => $this->description($r)['description_html'] ?? '']);
+    }
+
+    private function description(Request $r): array
+    {
+        // Plain descriptions from older clients remain literal, even when they contain tags.
+        if (!$r->has('descriptionHtml')) {
+            $data = $r->validate(['description' => 'nullable|string|max:1000']);
+            return ['description' => $data['description'] ?? '', 'description_html' => null];
+        }
+        $data = $r->validate(['descriptionHtml' => 'nullable|string|max:20000'], [
+            'descriptionHtml.max' => 'La descripción admite hasta 20 000 caracteres de código HTML.',
+        ]);
+        $html = SafeHtml::clean($data['descriptionHtml'] ?? '');
+        abort_if(mb_strlen($html) > 20000 || strlen($html) > 65535, 422, 'Reduce el tamaño del código HTML de la descripción.');
+
+        // Keep searchable text independent of link URLs, attributes and formatting.
+        $blocks = preg_replace('~<(?:br|hr|/(?:p|div|h[1-6]|li|blockquote|pre))>~', "\n", $html);
+        $text = trim(html_entity_decode(strip_tags($blocks), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        abort_if(mb_strlen($text) > 1000, 422, 'La descripción admite hasta 1 000 caracteres de texto.');
+
+        return ['description' => $text, 'description_html' => $html !== '' ? $html : null];
+    }
+
     private function fields(Request $r): array
     {
         // Accept the previous single-tag request format as a one-item selection.
@@ -80,7 +109,7 @@ class WorkspaceTaskController extends Controller
             $r->merge(['tags' => [$r->input('tags')]]);
         }
         $d = $r->validate([
-            'title' => 'required|string|max:120', 'description' => 'nullable|string|max:1000',
+            'title' => 'required|string|max:120',
             'business' => 'nullable|integer|min:1', 'parent' => 'nullable|string|max:80',
             'parents' => 'sometimes|array|list', 'parents.*' => 'required|string|max:80|distinct:strict',
             'status' => 'required|string|max:30', 'priority' => 'required|in:Alta,Media,Baja',
@@ -90,7 +119,7 @@ class WorkspaceTaskController extends Controller
         ]);
         $keys = array_map(TaskWorkflow::searchKey(...), $d['tags']);
         abort_if(in_array('', $keys, true) || count(array_unique($keys)) !== count($keys), 422, 'Usa etiquetas distintas y con texto.');
-        return ['title' => $d['title'], 'description' => $d['description'] ?? '', 'business_id' => $d['business'] ?? null,
+        return $this->description($r) + ['title' => $d['title'], 'business_id' => $d['business'] ?? null,
             'status' => $d['status'], 'priority' => $d['priority'], 'tag' => $d['tags'][0],
             'extra_tags' => count($d['tags']) > 1 ? json_encode(array_slice($d['tags'], 1), JSON_THROW_ON_ERROR) : null,
             'starts_on' => $d['start'], 'ends_on' => $d['end'], 'progress' => $d['progress']];
@@ -111,6 +140,9 @@ class WorkspaceTaskController extends Controller
                 abort_unless(WorkspaceAccess::canReadBusiness($r->user()->id,$owner,$old->business_id ? (int)$old->business_id : null),404);
                 abort_unless($owner === $r->user()->id || (int) $old->author_id === $r->user()->id, 403, 'Solo el autor o el propietario puede editar esta tarea.');
                 abort_unless((int) $old->revision === (int) $v['revision'], 409, 'La tarea cambió. Actualiza el tablero antes de reintentar.');
+                if (!$r->has('descriptionHtml') && $old->description === $d['description']) {
+                    $d['description_html'] = $old->description_html;
+                }
             } else abort_if($old, 409, 'Esta tarea ya se guardó. Actualiza el tablero.');
             $statuses = collect(TaskWorkflow::forOwner($owner)['statuses']);
             $status = $statuses->firstWhere('name', '===', $d['status']);

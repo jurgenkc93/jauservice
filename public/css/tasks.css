@@ -58,6 +58,35 @@
 .task-status-hint{margin-top:12px;color:#637859}
 .task-dialog input[readonly],.task-dialog input:disabled{background:#f5f7f3;color:#657763}
 
+.task-description{min-width:0}
+.task-description-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.task-description-head span{font-size:11px;font-weight:600;color:#596d5f}
+.task-description-head button{padding:5px 0 5px 10px;color:#365f4b;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.task-description .format{
+    display:flex;align-items:center;flex-wrap:wrap;gap:2px;padding:5px;background:#f4f7f2;
+    border:1px solid #dfe6de;border-bottom:0;border-radius:7px 7px 0 0
+}
+.task-description .format button{border-radius:5px;min-width:30px;min-height:32px;padding:5px 7px;font-size:12px;color:#365746}
+.task-description .format button:hover,.task-description .format button:focus-visible{background:#dfeadb}
+.task-description textarea{display:block;resize:vertical;line-height:1.5;border-radius:0 0 7px 7px}
+.task-description-hint{display:block;margin-top:6px;color:#637765;font-size:11px}
+.task-description .task-form-error:empty{display:none}
+.task-description-result{
+    padding:13px 15px;border:1px solid #dfe6de;border-radius:7px;max-height:40vh;overflow:auto;
+    color:#31493b;font-size:13px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-line
+}
+.task-description-result :is(h1,h2,h3,h4,h5,h6){font-size:1.1em;font-weight:700;margin:.65em 0 .25em}
+.task-description-result :is(h1,h2,h3){font-size:1.3em}
+.task-description-result p{font:inherit;color:inherit;margin:0 0 .6em}
+.task-description-result :is(ul,ol){white-space:normal;padding-inline-start:1.6em;margin:.6em 0}
+.task-description-result ul{list-style:disc}
+.task-description-result ol{list-style:decimal}
+.task-description-result a{color:#246347;text-decoration:underline}
+.task-description-result pre{white-space:pre-wrap}
+.task-description-result blockquote{margin:.6em 0;border-left:3px solid #8eaa84;padding-left:12px}
+.task-description-result > :first-child{margin-top:0}
+.task-description-result > :last-child{margin-bottom:0}
+
 /* Shared searchable fields in the task form and the advanced filters. */
 .task-picker{min-width:0;position:relative;align-self:start}
 .task-picker>label{margin-bottom:7px}

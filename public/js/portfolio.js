@@ -227,31 +227,6 @@
         }
     }
 
-    function format(tag) {
-        const a = source.selectionStart, b = source.selectionEnd;
-        const value = source.value.slice(a, b) || 'Texto';
-        let html, select = value;
-        if (tag === 'ul' || tag === 'ol') {
-            const rows = a === b ? ['Elemento', 'Elemento'] : value.split(/\r?\n/).filter(line => line.trim());
-            html = '<' + tag + '>\n' + rows.map(row => '  <li>' + row + '</li>').join('\n') + '\n</' + tag + '>';
-            select = rows[0] || '';
-        } else if (tag === 'br' || tag === 'hr') {
-            html = '<' + tag + '>\n';
-            select = '';
-        } else if (tag === 'a') {
-            select = 'https://';
-            html = '<a href="https://">' + value + '</a>';
-        } else {
-            html = '<' + tag + '>' + value + '</' + tag + '>';
-        }
-        source.setRangeText(html, a, b, 'end');
-        source.focus();
-        if (select) {
-            const start = a + html.indexOf(select);
-            source.setSelectionRange(start, start + select.length);
-        }
-    }
-
     async function copyLink(button) {
         try {
             await navigator.clipboard.writeText(config.public);
@@ -266,7 +241,7 @@
     document.addEventListener('click', event => {
         const button = event.target.closest('button');
         if (!button || busy) return;
-        if (button.dataset.tag) return format(button.dataset.tag);
+        if (button.dataset.tag) return window.JauHtmlFormat(source, button.dataset.tag);
         if (button.closest('#portfolio') || button.dataset.action === 'add-section') {
             const section = button.closest('[data-section]'), entry = button.closest('[data-item]');
             sectionIndex = section ? Number(section.dataset.section) : null;

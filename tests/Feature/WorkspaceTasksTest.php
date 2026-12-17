@@ -148,6 +148,33 @@ class WorkspaceTasksTest extends TestCase
             ->assertOk()->assertJsonPath('tasks.4.parents', [])->assertJsonPath('tasks.4.parent', null);
     }
 
+    public function test_description_preview_and_storage_share_the_same_html_rules(): void
+    {
+        $owner = $this->user('Writer');
+        $url = '/api/workspace-tasks';
+        $raw = '<h3>Revisión</h3><ul><li><strong onclick="bad()">Diseño &amp; color</strong></li></ul>'
+            .'<script>bad()</script><img src="x"><a href="javascript:bad()">Texto</a>';
+        $clean = '<h3>Revisión</h3><ul><li><strong>Diseño &amp; color</strong></li></ul>Texto';
+        $this->actor($owner)->postJson($url.'/preview', ['descriptionHtml' => $raw])
+            ->assertOk()->assertJsonPath('html', $clean);
+        $this->assertDatabaseCount('workspace_tasks', 0);
+        $task = $this->task(['descriptionHtml' => $raw]);
+        $this->postJson($url, $task)->assertCreated()
+            ->assertJsonPath('tasks.0.descriptionHtml', $clean)
+            ->assertJsonPath('tasks.0.description', "Revisión\nDiseño & color\nTexto");
+        $this->assertDatabaseHas('workspace_tasks', ['client_id' => $task['id'], 'description_html' => $clean]);
+        $saved = $this->getJson($url)->json('tasks.0');
+        $this->putJson($url.'/'.$task['id'], array_replace($saved, ['status' => 'En curso']))
+            ->assertOk()->assertJsonPath('tasks.0.descriptionHtml', $clean);
+        $this->putJson($url.'/'.$task['id'], array_replace($saved, ['revision' => 2, 'descriptionHtml' => '']))
+            ->assertOk()->assertJsonPath('tasks.0.descriptionHtml', null)->assertJsonPath('tasks.0.description', '');
+        $this->postJson($url, $this->task(['description' => 'Usar <strong> como ejemplo']))
+            ->assertCreated()->assertJsonPath('tasks.1.descriptionHtml', null)
+            ->assertJsonPath('tasks.1.description', 'Usar <strong> como ejemplo');
+        $this->postJson($url, $this->task(['descriptionHtml' => '<b>'.str_repeat('ñ', 1000).'</b>']))->assertCreated();
+        $this->postJson($url, $this->task(['descriptionHtml' => '<b>'.str_repeat('ñ', 1001).'</b>']))->assertUnprocessable();
+    }
+
     public function test_project_collaboration_is_immediate_and_roles_stay_unchanged(): void
     {
         $owner=$this->user('Owner',true);$collab=$this->user('Reader');$outsider=$this->user('Outsider',true);

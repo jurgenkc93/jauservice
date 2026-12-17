@@ -287,6 +287,10 @@
     async function persistTask(data,isNew=false){
         if(pending)throw new Error('Espera a que termine el guardado actual.');pending=true;announce('Guardando tarea…');
         const payload=Object.fromEntries(['id','title','description','business','parents','status','priority','tags','start','end','progress','revision'].map(k=>[k,data[k]]));
+        if(data.descriptionHtml!=null){
+            payload.descriptionHtml=data.descriptionHtml;
+            delete payload.description;
+        }
         payload.business=payload.business||null;
         try{
             const result=await window.JauWorkspaceAPI.request('/api/workspace-tasks'+(isNew?'':'/'+data.id),payload,isNew?'POST':'PUT');
@@ -523,6 +527,57 @@
         dialog.showModal();
     }
 
+    function descriptionEditor(form,task){
+        const field=form.querySelector('.task-description');
+        const source=field.querySelector('textarea');
+        const result=field.querySelector('.task-description-result');
+        const toggle=field.querySelector('[data-description-preview]');
+        const hint=field.querySelector('.task-description-hint');
+        const error=field.querySelector('[role="alert"]');
+        const canEdit=task.canEdit!==false;
+        // Only the server's filtered HTML is rendered. Older descriptions are literal text.
+        if(task.descriptionHtml!=null)result.innerHTML=task.descriptionHtml;
+        else result.textContent=task.description;
+        if(!canEdit){
+            toggle.remove();
+            source.remove();
+            hint.remove();
+            if(!result.textContent&&!result.children.length)result.textContent='Sin descripción';
+            return;
+        }
+        source.defaultValue=task.descriptionHtml??task.description.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+        source.before(document.querySelector('#task-html-format').content.cloneNode(true));
+        const toolbar=field.querySelector('.format');
+        function preview(on){
+            toolbar.hidden=source.hidden=hint.hidden=on;
+            result.hidden=!on;
+            toggle.textContent=on?'Editar HTML':'Vista previa';
+        }
+        preview(!!task.descriptionHtml);
+        toolbar.addEventListener('click',ev=>{
+            const button=ev.target.closest('[data-tag]');
+            if(button)window.JauHtmlFormat(source,button.dataset.tag);
+        });
+        toggle.addEventListener('click',async()=>{
+            if(!result.hidden){
+                preview(false);
+                source.focus();
+                return;
+            }
+            const descriptionHtml=source.value;
+            toggle.disabled=true;
+            error.textContent='';
+            try{
+                const response=await window.JauWorkspaceAPI.request('/api/workspace-tasks/preview',{descriptionHtml},'POST');
+                if(!form.isConnected||source.value!==descriptionHtml)return;
+                result.innerHTML=response.html||'<em>Sin descripción</em>';
+                preview(true);
+            }catch(err){
+                error.textContent=err.message;
+            }finally{toggle.disabled=false;}
+        });
+    }
+
     function editor(id,status=initialStatus(),parentId=null){
         document.querySelector('#task-dialog')?.remove();
         const existing=tasks.find(t=>t.id===id), mother=tasks.find(t=>t.id===parentId);
@@ -549,7 +604,17 @@
                 ${field('end','Fin','date','required')}
                 ${field('progress','Avance (%)','number','required min="0" max="100" step="1"')}
                 ${picker('tags','Etiquetas','Buscar o crear una etiqueta…',true)}
-                <label class="task-form-wide">Descripción<textarea name="description" maxlength="1000" rows="7">${e(t.description)}</textarea></label>
+                <div class="task-form-wide task-description">
+                    <div class="task-description-head">
+                        <span id="task-description-label">Descripción</span>
+                        <button type="button" data-description-preview>Vista previa</button>
+                    </div>
+                    <textarea name="description" aria-labelledby="task-description-label" maxlength="20000" rows="7" spellcheck="true"
+                        placeholder="Escribe la descripción o pega código HTML…"></textarea>
+                    <div class="task-description-result" role="region" aria-labelledby="task-description-label"></div>
+                    <small class="task-description-hint">Selecciona texto para darle formato. Puedes escribir hasta 1 000 caracteres de texto.</small>
+                    <div class="task-form-error" role="alert"></div>
+                </div>
             </div>
             <p class="task-form-error" role="alert"></p>
             <p class="task-form-note">Puedes elegir varias tareas madre del mismo proyecto y varias etiquetas. Pulsa Enter para seleccionar una coincidencia o crear una etiqueta.</p>
@@ -561,6 +626,7 @@
         </form>${existing?commentsPanel(existing):''}`;
         document.body.append(dialog);dialog.showModal();
         const form=dialog.querySelector('#task-form');
+        descriptionEditor(form,t);
         form.dataset.revision=String(existing?.revision||0);form.dataset.clientId=existing?.id||crypto.randomUUID();
         const hasChildren=existing&&children(existing).length;
         const motherPicker=form.querySelector('[data-task-picker="parent"]');
@@ -732,8 +798,15 @@
         }
         if(ev.target.id!=='task-form')return;ev.preventDefault();const form=ev.target, fields=new FormData(form), data=Object.fromEntries(fields);
         for(const k of Object.keys(data))data[k]=data[k].trim();
-        const error=form.querySelector('.task-form-error');
+        const error=form.querySelector(':scope > .task-form-error');
         if(pending)return;
+        const source=form.elements.description;
+        if(!source)return;
+        const original=tasks.find(t=>t.id===selected);
+        if(original&&source.value===source.defaultValue){
+            data.description=original.description;
+            data.descriptionHtml=original.descriptionHtml;
+        }else data.descriptionHtml=data.description;
         data.tags=fields.getAll('tags');
         const typed=form.querySelector('#task-edit-tags').value.trim();
         if(typed&&!data.tags.some(tag=>normalize(tag)===normalize(typed))){

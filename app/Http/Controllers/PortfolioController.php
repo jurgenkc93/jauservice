@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Support\Audit;
 use App\Support\PortfolioDocument;
-use App\Support\PortfolioHtml;
+use App\Support\SafeHtml;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -101,7 +101,7 @@ class PortfolioController extends Controller
     {
         $data = $request->validate(['html' => 'nullable|string|max:20000']);
 
-        return response()->json(['html' => PortfolioHtml::clean($data['html'] ?? '')]);
+        return response()->json(['html' => SafeHtml::clean($data['html'] ?? '')]);
     }
 
     public function save(Request $request)
