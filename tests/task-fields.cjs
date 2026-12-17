@@ -42,6 +42,13 @@ fs.mkdirSync(output, {recursive:true});
         }
     }
     const form = find('#task-form');
+    async function checkTitleLayout(){
+        const grid=await form.locator('.task-form-grid').boundingBox();
+        const title=await form.locator('[name=title]').boundingBox();
+        const business=await form.locator('[name=business]').boundingBox();
+        assert.ok(Math.abs(title.width-grid.width)<1);
+        assert.ok(business.y>=title.y+title.height);
+    }
     const saveTask = async()=>{
         await form.locator('[type=submit]').click();
         await find('#task-dialog[open]').waitFor({state:'hidden'});
@@ -70,6 +77,8 @@ fs.mkdirSync(output, {recursive:true});
         await click('[data-task-status="En validación"]');
         assert.equal(await form.locator('[name=status]').inputValue(),'En validación');
         await form.locator('[name=title]').fill('Revisión de catálogo');
+        await checkTitleLayout();
+        await shot('task-title');
         const description=form.locator('textarea[name=description]');
         const preview=form.locator('.task-description-result');
         await description.fill('Portada\nPrecios');
@@ -161,6 +170,19 @@ fs.mkdirSync(output, {recursive:true});
         await page.reload();
         assert.deepEqual((await snapshot()).tasks[1].parents,[root.id,second.id]);
         assert.equal(await find('.task-card').count(),3);
+        await click('.task-filters summary');
+        await find('[data-task-filter=level]').selectOption('parent');
+        assert.equal(await find('.task-card').count(),2);
+        for(const parent of [root,second]){
+            await click('[data-task-open="'+parent.id+'"]');
+            const rows=find('#task-dialog .task-children tbody tr');
+            assert.equal(await rows.count(),1);
+            assert.equal(await rows.locator('strong').textContent(),child.title);
+            assert.equal(await rows.locator('time').getAttribute('datetime'),child.end);
+            assert.equal(await form.locator('[name=business]').isDisabled(),true);
+            await form.locator('[data-task-close]').click();
+        }
+        await click('[data-task-reset]');
         await click('[data-task-view=gantt]');
         assert.equal(await find('.task-gantt-bar[data-task-open="'+child.id+'"]').count(),2);
         await click('[data-task-view=kanban]');
@@ -219,7 +241,15 @@ fs.mkdirSync(output, {recursive:true});
         assert.deepEqual((await snapshot()).tasks[1].tags,['Operación','Diseño','Cliente']);
         assert.deepEqual((await snapshot()).tasks[1].parents,[second.id]);
         await page.setViewportSize({width:320,height:570});
+        await click('[data-task-open="'+second.id+'"]');
+        await checkTitleLayout();
+        await shot('task-title-mobile');
+        await find('.task-children table').scrollIntoViewIfNeeded();
+        assert.ok(await find('#task-dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+        await shot('task-children-mobile');
+        await form.locator('[data-task-close]').click();
         await click('[data-task-open="'+root.id+'"]');
+        assert.equal(await find('.task-children tbody tr').count(),0);
         await preview.scrollIntoViewIfNeeded();
         await shot('task-html-mobile');
         await form.getByRole('button',{name:'Editar HTML'}).click();

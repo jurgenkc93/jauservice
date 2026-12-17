@@ -56,6 +56,7 @@
 .task-status-body .task-danger{background:#a04636;border-color:#a04636;color:#fff}
 .task-status-body [data-sort-message]{margin:0 auto 0 0;align-self:center}
 .task-status-hint{margin-top:12px;color:#637859}
+#task-form label:has(> input[name="title"],> select[name="business"]){grid-column:1/-1}
 .task-dialog input[readonly],.task-dialog input:disabled{background:#f5f7f3;color:#657763}
 
 .task-description{min-width:0}
@@ -125,6 +126,21 @@
 .task-picker li[aria-selected="true"]{background:#eff5ec;font-weight:600}
 .task-picker li[aria-selected="true"]::after{content:"✓";color:#365f4b}
 .task-picker li[role="option"]:hover,.task-picker li.is-active{background:#e2eddd}
+.task-children{margin-top:25px;border-top:1px solid #dfe6db;padding-top:22px}
+.task-children h3{margin-bottom:15px}
+.task-children p{font-size:12px}
+.task-children table{white-space:normal;overflow-wrap:anywhere}
+.task-children th,.task-children td{padding:11px 8px;font-size:12px}
+.task-children th{font-weight:600;color:#536c58;letter-spacing:normal}
+.task-children th:first-child{width:43%}
+.task-children td small{color:#657763;font-size:11px}
+.task-children :is(th,td):nth-child(3){text-align:center;white-space:nowrap}
+.task-children :is(th,td):last-child{text-align:right;width:8em}
+@media(max-width:480px){
+    .task-children th,.task-children td{padding:9px 3px;font-size:11px}
+    .task-children th:first-child{width:36%}
+    .task-children :is(th,td):last-child{width:4.5em}
+}
 @media(min-width:1500px){.task-kanban{grid-auto-columns:minmax(245px,1fr)}}
 @media(max-width:650px){
     .task-kanban{grid-auto-columns:260px}

@@ -77,9 +77,8 @@
         }
         return [...labels].map(([id,label])=>({id,label})).sort((a,b)=>a.label.localeCompare(b.label,'es'));
     }
-    function parentChoices(exclude,selectedIds=[]){
-        const first=tasks.find(t=>t.id===selectedIds[0]);
-        return tasks.filter(t=>!t.parent&&t.id!==exclude&&(!first||t.business===first.business)).map(t=>({
+    function parentChoices(exclude,business){
+        return tasks.filter(t=>!t.parent&&t.id!==exclude&&(business===undefined||t.business===business)).map(t=>({
             id:t.id, label:t.title, detail:project(t.business)?.name||'Sin proyecto asignado'
         }));
     }
@@ -148,8 +147,8 @@
         function change(next){
             values=next;
             input.value='';
-            paint();
             onChange?.(values);
+            paint();
             input.focus();
             open();
         }
@@ -198,6 +197,12 @@
             if(button)change(values.filter((_,i)=>i!==Number(button.dataset.remove)));
         });
         paint();
+        return function clear(){
+            values=[];
+            input.value='';
+            close();
+            paint();
+        };
     }
 
     function render(businesses){
@@ -581,6 +586,7 @@
     function editor(id,status=initialStatus(),parentId=null){
         document.querySelector('#task-dialog')?.remove();
         const existing=tasks.find(t=>t.id===id), mother=tasks.find(t=>t.id===parentId);
+        const subtasks=existing&&!existing.parent?children(existing):[];
         const business=mother ? mother.business : filters.business||projects[0]?.id||'';
         const businessOptions=projects.map(p=>[p.id,p.name]);
         if(window.JauSession?.workspace?.isOwner!==false)businessOptions.unshift(['','Sin proyecto asignado']);
@@ -597,7 +603,7 @@
             <div class="task-form-grid">
                 ${field('title','Título','text','required maxlength="120"')}
                 ${sel('business','Negocio o trabajo',businessOptions)}
-                ${picker('parent','Tarea madre','Buscar por título o proyecto…',true)}
+                ${picker('parent','Tarea madre',existing?'Buscar por título…':'Buscar por título o proyecto…',true)}
                 ${sel('status','Estado',statusOptions())}
                 ${sel('priority','Prioridad',priorities)}
                 ${field('start','Inicio','date','required')}
@@ -623,24 +629,28 @@
                 <button type="button" data-task-close>Cancelar</button>
                 <button class="btn button" type="submit">Guardar tarea</button>
             </div>
-        </form>${existing?commentsPanel(existing):''}`;
+        </form>${existing?commentsPanel(existing):''}
+        ${existing&&!existing.parent?childrenPanel(subtasks):''}`;
         document.body.append(dialog);dialog.showModal();
         const form=dialog.querySelector('#task-form');
         descriptionEditor(form,t);
         form.dataset.revision=String(existing?.revision||0);form.dataset.clientId=existing?.id||crypto.randomUUID();
-        const hasChildren=existing&&children(existing).length;
         const motherPicker=form.querySelector('[data-task-picker="parent"]');
-        bindPicker(motherPicker,{
-            choices:ids=>parentChoices(id,ids), values:t.parents,
+        const businessField=form.elements.business;
+        const clearParents=bindPicker(motherPicker,{
+            // Only a new task can inherit its project from the first mother chosen.
+            choices:ids=>parentChoices(id,(existing||ids.length)?businessField.value:undefined), values:t.parents,
             onChange:ids=>{
-                const mother=tasks.find(item=>item.id===ids[0]);
-                if(mother)form.elements.business.value=mother.business;
+                if(!existing&&ids.length)businessField.value=tasks.find(item=>item.id===ids[0]).business;
             }
         });
-        if(hasChildren){
+        businessField.addEventListener('change',clearParents);
+        if(subtasks.length){
+            businessField.disabled=true;
             const input=motherPicker.querySelector('input');
             input.disabled=true;
             input.placeholder='Esta tarea ya tiene subtareas';
+            form.querySelector('.task-form-note').textContent='Mientras tenga tareas hijas, esta tarea no puede cambiar de negocio o trabajo ni convertirse en subtarea.';
         }
         bindPicker(form.querySelector('[data-task-picker="tags"]'),{
             choices:()=>tagChoices().map(({label})=>({id:label,label})),values:t.tags,create:true
@@ -660,6 +670,20 @@
         syncProgress();
         if(existing&&!existing.canEdit){form.querySelectorAll('input,select,textarea,.task-choice button,button[type="submit"]').forEach(el=>el.disabled=true);form.querySelector('[type="submit"]').hidden=true;form.querySelector('.task-form-note').textContent='Esta tarea puede editarla su autor o el propietario del espacio. Puedes consultar los detalles, agregar subtareas y comentar.';}
 
+    }
+    function childrenPanel(subtasks){
+        return `<section class="task-children" aria-labelledby="task-children-title">
+            <h3 id="task-children-title">Tareas hijas (${subtasks.length})</h3>
+            ${subtasks.length?`<table aria-labelledby="task-children-title">
+                <thead><tr><th scope="col">Tarea</th><th scope="col">Estado</th><th scope="col">Avance</th><th scope="col">Fin</th></tr></thead>
+                <tbody>${subtasks.map(child=>`<tr>
+                    <td><strong>${e(child.title)}</strong><small>Por ${e(child.author)}</small></td>
+                    <td>${e(child.status)}</td>
+                    <td>${child.progress}%</td>
+                    <td class="${late(child)?'task-late':''}"><time datetime="${e(child.end)}">${short(child.end)} ${e(child.end.slice(0,4))}</time></td>
+                </tr>`).join('')}</tbody>
+            </table>`:'<p>Esta tarea aún no tiene tareas hijas.</p>'}
+        </section>`;
     }
     function commentsPanel(t){
         return `<section class="task-comments"><h3>Comentarios</h3><div class="task-comment-list">${(t.comments||[]).map(c=>`<article><strong>${e(c.author)}</strong><time>${e(new Date(c.at).toLocaleString('es-MX'))}</time><p>${e(c.text)}</p></article>`).join('')||'<p>Aún no hay comentarios.</p>'}</div><form id="task-comment-form" data-task-id="${e(t.id)}"><label>Agregar comentario<textarea name="comment" required maxlength="2000" rows="3" placeholder="Escribe una actualización..."></textarea></label><button type="submit" class="btn button">Comentar</button></form></section>`;
@@ -803,6 +827,7 @@
         const source=form.elements.description;
         if(!source)return;
         const original=tasks.find(t=>t.id===selected);
+        if(original&&form.elements.business.disabled)data.business=original.business;
         if(original&&source.value===source.defaultValue){
             data.description=original.description;
             data.descriptionHtml=original.descriptionHtml;
