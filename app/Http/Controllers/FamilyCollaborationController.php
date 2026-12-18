@@ -27,7 +27,7 @@ class FamilyCollaborationController extends Controller
         $r->merge(['email'=>is_string($r->input('email'))?strtolower(trim($r->input('email'))):$r->input('email')]);
         $d=$r->validate(['email'=>'required|email|max:254','password'=>'required|string|max:128']);
         abort_unless(Auth::attempt(['email'=>$d['email'],'password'=>$d['password'],'is_blocked'=>false]),422,'Correo o contraseña incorrectos.');
-        $r->session()->regenerate();$r->session()->put('auth_version',$r->user()->auth_version);return response()->json(['ok'=>true,'redirect'=>$r->user()->canManageFinance()?'/':'/familia']);
+        $r->session()->regenerate();$r->session()->put('auth_version',$r->user()->auth_version);return response()->json(['ok'=>true,'redirect'=>$r->user()->canManageFinance()?'/inicio':'/familia']);
     }
     public function logout(Request $r)
     {Auth::logout();$r->session()->invalidate();$r->session()->regenerateToken();return response()->json(['ok'=>true]);}

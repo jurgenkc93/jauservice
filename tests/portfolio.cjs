@@ -54,7 +54,7 @@ async function review(page, name) {
         await editor.locator('#account-login [name=email]').fill(accounts.adminEmail);
         await editor.locator('#account-login [name=password]').fill('MiClaveSegura2026');
         await editor.locator('#account-login button').click();
-        await editor.waitForURL('**/');
+        await editor.waitForURL('**/inicio');
         await editor.screenshot({path:folder+'/nav.png'});
         await click('[data-page=portafolio]');
         await editor.waitForURL('**/administracion/portafolio');

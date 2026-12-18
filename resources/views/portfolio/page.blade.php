@@ -20,7 +20,7 @@
             data-public="{{ route('portfolio.show') }}">
             <div class="bar-inner">
                 <div class="bar-title">
-                    <a class="icon" href="{{ url('/') }}" aria-label="Volver a JauService" title="Volver a JauService">←</a>
+                    <a class="icon" href="{{ url('/inicio') }}" aria-label="Volver a JauService" title="Volver a JauService">←</a>
                     <div><strong>Portafolio</strong>
                         <small id="status">{{ $pending ? 'Cambios sin publicar' : ($published ? 'Publicado' : 'Borrador privado') }}</small>
                     </div>

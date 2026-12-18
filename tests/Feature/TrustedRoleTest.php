@@ -21,7 +21,7 @@ class TrustedRoleTest extends TestCase {
             $this->getJson('/api/business-workspace')->assertStatus($role==='user'?403:200);
             $this->getJson('/api/users')->assertStatus($role==='admin'?200:403);
             $this->getJson('/api/account')->assertOk()->assertJsonPath('user.role',$role);
-            if($role!=='user')$this->get('/')->assertOk()->assertSee('data-page="familia"',false);
+            if($role!=='user')$this->get('/inicio')->assertOk()->assertSee('data-page="familia"',false);
         }
     }
     public function test_admin_can_assign_trusted_role_and_public_registration_cannot(): void {

@@ -12,6 +12,8 @@ use App\Http\Controllers\WorkspaceCollaborationController;
 use App\Http\Controllers\WorkspaceTaskController;
 use App\Http\Controllers\PortfolioController;
 
+Route::view('/', 'welcome')->name('public.home');
+
 Route::controller(PortfolioController::class)->name('portfolio.')->group(function () {
     Route::get('/portafolio', 'show')->name('show');
     Route::post('/portafolio/acceso', 'unlock')->middleware('throttle:6,1,portfolio-access')->name('unlock');
@@ -28,7 +30,7 @@ Route::controller(PortfolioController::class)->name('portfolio.')->group(functio
 });
 
 $workspace = function (Request $request) {
-    if ($request->path()==='/' && $request->user() && !$request->user()->canManageFinance() && WorkspaceAccess::owner($request)===$request->user()->id) return redirect('/familia');
+    if ($request->is('inicio') && !$request->user()->canManageFinance() && WorkspaceAccess::owner($request)===$request->user()->id) return redirect('/familia');
     $session=['user'=>null,'trees'=>[]];
     if($user=$request->user()){
         $owner=WorkspaceAccess::owner($request);
@@ -48,7 +50,7 @@ $workspace = function (Request $request) {
     return response()->view('workspace',['kinshipTypes'=>$request->user()?DB::table('kinship_types')->orderByRaw('proximity IS NULL')->orderBy('proximity')->orderBy('label')->get():collect(),'collaboration'=>$session])->header('Cache-Control','private, no-store');
 };
 
-foreach (['/', '/familia', '/negocios', '/movimientos', '/tareas', '/colaboradores', '/usuarios', '/login'] as $path) {
+foreach (['/inicio', '/familia', '/negocios', '/movimientos', '/tareas', '/colaboradores', '/usuarios', '/login'] as $path) {
     $route=Route::get($path, $workspace);
     if($path==='/login')$route->name('login');
     else $route->middleware('auth');

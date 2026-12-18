@@ -11,7 +11,7 @@ class RequireActiveAccount {
             Audit::write('auth.session.revoked',['actor_id'=>$user->id]);
             Auth::logout();$request->session()->invalidate();$request->session()->regenerateToken();
             if($request->expectsJson())return response()->json(['message'=>'Tu sesión terminó. Inicia sesión nuevamente.'],401)->header('Cache-Control','private, no-store');
-            return redirect()->route('login')->header('Cache-Control','private, no-store');
+            return redirect()->route('public.home')->header('Cache-Control','private, no-store');
         }
         $response=$next($request);
         if($request->user() || $request->is('api/*'))$response->headers->set('Cache-Control','private, no-store');

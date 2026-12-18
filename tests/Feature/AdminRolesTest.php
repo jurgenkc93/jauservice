@@ -20,7 +20,7 @@ class AdminRolesTest extends TestCase
         $user=User::where('email','user@example.com')->firstOrFail();
         $this->assertFalse($user->isAdmin());
         $this->assertFalse($user->fill(['is_admin'=>true])->isAdmin());
-        $this->get('/')->assertRedirect('/familia');
+        $this->get('/inicio')->assertRedirect('/familia');
         $this->get('/familia')->assertOk()->assertSee('data-page="familia"',false)->assertDontSee('data-page="negocios"',false)->assertDontSee('data-page="movimientos"',false)->assertDontSee('data-page="inicio"',false);
         $tree=DB::table('family_trees')->where('owner_id',$user->id)->value('id');
         $this->getJson('/api/trees/'.$tree)->assertOk();
@@ -36,7 +36,7 @@ class AdminRolesTest extends TestCase
         $owner=User::factory()->create(['is_admin'=>true]);
         app(BusinessWorkspace::class)->save($owner->id,['businesses'=>[['id'=>1,'name'=>'Privado','type'=>'Negocio','description'=>'','icon'=>'N']],'products'=>[],'movements'=>[],'sales'=>[],'closings'=>[]],0,(string)Str::uuid());
         $this->actingAs($owner);
-        foreach(['/','/negocios','/movimientos','/negocios/1'] as $path)$this->get($path)->assertOk();
+        foreach(['/inicio','/negocios','/movimientos','/negocios/1'] as $path)$this->get($path)->assertOk();
         $this->get('/familia')->assertOk();$this->get('/negocios')->assertSee('data-page="negocios"',false);
         $this->getJson('/api/business-workspace')->assertOk()->assertJsonCount(1,'businesses');
         $this->actingAs(User::factory()->create(['is_admin'=>true]))->get('/negocios/1')->assertNotFound();

@@ -8,19 +8,19 @@ const base='http://127.0.0.1:18080';
         const context=await browser.newContext(),page=await context.newPage();page.setDefaultTimeout(15000);
         const errors=[];page.on('pageerror',error=>errors.push(error.message));
         const accounts=JSON.parse(fs.readFileSync('tmp/browser-test-accounts.json','utf8'));
-        await page.goto(base+'/login');await page.locator('#account-login [name=email]').fill(accounts.adminEmail);await page.locator('#account-login [name=password]').fill('MiClaveSegura2026');await page.locator('#account-login button').click();await page.waitForURL('**/');
-        await page.goto(base+'/');await page.locator('.dashboard-stats').waitFor();
+        await page.goto(base+'/login');await page.locator('#account-login [name=email]').fill(accounts.adminEmail);await page.locator('#account-login [name=password]').fill('MiClaveSegura2026');await page.locator('#account-login button').click();await page.waitForURL('**/inicio');
+        await page.goto(base+'/inicio');await page.locator('.dashboard-stats').waitFor();
         assert.equal(await page.locator('[data-action=movement]').isDisabled(),true);
         await page.goto(base+'/negocios');await page.locator('[data-action=business]').click();
         await page.locator('#business-form [name=name]').fill('Negocio de vista general');await page.locator('#business-form [name=description]').fill('Prueba de movimientos desde inicio');
         await page.locator('#business-form button').click();await page.waitForFunction(()=>!document.querySelector('dialog[open]'));
-        await page.goto(base+'/');
+        await page.goto(base+'/inicio');
         for(const [type,amount,concept] of [['income','100.00','Ingreso desde vista general'],['expense','25.00','Egreso desde vista general']]){
             await page.locator('[data-action=movement]').click();
             await page.locator('#movement-form [name=type]').selectOption(type);await page.locator('#movement-form [name=amount]').fill(amount);await page.locator('#movement-form [name=concept]').fill(concept);
             const [response]=await Promise.all([page.waitForResponse(response=>response.url().endsWith('/api/business-workspace')&&response.request().method()==='PUT'),page.locator('#movement-form button').click()]);
             assert.equal(response.status(),200,await response.text());await page.waitForFunction(()=>!document.querySelector('dialog[open]'));
-            assert.equal(new URL(page.url()).pathname,'/');
+            assert.equal(new URL(page.url()).pathname,'/inicio');
         }
         await page.reload();await page.locator('.dashboard-stats').waitFor();
         for(const [label,value] of [['Ingresos del mes','100.00'],['Egresos del mes','25.00'],['Balance del mes','75.00']]){

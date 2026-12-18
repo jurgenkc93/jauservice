@@ -17,7 +17,7 @@ class BusinessImageTest extends TestCase
     }
     public function test_private_workspace_and_business_image(): void {
         Storage::fake('business');
-        foreach(['/','/familia','/familia/1','/negocios','/negocios/1','/movimientos'] as $path)$this->get($path)->assertRedirect('/login');
+        foreach(['/inicio','/familia','/familia/1','/negocios','/negocios/1','/movimientos'] as $path)$this->get($path)->assertRedirect('/');
         $this->getJson('/api/businesses/1/image')->assertUnauthorized();
         $owner=User::factory()->create(['is_admin'=>true]);$this->actingAs($owner);
         $state=['businesses'=>[['id'=>1,'name'=>'Real','type'=>'Negocio','description'=>'','icon'=>'R']],'products'=>[],'sales'=>[],'movements'=>[],'closings'=>[]];

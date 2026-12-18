@@ -19,7 +19,7 @@ function generationDepth(person, seen=new Set()) {
     return parents.length?1+Math.max(...parents.map(p=>generationDepth(p,branch))):0;
 }
 let view='inicio', familyMode='tree', search='', status='', businessFilter='',typeFilter='',monthFilter=JauDates.today().slice(0,7);
-const paths = {inicio:'/',familia:'/familia',negocios:'/negocios',movimientos:'/movimientos',tareas:'/tareas',colaboradores:'/colaboradores',usuarios:'/usuarios',...Object.fromEntries([...document.querySelectorAll('nav a')].map(a=>[a.dataset.page,a.getAttribute('href')]))};
+const paths = {inicio:'/inicio',familia:'/familia',negocios:'/negocios',movimientos:'/movimientos',tareas:'/tareas',colaboradores:'/colaboradores',usuarios:'/usuarios',...Object.fromEntries([...document.querySelectorAll('nav a')].map(a=>[a.dataset.page,a.getAttribute('href')]))};
 paths.login=$('.login-link').getAttribute('href');
 const totals = (items=state.movements) => {const income=items.filter(m=>m.type==='income').reduce((s,m)=>s+m.amount,0),expense=items.filter(m=>m.type==='expense').reduce((s,m)=>s+m.amount,0);return {income,expense,balance:income-expense}};
 const currentMovements=()=>state.movements.filter(m=>!monthFilter || m.date.startsWith(monthFilter));

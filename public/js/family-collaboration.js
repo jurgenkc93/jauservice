@@ -116,7 +116,7 @@
             switch(button.dataset.collaborate){
                 case 'invite':invite();break;
                 case 'refresh':await refresh();global.JauFamily.toast('Árbol actualizado.');break;
-                case 'logout':await request('/api/logout');location.assign('/login');break;
+                case 'logout':await request('/api/logout');location.replace('/');break;
                 case 'accept':await request('/api/invitations/'+token()+'/accept');location.assign('/familia');break;
                 case 'copy':{const input=document.querySelector('#invitation-url');try{await navigator.clipboard.writeText(input.value);global.JauFamily.toast('Enlace copiado.');}catch{input.select();global.JauFamily.toast('Copia el enlace seleccionado.');}break;}
                 case 'import':{

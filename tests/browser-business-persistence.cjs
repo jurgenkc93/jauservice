@@ -9,7 +9,7 @@ async function loginAdmin(page,address){
     await page.goto(base+'/login');
     await page.locator('#account-login [name=email]').fill(address);
     await page.locator('#account-login [name=password]').fill(password);
-    await page.locator('#account-login button').click();await page.waitForURL('**/');
+    await page.locator('#account-login button').click();await page.waitForURL('**/inicio');
 }
 async function snapshot(page){return page.evaluate(async()=>{const r=await fetch('/api/business-workspace',{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('Cannot read business workspace');return r.json();});}
 async function submit(page,form){await page.locator(form+' button').click();await page.waitForFunction(()=>!document.querySelector('dialog[open]'));}
@@ -73,9 +73,9 @@ async function importData(page){
         state=await snapshot(page);assert.equal(state.businesses.length,2);assert.equal(state.sales.length,2);assert.equal(state.movements.length,3);assert.equal(state.closings.length,2);
         assert.equal(state.sales[1].items[0].name,'Nombre histórico');assert.equal(state.sales[1].folio,'V-HISTORICO');
         assert.equal(await page.evaluate(()=>localStorage.getItem('raices-demo-v1')),original);
-        await page.goto(base+'/login');await page.locator('[data-collaborate=logout]').click();await page.waitForSelector('#account-login');await first.close();first=null;
+        await page.goto(base+'/login');await page.locator('[data-collaborate=logout]').click();await page.waitForSelector('#headline');await first.close();first=null;
         second=await chromium.launch({executablePath:edge,headless:true});const other=await second.newContext();page=await other.newPage();page.setDefaultTimeout(15000);
-        await page.goto(base+'/login');await page.locator('#account-login [name=email]').fill(email);await page.locator('#account-login [name=password]').fill(password);await page.locator('#account-login button').click();await page.waitForURL('**/');
+        await page.goto(base+'/login');await page.locator('#account-login [name=email]').fill(email);await page.locator('#account-login [name=password]').fill(password);await page.locator('#account-login button').click();await page.waitForURL('**/inicio');
         await page.goto(base+'/negocios');await page.getByRole('heading',{name:'Negocio actualizado',exact:true}).waitFor();await page.getByRole('heading',{name:'Negocio importado',exact:true}).waitFor();
         state=await snapshot(page);assert.equal(state.businesses[0].imageUrl,imageUrl);assert.equal((await other.request.get(base+imageUrl)).status(),200);assert.equal(state.sales.length,2);assert.equal(state.movements.length,3);assert.equal(state.products[0].priceCents,3500);assert.equal(state.closings[0].status,'reviewed');
         await page.locator(`[data-open-business="${business}"]`).click();await page.getByRole('button',{name:'Descargar PDF',exact:true}).waitFor();await page.getByText('Producto original',{exact:false}).first().waitFor();

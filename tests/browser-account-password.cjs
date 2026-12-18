@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 const {chromium}=require('playwright-core');
 const base='http://127.0.0.1:18080',oldPassword='MiClaveSegura2026',newPassword='NuevaClaveSegura2027';
 async function login(page,email,password){
-    await page.goto(base+'/login');await page.locator('#account-login [name=email]').fill(email);await page.locator('#account-login [name=password]').fill(password);await page.locator('#account-login button').click();await page.waitForURL(url=>['/','/familia'].includes(url.pathname));
+    await page.goto(base+'/login');await page.locator('#account-login [name=email]').fill(email);await page.locator('#account-login [name=password]').fill(password);await page.locator('#account-login button').click();await page.waitForURL(url=>['/inicio','/familia'].includes(url.pathname));
 }
 (async()=>{
     const browser=await chromium.launch({executablePath:process.env.TEST_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});

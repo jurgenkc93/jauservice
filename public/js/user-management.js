@@ -8,7 +8,7 @@
         const response=await fetch(path,{method,credentials:'same-origin',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},...(method==='GET'?{}:{body:JSON.stringify(data)})});
         let result;try{result=await response.json();}catch{throw new Error('El servidor no respondió correctamente. Actualiza antes de reintentar.');}
         if(!response.ok){
-            if(response.status===401)location.assign('/login');
+            if(response.status===401)location.replace('/');
             throw new Error(Object.values(result.errors||{}).flat()[0]||result.message||'No se pudo completar la operación.');
         }
         return result;

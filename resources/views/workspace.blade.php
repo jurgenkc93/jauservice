@@ -4,7 +4,7 @@
 
 <body class="ui-84 ui-85 ui-86 ui-87 {{ !empty($collaboration['workspace']) && !$collaboration['workspace']['isOwner'] ? 'workspace-shared' : '' }}"><aside class="sidebar"><a class="brand" href="{{ url('/') }}"><img class="brand-logo h-auto object-fit-contain" src="{{ asset('img/jauservice-logo.png') }}" alt="JauService: una casa con un árbol y raíces" width="160" height="148"></a><div class="workspace-label">TU ESPACIO PERSONAL</div><nav aria-label="Principal" @guest hidden @endguest>
 @if($collaboration['user']['canViewFinance'] ?? false)
-<a href="{{ url('/') }}" data-page="inicio"><span>◫</span> Vista general</a>
+<a href="{{ url('/inicio') }}" data-page="inicio"><span>◫</span> Vista general</a>
 @endif
 @if(auth()->user()?->isFamilyUser())
 <a href="{{ url('/familia') }}" data-page="familia"><span>♧</span> Mi familia</a>

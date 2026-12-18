@@ -1,0 +1,19 @@
+# Ilustraciones de la portada
+
+Se generaron con la herramienta integrada de generación de imágenes. Las dos versiones se convirtieron a WebP con calidad 90. El navegador elige el formato según la pantalla. Los textos, los controles y la animación se añaden en HTML, CSS y JavaScript.
+
+## Paisaje horizontal
+
+Archivo `public/img/valle.webp` de 1672 × 941 px.
+
+Instrucción de generación
+
+> Pintura digital panorámica horizontal 16:9, a sangre, para fondo de portada web de alta gama. Una ilustración editorial original, muy refinada, estilo gouache de cartel de viaje vintage con colores planos vivos, siluetas bien definidas, grano sutil de serigrafía, pinceladas y mucho detalle artesanal, perspectiva y profundidad atmosférica. Paisaje de ensueño, un valle verde y luminoso, tranquilo y acogedor. Composición muy importante: el 55% superior es cielo abierto azul menta muy pálido que se funde en marfil cálido en el horizonte. El centro superior y medio totalmente despejado y muy claro para sobreponer después el título. Nubes vaporosas color crema iluminadas por el sol exclusivamente en los bordes laterales. Un pequeño globo aerostático de franjas naranja coral y crema con su cesta, flotando a la IZQUIERDA al 14% del ancho y 34% de altura. El tercio inferior rebosa de detalles: capas de montañas lejanas azul turquesa difuminadas, suaves colinas de verdes salvia y lima bañadas por el sol, prados, pinos verde petróleo, cipreses, un serpenteante río turquesa con reflejos dorados nace en el centro del valle y se ensancha hacia abajo a la derecha, con un pequeño puente de piedra arqueado al centro. Casita de campo de paredes crema con tejado de teja naranja roja junto a un gran árbol a la izquierda del río, un pueblito con torre a la derecha, un camino color miel. Enmarcar las esquinas inferiores con vegetación frondosa oscura y flores silvestres naranjas y blancas. Luz cálida de tarde, sombras azul verdoso, sensación de aventura. Sin sol visible, sin textos, sin tipografía, sin logotipos, sin interfaz, sin marcos ni bordes.
+
+## Adaptación vertical
+
+Archivo `public/img/valle-movil.webp` de 941 × 1672 px. Se usó como referencia la ilustración horizontal.
+
+Instrucción de edición
+
+> Adapta esta ilustración para la versión móvil de la web. Imagen VERTICAL relación 9:16. Mantén el mismo estilo de pintura al gouache, el mismo cielo verde menta muy claro, los prados soleados, río turquesa, tejados anaranjados, flores en las esquinas, composición y los colores de esta ilustración. Recompón los elementos en lugar de estirarlos: coloca la casita pequeña a la izquierda a 18% de ancho y a 78% de la altura, el puente en la parte central inferior a 53% de ancho y a 85% de la altura, y el pueblito a la derecha, a 83% del ancho y a 73% de la altura. El paisaje ocupa SOLO el 38% inferior del lienzo. El 62% superior de la composición debe ser casi totalmente cielo verde menta claro muy despejado, con suaves nubes color crema únicamente en los extremos. El pequeño globo aerostático naranja de franjas crema está a la izquierda a 12% del ancho y a 55% de la altura. Deja el centro libre en el cielo para tipografía futura. Sin texto, sin símbolos, sin interfaz ni bordes.

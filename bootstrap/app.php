@@ -11,6 +11,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->redirectGuestsTo(fn () => route('public.home'));
         $middleware->alias(['admin'=>\App\Http\Middleware\RequireAdmin::class,'family'=>\App\Http\Middleware\RequireFamilyUser::class,'finance'=>\App\Http\Middleware\RequireFinanceUser::class]);
         $middleware->web(append:[\App\Http\Middleware\RequireActiveAccount::class]);
         $middleware->prepend(\App\Http\Middleware\AuditRequest::class);

@@ -1,6 +1,6 @@
 @php
     $shareTitle = 'JauService';
-    $shareDescription = 'Bienvenido a JauService.';
+    $shareDescription = $description ?? 'Bienvenido a JauService.';
     $shareUrl = rtrim(url('/'), '/').'/';
     $shareImage = asset('img/jauservice-logo.png');
 @endphp
@@ -8,7 +8,9 @@
 <meta name="description" content="{{ $shareDescription }}">
 <meta name="application-name" content="JauService">
 <meta name="theme-color" content="#0b5c97">
+@unless(request()->routeIs('public.home'))
 <meta name="robots" content="noindex, nofollow, noarchive">
+@endunless
 <meta name="referrer" content="{{ request()->is('invitaciones/*') ? 'no-referrer' : 'strict-origin-when-cross-origin' }}">
 <link rel="icon" type="image/png" href="{{ $shareImage }}">
 <link rel="apple-touch-icon" href="{{ $shareImage }}">

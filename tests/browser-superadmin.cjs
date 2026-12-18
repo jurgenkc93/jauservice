@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');const {chromium}=require('playwright-core');
 const base='http://127.0.0.1:18080',password='MiClaveSegura2026';
-async function login(page,email){await page.goto(base+'/login');await page.locator('#account-login [name=email]').fill(email);await page.locator('#account-login [name=password]').fill(password);await page.locator('#account-login button').click();await page.waitForURL('**/');}
+async function login(page,email){await page.goto(base+'/login');await page.locator('#account-login [name=email]').fill(email);await page.locator('#account-login [name=password]').fill(password);await page.locator('#account-login button').click();await page.waitForURL('**/inicio');}
 (async()=>{const browser=await chromium.launch({executablePath:process.env.TEST_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});try{
  const accounts=JSON.parse(fs.readFileSync('tmp/browser-test-accounts.json','utf8')),context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage();page.setDefaultTimeout(15000);
  const errors=[];page.on('pageerror',error=>errors.push(error.message));await login(page,accounts.adminEmail);await page.goto(base+'/usuarios');

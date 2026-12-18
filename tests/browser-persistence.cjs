@@ -92,7 +92,7 @@ async function runImport(page){
         const originalBlobText=await page.evaluate(async()=>{
             const store=await import('/js/person-store.js');const profiles=await store.readBrowserProfiles('jauservice-memories');return profiles.find(p=>p.id===10).documents[0].blob.text();
         });assert.equal(originalBlobText,'Carta del navegador');
-        await page.goto(base+'/login');await page.locator('[data-collaborate=logout]').click();await page.waitForSelector('#account-login');
+        await page.goto(base+'/login');await page.locator('[data-collaborate=logout]').click();await page.waitForSelector('#headline');
         await first.close();first=null;
 
         // A different browser executable with no shared cookies, IndexedDB or localStorage.

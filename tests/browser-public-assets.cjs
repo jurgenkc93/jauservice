@@ -12,11 +12,14 @@ const base='http://127.0.0.1:18080';
         page.on('response',r=>{if(!injecting&&r.url().startsWith(base)&&/\/(js|css|vendor|img)\//.test(r.url())&&r.status()>=400)failed.push([r.status(),r.url()]);});
         page.on('response',r=>{if(r.url()===base+'/api/telemetry'&&r.status()!==204)telemetryFailures.push(r.status());});
         page.on('request',r=>{if(r.url()===base+'/api/telemetry'&&r.method()==='POST')batches.push(JSON.parse(r.postData()));});
-        for(const route of ['/','/familia','/negocios','/movimientos','/login']){
-            await page.goto(base+route);await page.waitForFunction(()=>!!window.JauFamily&&!!window.JauTelemetry);
-            assert.equal(new URL(page.url()).pathname,'/login','Guest workspace must require login');
-            const styles=await page.locator('#app').evaluate(el=>getComputedStyle(el).fontFamily);assert.ok(styles);
+        for(const route of ['/','/inicio','/familia','/negocios','/movimientos','/tareas']){
+            await page.goto(base+route);
+            assert.equal(new URL(page.url()).pathname,'/');
+            assert.equal(await page.locator('a[href*="/login"],form,#app').count(),0);
+            assert.equal(await page.locator('#headline').count(),1);
         }
+        await page.goto(base+'/login');await page.waitForFunction(()=>!!window.JauFamily&&!!window.JauTelemetry);
+        assert.ok(await page.locator('#app').evaluate(el=>getComputedStyle(el).fontFamily));
         for(const file of files){
             const response=await context.request.get(base+'/'+file);assert.equal(response.status(),200,file+' status');
             const type=response.headers()['content-type']||'';
@@ -62,6 +65,6 @@ const base='http://127.0.0.1:18080';
         assert.ok(!JSON.stringify(batches).includes('PRIVATE-BROWSER-MARKER'),'Private browser text must not reach telemetry');
         assert.ok(!JSON.stringify(batches).includes('logs-private@example.com'));
         assert.deepEqual(telemetryFailures,[]);
-        console.log(`Browser public resources passed: ${files.length} HTTP 200 dependencies with CSS/JS/WASM MIME types; working image worker/WebP codec; protected routes redirected to login, no unexpected local asset failures or JS exceptions; runtime/missing-resource/rejection/API logs delivered without private text.`);
+        console.log(`Browser public resources passed: ${files.length} HTTP 200 dependencies with CSS/JS/WASM MIME types; working image worker/WebP codec; protected routes redirected to the public home, no unexpected local asset failures or JS exceptions; runtime/missing-resource/rejection/API logs delivered without private text.`);
     } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});

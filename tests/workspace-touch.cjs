@@ -10,7 +10,7 @@ const accounts=JSON.parse(fs.readFileSync('tmp/browser-test-accounts.json','utf8
         const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2});
         const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
         await page.goto(base+'/login');await page.locator('#account-login [name=email]').fill(accounts.adminEmail);
-        await page.locator('#account-login [name=password]').fill('MiClaveSegura2026');await page.locator('#account-login button').click();await page.waitForURL('**/');
+        await page.locator('#account-login [name=password]').fill('MiClaveSegura2026');await page.locator('#account-login button').click();await page.waitForURL('**/inicio');
         const task=await page.evaluate(async()=>{
             const finance=await window.JauWorkspaceAPI.request('/api/business-workspace');
             if(!finance.businesses.length){finance.businesses.push({id:Date.now(),name:'Proyecto táctil',description:'Pruebas',type:'Negocio',icon:'T'});await window.JauBusiness.commit(finance);}

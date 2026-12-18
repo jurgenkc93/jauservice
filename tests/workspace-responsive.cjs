@@ -12,10 +12,10 @@ const report=[],failures=[];
         const page=await browser.newPage({viewport:{width:1600,height:1000}}),errors=[];
         page.on('pageerror',error=>errors.push(error.message));
         await page.goto(base+'/login');await page.locator('#account-login [name=email]').fill(accounts.adminEmail);
-        await page.locator('#account-login [name=password]').fill(password);await page.locator('#account-login button').click();await page.waitForURL('**/');
+        await page.locator('#account-login [name=password]').fill(password);await page.locator('#account-login button').click();await page.waitForURL('**/inicio');
         const ownerEmail='responsive-owner-'+Date.now()+'@example.com';
         await page.evaluate(async ({email,password})=>{await window.JauWorkspaceAPI.request('/api/users',{name:'Propietario de revisión',email,password,password_confirmation:password,current_password:password,role:'admin'},'POST');await window.JauWorkspaceAPI.request('/api/logout',{},'POST');},{email:ownerEmail,password});
-        await page.goto(base+'/login');await page.locator('#account-login [name=email]').fill(ownerEmail);await page.locator('#account-login [name=password]').fill(password);await page.locator('#account-login button').click();await page.waitForURL('**/');
+        await page.goto(base+'/login');await page.locator('#account-login [name=email]').fill(ownerEmail);await page.locator('#account-login [name=password]').fill(password);await page.locator('#account-login button').click();await page.waitForURL('**/inicio');
         const fixture=await page.evaluate(async password=>{
             const api=window.JauWorkspaceAPI.request,stamp=Date.now(),a=stamp,b=stamp+1;
             const finance=await api('/api/business-workspace');

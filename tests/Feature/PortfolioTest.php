@@ -53,7 +53,7 @@ class PortfolioTest extends TestCase
 
     public function test_only_admin_and_superadmin_can_use_the_editor_and_all_mutations(): void
     {
-        $this->get('/administracion/portafolio')->assertRedirect('/login');
+        $this->get('/administracion/portafolio')->assertRedirect('/');
         $this->get('/portafolio')->assertOk()->assertDontSee('name="password"', false)->assertDontSee('JauSession');
         $actions = ['borrador', 'preview', 'publicar', 'retirar'];
         foreach ($actions as $action) {
@@ -68,7 +68,7 @@ class PortfolioTest extends TestCase
                 $this->postJson('/api/portafolio/'.$action)->assertForbidden();
             }
         }
-        $this->actingAs($this->admin())->get('/')->assertSee('data-page="portafolio"', false);
+        $this->actingAs($this->admin())->get('/inicio')->assertSee('data-page="portafolio"', false);
         $this->get('/administracion/portafolio')->assertOk()->assertSee('Experiencia laboral');
         $this->save($this->draft())->assertOk()->assertJsonPath('revision', 1);
         $this->actingAs(User::factory()->create(['is_superadmin' => true]));

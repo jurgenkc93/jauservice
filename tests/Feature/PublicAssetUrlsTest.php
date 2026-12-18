@@ -42,7 +42,7 @@ class PublicAssetUrlsTest extends TestCase
     public function test_https_production_does_not_emit_http_urls_when_proxy_is_not_configured(): void
     {
         config(['app.env'=>'production','app.url'=>'https://jauservice.com','app.asset_url'=>null,'trustedproxy.proxies'=>null]);
-        foreach (['/','/negocios','/negocios','/movimientos','/login'] as $path) {
+        foreach (['/inicio','/familia','/negocios','/movimientos','/login'] as $path) {
             $response=$this->get('http://jauservice.com'.$path)->assertOk();
             foreach ($this->assetUrls($response->getContent()) as $url) $this->assertStringStartsWith('https://jauservice.com/',$url);
             $this->assertStringNotContainsString('http://jauservice.com',$response->getContent());
@@ -54,7 +54,7 @@ class PublicAssetUrlsTest extends TestCase
     public function test_an_http_asset_origin_is_upgraded_for_an_https_production_site(): void
     {
         config(['app.env'=>'production','app.url'=>'https://jauservice.com','app.asset_url'=>'http://jauservice.com','trustedproxy.proxies'=>null]);
-        $response=$this->get('http://jauservice.com/')->assertOk();
+        $response=$this->get('http://jauservice.com/inicio')->assertOk();
         foreach ($this->assetUrls($response->getContent()) as $url) $this->assertStringStartsWith('https://jauservice.com/',$url);
     }
 }

@@ -6,7 +6,7 @@
     let timer,remaining=200,windowStarted=Date.now(),inFlight=Promise.resolve();
     const page=()=>{
         const path=location.pathname.replace(/\/$/,'');
-        if(!path)return 'home';if(/^\/familia\/\d+$/.test(path))return 'person';
+        if(!path||path==='/inicio')return 'home';if(/^\/familia\/\d+$/.test(path))return 'person';
         if(/^\/negocios\/\d+$/.test(path))return 'business';if(path.startsWith('/invitaciones/'))return 'invitation';
         return ({'/familia':'family','/negocios':'businesses','/movimientos':'movements','/usuarios':'users','/login':'login'})[path]||'unknown';
     };

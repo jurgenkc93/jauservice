@@ -31,7 +31,7 @@ class AccountPasswordTest extends TestCase
             $this->assertNotSame($oldSession,session()->getId());$this->assertNotSame($oldToken,csrf_token());
             $this->assertTrue(Hash::check(self::NEW,$user->fresh()->password));
             $this->assertSame($admin,$user->fresh()->isAdmin());$this->assertSame($otherHash,$other->fresh()->password);
-            Auth::forgetGuards();$this->get($admin?'/':'/familia')->assertOk();
+            Auth::forgetGuards();$this->get($admin?'/inicio':'/familia')->assertOk();
             $this->postJson('/api/logout')->assertOk();Auth::forgetGuards();$this->flushSession();
             $this->postJson('/api/login',['email'=>$user->email,'password'=>self::OLD])->assertUnprocessable();
             $this->postJson('/api/login',['email'=>$user->email,'password'=>self::NEW])->assertOk();

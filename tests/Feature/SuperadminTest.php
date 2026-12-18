@@ -42,7 +42,7 @@ class SuperadminTest extends TestCase
         $this->assertSame('superadmin',$user->fresh()->accessRole());$this->assertSame($hash,$user->fresh()->password);
         $this->assertSame($version,$user->fresh()->auth_version);$this->assertDatabaseCount('users',1);$this->assertDatabaseCount('family_trees',1);
         $this->actingAs($user->fresh())->withSession(['auth_version'=>$version]);
-        foreach(['/usuarios','/familia','/negocios','/'] as $path)$this->get($path)->assertOk();
+        foreach(['/usuarios','/familia','/negocios','/inicio'] as $path)$this->get($path)->assertOk();
         $this->putJson('/api/account/profile',['name'=>'Mi nombre','email'=>$user->email,'current_password'=>'MiClaveSegura2026','revision'=>$user->fresh()->account_revision,'is_superadmin'=>false])->assertOk();
         $this->assertTrue($user->fresh()->isSuperadmin());
     }
