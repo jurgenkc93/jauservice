@@ -11,13 +11,17 @@
     const normalize = value => String(value).trim().normalize('NFD').replace(/\p{Mn}/gu,'').toLowerCase();
     const owner = window.JauSession?.workspace?.isOwner === true;
     const priorities = ['Alta','Media','Baja'];
-    const today = () => window.JauDates?.today?.() || new Date().toISOString().slice(0,10);
+    // The task board follows the browser's calendar, independent of the account timezone.
+    function today(){
+        const now=new Date();
+        return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+    }
     const add = (day,n) => {const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
     const days = (a,b) => Math.round((new Date(b+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/86400000);
     const short = d => new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
-    const {locale='es-MX',timezone:timeZone}=window.JauSession?.user||{};
-    const clockTime=new Intl.DateTimeFormat(locale,{timeZone,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',timeZoneName:'short'});
-    const clockDate=new Intl.DateTimeFormat(locale,{timeZone,dateStyle:'full'});
+    const {locale='es-MX'}=window.JauSession?.user||{};
+    const clockTime=new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',timeZoneName:'short'});
+    const clockDate=new Intl.DateTimeFormat(locale,{dateStyle:'full'});
     let clockTimer;
     function syncClock(){
         clearTimeout(clockTimer);
@@ -27,7 +31,10 @@
         clock.dateTime=now.toISOString();
         clock.querySelector('strong').textContent=clockTime.format(now);
         const label=clock.querySelector('.task-clock-date');
-        if(label.textContent!==date)label.textContent=date;
+        if(label.textContent!==date){
+            if(label.textContent&&!gesture)update();
+            label.textContent=date;
+        }
         clockTimer=setTimeout(syncClock,1000-now.getMilliseconds());
     }
     document.addEventListener('visibilitychange',syncClock);

@@ -39,7 +39,9 @@ La columna `access_role` distingue usuarios y personas de confianza; la condici�
 
 En **Mi cuenta** los tres roles pueden editar nombre y correo con su contraseña actual, elegir formato regional `es-MX`/`en-US`, zona horaria, revisar sesiones recientes y cerrar las demás sin cambiar la contraseña. Cambiar el correo revoca las demás sesiones, conserva la actual y permite ingresar con el nuevo correo; no renombra perfiles genealógicos existentes.
 
-El formato regional afecta fechas, calendarios e importes, manteniendo MXN. Los textos de navegación continúan en español. La zona horaria determina el día actual y la hora mostrada de actividad; las fechas familiares no cambian de día. La validación del calendario financiero usa esa zona sin alterar la zona de almacenamiento de marcas de tiempo.
+El formato regional afecta fechas, calendarios e importes, manteniendo MXN. Los textos de navegación continúan en español. La zona horaria de la cuenta determina el día del calendario financiero y la hora de actividad de las sesiones. Las fechas familiares no cambian de día.
+
+En **Tareas**, el reloj, los comentarios, las fechas sugeridas, los vencimientos y el indicador de hoy en Gantt usan la zona horaria del navegador. Las fechas de inicio y fin guardadas se mantienen al cambiar de zona.
 
 El listado de sesiones es privado, muestra dispositivo, IP y última actividad cuando está disponible, y nunca entrega identificadores de sesión ni contenido interno. Cerrar otras sesiones exige la contraseña actual y conserva esta mediante renovación de sesión/CSRF. Las preferencias y el perfil usan revisión para evitar sobrescribir cambios de otra pestaña. Revisa o recarga la configuración ante un conflicto 409.
 

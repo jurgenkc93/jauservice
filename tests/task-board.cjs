@@ -8,7 +8,7 @@ const password='MiClaveSegura2026';
 (async()=>{
     const browser=await chromium.launch({executablePath:process.env.TEST_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
     try{
-        const owner=await browser.newPage({viewport:{width:1600,height:1100}}),reader=await browser.newPage({viewport:{width:1600,height:1100}});
+        const owner=await browser.newPage({viewport:{width:1600,height:1100}}),reader=await browser.newPage({viewport:{width:1600,height:1100},timezoneId:'America/Mexico_City'});
         const errors=[];for(const p of [owner,reader]){
             p.on('pageerror',e=>errors.push(e.message));
             await p.route('https://fonts.googleapis.com/**',route=>route.abort());
@@ -106,11 +106,14 @@ const password='MiClaveSegura2026';
         assert.equal(await reader.locator('.task-description button, .task-description textarea').count(),0);
         await reader.locator('#task-comment-form [name=comment]').fill('Comentario del colaborador');await reader.locator('#task-comment-form button').click();
         await reader.getByText('Comentario del colaborador',{exact:true}).waitFor();
+        const displayedCommentTime=await reader.locator('.task-comment-list time').last().textContent();
         await reader.locator('[data-task-sub]').click();
         await reader.locator('#task-form [name=title]').fill('Subtarea del colaborador');await reader.locator('#task-form [type=submit]').click();
         await reader.locator('#task-dialog[open]').waitFor({state:'hidden'});
         const shared=(await state(reader)).tasks;assert.equal(shared.length,2);assert.equal(shared[1].createdBy,String(readerId));assert.equal(shared[1].parent,taskId);
         assert.equal(shared[0].comments[1].authorId,String(readerId));
+        const localCommentTime=await reader.evaluate(at=>new Date(at).toLocaleString('es-MX'),shared[0].comments[1].at);
+        assert.equal(displayedCommentTime,localCommentTime);
         await reader.goto(base+'/negocios');await reader.locator('.business-card').waitFor();
         assert.equal(await reader.locator('.business-card').count(),1);
         assert.equal(await reader.getByText('Proyecto privado',{exact:true}).count(),0);
@@ -214,20 +217,35 @@ const password='MiClaveSegura2026';
         const revoked=await reader.evaluate(async ownerId=>{const r=await fetch('/api/workspace-tasks',{headers:{Accept:'application/json','X-Workspace-Owner':String(ownerId)}});return r.status;},ownerId);assert.equal(revoked,403);
         await reader.reload();assert.equal(await reader.locator(`#workspace-owner option[value="${ownerId}"]`).count(),0);
         assert.equal(await reader.evaluate(()=>window.JauSession.user.role),'user');
-        // At midnight in Mexico City the clock and full date change without a board refresh.
+        // The account is already a day ahead. Tasks still follow the browser's midnight.
         await reader.evaluate(async()=>{
             const api=window.JauWorkspaceAPI.request;
             const {user}=await api('/api/account');
-            await api('/api/account/preferences',{locale:'es-MX',timezone:'America/Mexico_City',revision:user.revision},'PUT');
+            await api('/api/account/preferences',{locale:'es-MX',timezone:'UTC',revision:user.revision},'PUT');
         });
         await reader.clock.setFixedTime(new Date('2026-09-16T05:59:59Z'));
         await reader.setViewportSize({width:320,height:760});
         await reader.reload();
+        assert.equal(await reader.evaluate(()=>window.JauSession.user.timezone),'UTC');
+        assert.equal(await reader.locator('#task-clock').getAttribute('title'),await reader.evaluate(()=>Intl.DateTimeFormat().resolvedOptions().timeZone));
         assert.match(await reader.locator('#task-clock strong').textContent(),/^23:59:59/);
         assert.match(await reader.locator('.task-clock-date').textContent(),/15 de septiembre de 2026/);
+        await reader.locator('[data-task-new]').first().click();
+        assert.equal(await reader.locator('#task-form [name=start]').inputValue(),'2026-09-15');
+        assert.equal(await reader.locator('#task-form [name=end]').inputValue(),'2026-09-22');
+        await reader.locator('#task-form [name=title]').fill('Entrega de hoy');
+        await reader.locator('#task-form [name=end]').fill('2026-09-15');
+        await reader.locator('#task-form [type=submit]').click();
+        await reader.locator('#task-dialog[open]').waitFor({state:'hidden'});
+        assert.equal(await reader.locator('.task-card .task-late').count(),0);
+        await reader.locator('[data-task-view=gantt]').click();
+        assert.match(await reader.locator('.task-gantt-days .is-today').textContent(),/15 sept?/);
         await reader.clock.setFixedTime(new Date('2026-09-16T06:00:00Z'));
         await reader.waitForFunction(()=>document.querySelector('#task-clock strong').textContent.startsWith('00:00:00'),null,{timeout:4000});
         assert.match(await reader.locator('.task-clock-date').textContent(),/16 de septiembre de 2026/);
+        assert.match(await reader.locator('.task-gantt-days .is-today').textContent(),/16 sept?/);
+        await reader.locator('[data-task-view=kanban]').click();
+        assert.equal(await reader.locator('.task-card .task-late').count(),1);
         assert.equal(await reader.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
         await reader.screenshot({path:output+'/clock-320.png'});
         assert.deepEqual(errors,[]);
