@@ -1,99 +1,49 @@
 (() => {
     'use strict';
-    const hero = document.querySelector('.hero');
-    const scene = hero.querySelector('.scene');
-    const night = document.querySelector('#night');
-    const motion = document.querySelector('#motion');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const menu = document.querySelector('#menu');
-    const links = document.querySelector('#mobile-links');
+    const all = selector => Array.from(document.querySelectorAll(selector));
+    const families = all('.family');
 
-    function setMenu(open) {
-        links.hidden = !open;
-        menu.setAttribute('aria-expanded', String(open));
-    }
-    menu.addEventListener('click', () => setMenu(links.hidden));
-    document.addEventListener('click', event => {
-        if (!menu.contains(event.target)) setMenu(false);
-    });
-    document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && !links.hidden) {
-            setMenu(false);
-            menu.focus();
+    function filter(family) {
+        for (const section of families) section.hidden = !!family && family !== section.id;
+        for (const link of all('.filters a')) {
+            if ((link.dataset.family || null) === family) link.setAttribute('aria-current', 'true');
+            else link.removeAttribute('aria-current');
         }
-    });
-    matchMedia('(max-width:760px)').addEventListener('change', () => setMenu(false));
-
-    night.addEventListener('click', () => {
-        const active = document.body.classList.toggle('night');
-        night.setAttribute('aria-pressed', String(active));
-        night.querySelector('span').textContent = night.title = active ? 'Modo día' : 'Modo noche';
-        night.setAttribute('aria-label', night.title);
-    });
-    motion.addEventListener('click', () => {
-        const paused = document.body.classList.toggle('paused');
-        motion.setAttribute('aria-pressed', String(paused));
-        motion.title = paused ? 'Reanudar animaciones' : 'Pausar animaciones';
-        motion.setAttribute('aria-label', motion.title);
-    });
-    hero.addEventListener('pointermove', event => {
-        if (event.pointerType !== 'mouse' || reduced.matches || document.body.classList.contains('paused')) return;
-        scene.style.setProperty('--x', (innerWidth / 2 - event.clientX) * .014 + 'px');
-        scene.style.setProperty('--y', (innerHeight / 2 - event.clientY) * .012 + 'px');
-    });
-    function particles(selector, count, start, height, size) {
-        const layer = scene.querySelector(selector);
-        for (let i = 0; i < count; i++) {
-            const dot = document.createElement('i');
-            dot.style.left = Math.random() * 100 + '%';
-            dot.style.top = start + Math.random() * height + '%';
-            dot.style.width = dot.style.height = 1 + Math.random() * size + 'px';
-            dot.style.animationDelay = -Math.random() * 10 + 's';
-            dot.style.animationDuration = 4 + Math.random() * 6 + 's';
-            layer.append(dot);
-        }
-    }
-    particles('.stars', 85, 0, 48, 1.8);
-    particles('.lights', 32, 69, 36, 4);
-
-    const selectors = document.querySelector('.selectors');
-    const demos = document.querySelectorAll('.spaces article');
-    function showSpace(space) {
-        for (const button of selectors.children) {
-            button.setAttribute('aria-pressed', String(button.dataset.space === space));
-        }
-        for (const demo of demos) demo.hidden = demo.id !== 'demo-' + space;
-    }
-    selectors.hidden = false;
-    showSpace('familia');
-    for (const button of document.querySelectorAll('[data-space]')) {
-        button.addEventListener('click', () => showSpace(button.dataset.space));
+        for (const link of all('.show-all')) link.hidden = !family;
     }
 
-    const people = document.querySelectorAll('[data-story]');
-    for (const person of people) {
-        person.addEventListener('click', () => {
-            for (const node of people) node.setAttribute('aria-pressed', String(person === node));
-            document.querySelector('blockquote').textContent = person.dataset.story;
+    function followHash() {
+        const id = location.hash.slice(1);
+        if (families.some(section => section.id === id)) filter(id);
+        else if (id === 'paquetes' || !id) filter(null);
+    }
+    for (const link of all('[data-family], [data-all], .top a[href="#paquetes"]')) {
+        link.addEventListener('click', () => filter(link.dataset.family || null));
+    }
+    window.addEventListener('hashchange', followHash);
+    followHash();
+
+    const links = all('.top nav a');
+    const sections = links.map(link => document.querySelector(link.hash));
+    function trackSection() {
+        const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+        const current = atEnd ? sections.at(-1) : sections.filter(s => s.getBoundingClientRect().top < innerHeight * .35).at(-1);
+        links.forEach((link, index) => {
+            if (sections[index] === current) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
         });
     }
-    const list = document.querySelector('.checklist');
-    function countTasks() {
-        const count = list.querySelectorAll(':checked').length;
-        const progress = list.querySelector('progress');
-        progress.value = count;
-        list.querySelector('output').value = count + ' de ' + progress.max;
+    window.addEventListener('scroll', trackSection, {passive:true});
+    window.addEventListener('resize', trackSection);
+    trackSection();
+
+    if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const reveal = new IntersectionObserver(entries => {
+            for (const entry of entries) if (entry.isIntersecting) {
+                entry.target.classList.add('arrive');
+                reveal.unobserve(entry.target);
+            }
+        });
+        for (const element of all('.path, #catalog-title, .family-title, .package, .contact h2')) reveal.observe(element);
     }
-    list.addEventListener('change', countTasks);
-    const costs = document.querySelector('#costs');
-    const pesos = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
-    function balance() {
-        document.querySelector('#expense').value = pesos.format(costs.valueAsNumber);
-        document.querySelector('#total').value = pesos.format(8000 - costs.valueAsNumber);
-    }
-    costs.addEventListener('input', balance);
-    window.addEventListener('pageshow', () => {
-        countTasks();
-        balance();
-    });
 })();

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 500" fill="none">
+  <defs>
+    <pattern id="grid" patternUnits="userSpaceOnUse" width="80" height="40">
+      <path d="M0 20 40 0 80 20 40 40Z" stroke="#b3c7eb" stroke-width=".7"/>
+      <circle cx="40" cy="0" r="1.6" fill="#88a6ec"/>
+    </pattern>
+    <radialGradient id="fade"><stop offset=".42" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="mesh"><ellipse cx="310" cy="300" rx="340" ry="205" fill="url(#fade)"/></mask>
+    <linearGradient id="blue" x2=".9" y2=".65">
+      <stop stop-color="#82bfff"/><stop offset=".4" stop-color="#4685ff"/><stop offset="1" stop-color="#2254ee"/>
+    </linearGradient>
+    <linearGradient id="depth"><stop stop-color="#2e68fb"/><stop offset=".46" stop-color="#174ad8"/><stop offset=".52" stop-color="#1238af"/><stop offset="1" stop-color="#102983"/></linearGradient>
+    <linearGradient id="glass" x2=".85" y2=".75"><stop stop-color="#fff"/><stop offset=".42" stop-color="#daebff"/><stop offset="1" stop-color="#f8fbff"/></linearGradient>
+    <linearGradient id="aqua"><stop stop-color="#53e2ce"/><stop offset=".49" stop-color="#04a699"/><stop offset=".54" stop-color="#04897c"/><stop offset="1" stop-color="#22c5b7"/></linearGradient>
+    <linearGradient id="rim"><stop stop-color="#b5d3ff"/><stop offset=".47" stop-color="#f2f7ff"/><stop offset=".54" stop-color="#8caef3"/><stop offset="1" stop-color="#ccdfff"/></linearGradient>
+    <filter id="blur" x="-50%" y="-60%" width="200%" height="230%"><feGaussianBlur stdDeviation="14"/></filter>
+    <path id="plate" d="M117 109Q100 100 117 91L292 3Q310-6 328 3L503 91Q520 100 503 109L328 197Q310 206 292 197Z"/>
+    <path id="edge" d="M108.5 100v15q0 5 8.5 9l175 88q18 9 36 0l175-88q8.5-4 8.5-9v-15Z"/>
+    <path id="stud" d="m0-9 18 9v18L0 27l-18-9V0Z" fill="url(#depth)"/>
+    <g id="cube"><use href="#stud"/><path d="M0-9 18 0 0 9-18 0Z" fill="#7eafff"/><path d="M0 9 18 0v18L0 27Z" fill="#1738ac"/></g>
+    <g id="cross" stroke="#4577ed" stroke-width="1.8"><path d="M-6 0H6M0-6V6"/></g>
+    <g id="node"><ellipse rx="10" ry="5" fill="white"/><ellipse rx="5.5" ry="2.8" fill="#1e57f5"/></g>
+  </defs>
+  <path fill="url(#grid)" mask="url(#mesh)" d="M0 0h620v500H0z"/>
+  <g stroke="#8eaef6" stroke-width="1.2" stroke-dasharray="4 5">
+    <path d="m310 5 260 130v159L310 424 50 294V135zM50 135l260 130 260-130M310 265v208"/>
+    <path d="M111 130v205m398-205v205M310 18v149"/>
+  </g>
+  <use href="#cross" x="50" y="135"/><use href="#cross" x="570" y="135"/>
+  <use href="#cross" x="310" y="473"/><use href="#cross" x="554" y="361"/>
+  <use href="#plate" y="260" fill="#254697" opacity=".22" filter="url(#blur)"/>
+  <g transform="translate(0 221)">
+    <use href="#edge" fill="url(#depth)"/>
+    <use href="#plate" fill="url(#blue)" stroke="#97c3ff" stroke-width="1.6"/>
+    <path d="M140 107 309 192l167-84m-224 32-47-24h-53m129 39-13 7-77-39m138 43 41-21h35l65-33m-88 42 17-9m-141 4-62-31m119 51 55-28" stroke="#8bc6ff" stroke-width="1.5"/>
+    <use href="#node" x="206" y="116"/><use href="#node" x="330" y="166"/><use href="#node" x="267" y="162"/>
+    <path d="m145 131 36 18" stroke="#93c8ff" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="m443 145 5-2.5m6-3 5-2.5m6-3 5-2.5" stroke="#a2fbda" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <use href="#plate" y="165" fill="#122a89" opacity=".45" filter="url(#blur)"/>
+  <g transform="translate(0 135)">
+    <use href="#edge" fill="url(#aqua)"/>
+    <use href="#plate" fill="#90f0df" stroke="#d7fff3" stroke-width="2"/>
+    <g transform="matrix(.99 .495 -1 .5 310 0)" fill="#effffb" stroke="#40bfb2" stroke-width="1.5">
+      <rect x="12" y="115" width="176" height="73" rx="8"/>
+      <rect x="21" y="126" width="158" height="14" rx="4" fill="#bbeee5"/>
+      <path d="M22 153h155m-155 11h155m-155 11h155m-105-47v50m55-50v50"/>
+    </g>
+    <path d="m135 121 9 4.5m5 2.5 9 4.5m5 2.5 9 4.5" stroke="#cffef4" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <use href="#plate" y="84" fill="#005594" opacity=".24" filter="url(#blur)"/>
+  <g transform="translate(0 33)">
+    <use href="#edge" fill="url(#rim)" stroke="#8badf0"/>
+    <use href="#plate" fill="url(#glass)" stroke="#7396db" stroke-width="1.6"/>
+    <g transform="matrix(1 .5 -1 .5 310 0)">
+      <rect x="8" y="8" width="184" height="184" rx="10" fill="#fff"/>
+      <path d="M8 34h184" stroke="#dce7fb" stroke-width="2"/>
+      <circle cx="21" cy="21" r="3.5" fill="#fc815e"/><circle cx="33" cy="21" r="3.5" fill="#ffbe50"/><circle cx="45" cy="21" r="3.5" fill="#14b98e"/>
+      <rect x="65" y="17" width="92" height="8" rx="4" fill="#e3ebfa"/>
+      <rect x="19" y="46" width="99" height="85" rx="6" fill="url(#blue)"/>
+      <path d="M48 116c18-24 10-58 55-60-21 15-6 65-55 60" fill="#a0d7ff"/>
+      <path d="M33 112c14-14 11-52 47-54-14 12-9 44-47 54" fill="#fff"/>
+      <path d="M70 116c12-9 18-29 37-33-6 16-10 29-37 33" fill="#d2fff8"/>
+      <path d="M132 56h42m-42 11h29" stroke="#152c60" stroke-width="6" stroke-linecap="round"/>
+      <path d="M132 84h44m-44 8h38m-38 8h29" stroke="#a3b8e8" stroke-width="3.6" stroke-linecap="round"/>
+      <rect x="129" y="112" width="42" height="14" rx="6" fill="#2357ed"/>
+      <g fill="#e5eeff"><rect x="19" y="143" width="47" height="37" rx="5"/><rect x="76" y="143" width="47" height="37" rx="5"/><rect x="133" y="143" width="47" height="37" rx="5"/></g>
+      <path d="M28 153h14m43 0h14m43 0h14" stroke="#6390f8" stroke-width="5" stroke-linecap="round"/>
+      <path d="M28 165h28m29 0h28m29 0h28" stroke="#a6bee9" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g transform="translate(402 142) rotate(-12)" stroke-linejoin="round">
+    <path d="M0 8v69l17-16 15 25 15-9-15-25h24Z" fill="#13265e" stroke="#13265e" stroke-width="4"/>
+    <path d="M0 0v69l17-16 15 25 15-9-15-25h24Z" fill="#ffb168" stroke="#152650" stroke-width="3"/>
+  </g>
+  <use href="#cube" x="76" y="230"/><use href="#cube" x="539" y="256"/>
+  <use href="#cube" x="446" y="51" transform="translate(125 12) scale(.72)"/>
+  <g transform="translate(80 337) scale(.75)"><use href="#cube"/></g>
+  <use href="#cross" x="183" y="57"/>
+</svg>

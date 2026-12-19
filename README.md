@@ -115,7 +115,7 @@ Después de editar CSS o JavaScript, recarga el navegador. `composer run dev` in
 
 ## Pantallas
 
-- `/` muestra la portada pública con o sin sesión. También es el destino al salir o intentar abrir el panel sin sesión. Los ejemplos de familia, tareas y negocios son ficticios y se reinician al recargar. La portada no enlaza al acceso privado.
+- `/` muestra el catálogo público de JauService con o sin sesión. También es el destino al salir o intentar abrir el panel sin sesión. La portada no enlaza al acceso privado.
 - `/inicio` muestra la vista general privada. Las cuentas sin acceso financiero propio o compartido van a `/familia`.
 - `/familia`: árbol interactivo con `family-chart`, búsqueda, estado de vida y fichas. Madre, padre y cónyuge son opcionales y se eligen mediante selectores que buscan por nombre y muestran el parentesco solo como referencia. El árbol dibuja vínculos entre personas, muestra hermanos del centro, permite zoom y desplazamiento, ajustar, cambiar la persona central y volver a “Yo”, que conserva su resaltado azul. Buscar o filtrar estado muestra las tarjetas de coincidencias; limpiar los filtros recupera el árbol. Los registros antiguos conservan sus datos.
 - `/negocios`: proyectos y balance de cada uno; permite agregar proyectos.
@@ -123,7 +123,7 @@ Después de editar CSS o JavaScript, recarga el navegador. `composer run dev` in
 - `/login`: cuentas reales, registro, inicio y cierre de sesión; aceptación de invitaciones desde `/invitaciones/{token}`.
 - `/familia/{id}`: vista personal con correo opcional para futuras invitaciones, historias sin límite de cantidad y fecha opcional, fotografías y artículos/documentos. Las fichas emergentes enlazan a esta vista, al igual que los modales de historias, documentos e invitación.
 
-La portada carga sus [ilustraciones](docs/portada.md) y fuentes desde el mismo sitio, sin consultar datos de cuentas ni IndexedDB. Las cuentas autenticadas usan árboles y recuerdos compartidos en la conexión activa y archivos privados en el servidor. Los datos financieros se guardan en la base activa.
+La [portada](docs/portada.md) carga su ilustración y sus fuentes desde el mismo sitio, sin consultar datos de cuentas ni IndexedDB. Las cuentas autenticadas usan árboles y recuerdos compartidos en la conexión activa y archivos privados en el servidor. Los datos financieros se guardan en la base activa.
 
 ## Archivo de cada persona
 

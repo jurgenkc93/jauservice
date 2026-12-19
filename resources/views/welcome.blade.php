@@ -1,10 +1,18 @@
+@php
+    $catalog = config('catalog');
+    $families = $catalog['families'];
+    $number = $catalog['whatsapp'];
+    $contactUrl = static fn (string $message) => 'https://wa.me/'.$number.'?text='.rawurlencode($message);
+    $general = 'Hola, JauService. Me gustaría platicar sobre mi proyecto.';
+    $estimate = 'Precios en pesos mexicanos (MXN). Los plazos son estimados y empiezan cuando se confirma el alcance y se recibe el material.';
+@endphp
 <!doctype html>
 <html lang="es-MX">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    @include('partials.social-meta', ['description' => 'Conoce JauService. Explora tu árbol familiar, organiza tareas y lleva las cuentas de tus proyectos.'])
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ asset('fonts/fraunces-latin-wght-normal.woff2') }}">
+    @include('partials.social-meta', ['description' => 'Explora el catálogo de JauService. Páginas estáticas, sitios editables y software a la medida.'])
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ asset('fonts/dm-sans-latin-wght-normal.woff2') }}">
     <link rel="stylesheet" href="{{ asset('css/welcome.css') }}">
     <script src="{{ asset('js/welcome.js') }}" defer></script>
 </head>
@@ -14,141 +22,165 @@
         <path d="M3 21 22 5l19 16M8 18v19h28V18M22 36V21m0 8-7-6m7 4 7-7" stroke-width="3.2"/>
         <g fill="currentColor" stroke="none"><circle cx="14" cy="22" r="2.8"/><circle cx="22" cy="17" r="3"/><circle cx="30" cy="20" r="2.8"/></g>
     </symbol>
-    <symbol id="familia" viewBox="0 0 24 24">
-        <circle cx="9" cy="7.5" r="3.5"/><path d="M2 20v-1a6 6 0 0 1 6-5h2a6 6 0 0 1 6 5v1M16 4a3.5 3.5 0 0 1 0 7m2 3a5 5 0 0 1 4 5v1"/>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="window" viewBox="0 0 108 84">
+        <rect x="15" y="19" width="76" height="54" rx="6" fill="currentColor" opacity=".15"/>
+        <rect x="9" y="11" width="76" height="54" rx="6" fill="white"/>
+        <path d="M9 25h76M17 18h.5m5 0h.5m5 0h.5m-11 27h21m-21 7h14" stroke-width="2.5"/>
+        <rect x="17" y="33" width="31" height="6" rx="2" fill="currentColor" stroke="none"/>
+        <rect x="54" y="33" width="23" height="23" rx="3" fill="currentColor" opacity=".12"/>
     </symbol>
-    <symbol id="tareas" viewBox="0 0 24 24">
-        <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9M9 11l3.5 3.5 9-10"/>
+    <symbol id="art-express" viewBox="0 0 108 84">
+        <use href="#window"/>
+        <rect x="48" y="42" width="51" height="33" rx="6" fill="currentColor"/>
+        <path d="m63 53-6 6 6 6m20-12 6 6-6 6m-7-15-6 18" stroke="white" stroke-width="2.5"/>
     </symbol>
-    <symbol id="negocios" viewBox="0 0 24 24">
-        <path d="M4 11v9h16v-9M4 4h16l2 5a3.3 3.3 0 0 1-6.6 0 3.4 3.4 0 0 1-6.8 0A3.3 3.3 0 0 1 2 9zM9 20v-5h6v5"/>
+    <symbol id="art-express-plus" viewBox="0 0 108 84">
+        <use href="#window"/>
+        <circle cx="76" cy="54" r="23" fill="currentColor"/>
+        <g stroke="white"><circle cx="76" cy="54" r="15"/><ellipse cx="76" cy="54" rx="7" ry="15"/><path d="M61 54h30M63 47h26m-26 14h26"/></g>
     </symbol>
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+    <symbol id="art-landing" viewBox="0 0 108 84">
+        <use href="#window"/>
+        <path d="m69 27 6 18 19 6-19 6-6 19-6-19-18-6 18-6Z" fill="currentColor" stroke="white"/>
+        <path d="M94 26v12m-6-6h12" stroke-width="3"/>
+    </symbol>
+    <symbol id="art-informativo" viewBox="0 0 108 84">
+        <use href="#window"/>
+        <rect x="45" y="32" width="54" height="44" rx="4" fill="currentColor"/>
+        <path d="M54 42h35m-35 9h35m-35 9h24m-24 9h14" stroke="white" stroke-width="3"/>
+    </symbol>
+    <symbol id="art-catalogo" viewBox="0 0 108 84">
+        <use href="#window"/>
+        <path d="M52 42h42l4 34H48Z" fill="currentColor"/>
+        <path d="M63 49V39a10 10 0 0 1 20 0v10" stroke-width="4"/>
+        <path d="M63 47v4m20-4v4" stroke="white" stroke-width="4"/>
+    </symbol>
+    <symbol id="art-local" viewBox="0 0 32 32"><rect x="2" y="4" width="28" height="19" rx="3"/><path d="M16 23v5m-6 0h12M3 18h26"/></symbol>
+    <symbol id="art-miniapp" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="4"/><path d="m11 13-3 3 3 3m10-6 3 3-3 3m-3-9-4 12"/></symbol>
+    <symbol id="art-modulo" viewBox="0 0 32 32"><path d="m16 2 13 7v14l-13 7-13-7V9Zm0 28V16L3 9m13 7 13-7M10 5.5l13 7"/></symbol>
+    <symbol id="art-sistema" viewBox="0 0 32 32"><path d="M4 4h10v10H4zm14 0h10v10H18zM4 18h10v10H4zm14 0h10v10H18z"/></symbol>
+    <symbol id="art-plataforma" viewBox="0 0 32 32"><use href="#icon-sistemas"/></symbol>
+    <symbol id="icon-sitios" viewBox="0 0 32 32">
+        <rect x="2" y="4" width="28" height="24" rx="3"/><path d="M2 11h28M6 7.5h.3m3 0h.3M7 16h8m-8 5h4m7-5 2 10 3-4 4-2Z"/>
+    </symbol>
+    <symbol id="icon-informacion" viewBox="0 0 32 32">
+        <rect x="5" y="3" width="22" height="26" rx="3"/><path d="M10 10h7m-7 5h12m-12 5h4m3 2 2 2 4-5"/>
+    </symbol>
+    <symbol id="icon-sistemas" viewBox="0 0 32 32">
+        <path d="M2 10 16 3l14 7-14 7ZM2 16l14 7 14-7M2 22l14 7 14-7"/>
+    </symbol>
 </svg>
-@php
-    $spaces = ['familia'=>'Familia', 'tareas'=>'Tareas', 'negocios'=>'Negocios'];
-@endphp
+<a class="skip" href="#paquetes">Ir a los paquetes</a>
+<header>
+    <div class="wrap top">
+        <a class="brand" href="#inicio"><svg aria-hidden="true"><use href="#brand"/></svg>JauService</a>
+        <nav aria-label="Principal">
+            <a href="#inicio" aria-current="location">Inicio</a>
+            <a href="#paquetes">Catálogo</a>
+            <a href="#contacto">Contacto</a>
+        </nav>
+        <a class="talk" href="{{ $contactUrl($general) }}" target="_blank" rel="noopener noreferrer">Hablemos <svg aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
+</header>
 <main>
-    <section class="hero" id="inicio" aria-labelledby="headline">
-        <div class="scene" aria-hidden="true">
-            <picture>
-                <source media="(max-width:600px), (max-aspect-ratio:4/5)" srcset="{{ asset('img/valle-movil.webp') }}">
-                <img src="{{ asset('img/valle.webp') }}" alt="" fetchpriority="high" width="1672" height="941">
-            </picture>
-            <div class="stars"></div>
-            <svg class="birds" viewBox="0 0 150 80">
-                <path d="M3 39q12-1 17 8 7-12 20-12-14 5-20 17Q15 43 3 39"/>
-                <path d="M55 17q11 0 17 7 5-10 17-11-10 5-16 15-9-8-18-11"/>
-                <path d="M98 50q7-2 13 3 3-7 13-9-8 5-12 13-6-6-14-7"/>
-                <path d="M54 65q6-1 10 4 4-6 10-5-6 2-10 8-4-5-10-7"/>
-            </svg>
-            <div class="lights"></div>
-        </div>
-        <header>
-            <a class="brand" href="#inicio"><svg aria-hidden="true"><use href="#brand"/></svg>JauService</a>
-            <nav aria-label="Principal">
-                <a href="#inicio" aria-current="page">Inicio</a>
-                <a href="#espacios">Espacios</a>
-                <a href="#preguntas">Preguntas frecuentes</a>
-            </nav>
-            <div class="controls">
-                <button id="night" aria-pressed="false" aria-label="Modo noche" title="Modo noche">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path class="off" d="M21 14a9 9 0 0 1-11-11 9.2 9.2 0 1 0 11 11Z"/>
-                        <g class="on"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
-                    </svg><span>Modo noche</span>
-                </button>
-                <button id="menu" aria-expanded="false" aria-label="Menú" aria-controls="mobile-links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+    <section id="inicio" class="wrap" aria-labelledby="headline">
+        <div class="hero">
+            <div>
+                <p class="eyebrow"><i></i>Despacho de software</p>
+                <h1 id="headline">¿Qué necesitas<br> que haga tu <em>sitio o sistema?</em></h1>
+                <div class="actions">
+                    <a class="btn primary" href="#paquetes" data-all>Explorar paquetes <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
+                    <a class="text-link" href="{{ $contactUrl($general) }}" target="_blank" rel="noopener noreferrer">Cuéntame tu proyecto <svg aria-hidden="true"><use href="#out"/></svg></a>
+                </div>
             </div>
-            <nav id="mobile-links" hidden aria-label="Navegación móvil">
-                <a href="#inicio">Inicio</a><a href="#espacios">Espacios</a><a href="#preguntas">Preguntas frecuentes</a>
-            </nav>
-        </header>
-        <div class="intro">
-            <h1 id="headline">Tu mundo, <em>en armonía.</em></h1>
-            <p>Conserva tu historia familiar, organiza tus tareas y lleva las cuentas de tu negocio en un solo lugar.</p>
-            <a class="explore" href="#espacios">Explorar espacios <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <img src="{{ asset('img/software.svg') }}" width="620" height="500" fetchpriority="high" alt="">
         </div>
-        <div class="pins" role="group" aria-label="Explora el paisaje">
-            @foreach ($spaces as $key => $space)
-                <a class="pin pin-{{ $key }}" href="#espacios" data-space="{{ $key }}">
-                    <svg aria-hidden="true"><use href="#{{ $key }}"/></svg>{{ $space }}
+        <div class="paths">
+            @foreach ($families as $id => $family)
+                <a href="#{{ $id }}" data-family="{{ $id }}" class="path {{ $id }}" style="--index:{{ $loop->index }}">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-{{ $id }}"/></svg>
+                    <span class="eyebrow">0{{ $loop->iteration }} &nbsp;/&nbsp; {{ $family['label'] }}</span>
+                    <strong>{{ $family['goal'] }}</strong>
+                    <svg class="jump" aria-hidden="true"><use href="#out"/></svg>
                 </a>
             @endforeach
         </div>
-        <button id="motion" title="Pausar animaciones" aria-label="Pausar animaciones" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M8 5v14m8-14v14"/><path class="on" d="M7 4v16l12-8Z"/></svg>
-        </button>
     </section>
 
-    <section class="spaces wrap" id="espacios" aria-labelledby="spaces-title">
-        <h2 id="spaces-title">Explora los <em>espacios</em></h2>
-        <div class="selectors" role="group" aria-label="Elegir espacio" hidden>
-            @foreach ($spaces as $key => $space)
-                <button data-space="{{ $key }}" aria-controls="demo-{{ $key }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
-                    <svg aria-hidden="true"><use href="#{{ $key }}"/></svg>{{ $space }}
-                </button>
+    <section class="wrap block" id="paquetes" aria-labelledby="catalog-title">
+        <h2 id="catalog-title">Catálogo de servicios</h2>
+        <nav class="filters" aria-label="Filtrar paquetes">
+            <a href="#paquetes" data-all aria-current="true">Ver todo</a>
+            @foreach ($families as $id => $family)
+                <a href="#{{ $id }}" data-family="{{ $id }}">{{ $family['label'] }}</a>
             @endforeach
-        </div>
-        <article id="demo-familia">
-            <div>
-                <h3>Cada rama cuenta una historia.</h3>
-                <p>Construye tu árbol familiar y reúne fotos, recuerdos y fechas importantes en el perfil de cada persona.</p>
-                <p class="hint">Elige un nombre para leer su recuerdo.</p>
-            </div>
-            <div class="sample family">
-                <div class="branches">
-                    <button aria-pressed="true" data-story="“La abuela nos enseñó a hacer pan en el horno de leña.”">Elena</button>
-                    <button aria-pressed="false" data-story="“Cada primavera plantaba girasoles con mamá junto al río.”">Lucía</button>
-                    <button aria-pressed="false" data-story="“Aprendí a andar en bicicleta con mi hermana en el camino de tierra.”">Mateo</button>
+        </nav>
+        <p class="note">{{ $estimate }}</p>
+        @foreach ($families as $id => $family)
+            <section id="{{ $id }}" class="family {{ $id }}" aria-labelledby="{{ $id }}-title">
+                <div class="family-title">
+                    <div>
+                        <span class="eyebrow"><svg aria-hidden="true"><use href="#icon-{{ $id }}"/></svg> 0{{ $loop->iteration }} &nbsp;/&nbsp; {{ $family['purpose'] }}</span>
+                        <h3 id="{{ $id }}-title">{{ $family['heading'] ?? $family['label'] }}</h3>
+                    </div>
+                    <a href="#paquetes" class="show-all" data-all hidden>Ver todas las líneas ↑</a>
                 </div>
-                <blockquote aria-live="polite">“La abuela nos enseñó a hacer pan en el horno de leña.”</blockquote>
-            </div>
-        </article>
-        <article id="demo-tareas">
-            <div>
-                <h3>Del primer paso al último.</h3>
-                <p>Divide un proyecto en tareas más pequeñas, asigna fechas y consulta el avance en el tablero o en el calendario Gantt.</p>
-                <p class="hint">Marca las tareas para ver el progreso.</p>
-            </div>
-            <div class="sample checklist">
-                <strong>Reunión familiar</strong>
-                <output aria-live="polite">1 de 3</output>
-                <progress max="3" value="1" aria-label="Tareas terminadas"></progress>
-                <label><input type="checkbox" checked>Elegir la fecha</label>
-                <label><input type="checkbox">Enviar las invitaciones</label>
-                <label><input type="checkbox">Preparar el álbum de fotos</label>
-            </div>
-        </article>
-        <article id="demo-negocios">
-            <div>
-                <h3>Cuentas claras en cada proyecto.</h3>
-                <p>Registra ventas y gastos por negocio o trabajo. Revisa cuánto ingresó, cuánto gastaste y qué saldo quedó.</p>
-                <p class="hint">Ajusta los gastos para calcular el saldo.</p>
-            </div>
-            <div class="sample balance">
-                <strong>Panadería del valle</strong>
-                <p>Ingresos <b>$8,000</b></p>
-                <label for="costs">Gastos <output id="expense" for="costs">$3,000</output></label>
-                <input id="costs" type="range" min="0" max="10000" step="100" value="3000">
-                <p>Saldo <output id="total" for="costs" aria-live="polite">$5,000</output></p>
-            </div>
-        </article>
-        <small>Ejemplos interactivos con datos ficticios. Los cambios se descartan al recargar.</small>
+                <p class="lead">{{ $family['intro'] }}</p>
+                <div class="cards">
+                    @foreach ($family['packages'] as $key => $package)
+                        @include('partials.package')
+                    @endforeach
+                </div>
+                <section class="addons" aria-labelledby="{{ $id }}-services">
+                    <h4 id="{{ $id }}-services">Servicios adicionales</h4>
+                    <p>Puedes pedir un extra sin contratar mantenimiento. Los servicios incluidos en tu paquete no se vuelven a cobrar.</p>
+                    <div class="groups">
+                        @foreach ($catalog['groups'] as $group => $title)
+                            <div>
+                                <h5>{{ $group === 'setup' ? ($family['setupLabel'] ?? $title) : $title }}</h5>
+                                @foreach ($family['services'][$group] as $service)
+                                    <div class="service">
+                                        <strong>{{ $service['name'] }}</strong>
+                                        @isset($service['price'])<b>{{ $service['price'] }}</b>@endisset
+                                        <p>{{ $service['detail'] }}</p>
+                                        @if ($group === 'extras')
+                                            <a href="{{ $contactUrl('Hola, JauService. Me interesa el servicio de '.$service['name'].' para '.$family['label'].' sin mensualidad.') }}" target="_blank" rel="noopener noreferrer" aria-label="Consultar {{ $service['name'] }} por WhatsApp">Consultar por WhatsApp <svg aria-hidden="true"><use href="#out"/></svg></a>
+                                        @endif
+                                    </div>
+                                @endforeach
+                                @isset($family['notes'][$group])
+                                    <p class="conditions">{{ $family['notes'][$group] }}</p>
+                                @endisset
+                                @if ($id === 'informacion' && $group === 'extras')
+                                    <a href="#sistemas" data-family="sistemas" class="text-link">Ver software a la medida <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                    <a class="text-link" href="{{ $contactUrl('Hola, JauService. Me interesan los servicios adicionales de '.$family['label'].'.') }}" target="_blank" rel="noopener noreferrer">Consultar servicios por WhatsApp <svg aria-hidden="true"><use href="#out"/></svg></a>
+                </section>
+            </section>
+        @endforeach
     </section>
 
-    <section class="faq wrap" id="preguntas" aria-labelledby="questions-title">
-        <h2 id="questions-title">Preguntas <em>frecuentes</em></h2>
+    <section class="wrap block contact" id="contacto" aria-labelledby="contact-title">
         <div>
-            <details><summary>¿Quién puede ver mi árbol familiar?</summary><p>Solo quienes forman parte de tu árbol. Puedes invitar a otras personas y elegir si pueden consultar la información o también editarla.</p></details>
-            <details><summary>¿Puedo compartir un solo proyecto?</summary><p>Sí. Elige el negocio o trabajo y agrega a tus colaboradores. Podrán consultar sus tareas y comentar sin acceder a los demás proyectos ni a tu árbol familiar.</p></details>
-            <details><summary>¿Cómo puedo ver mis fechas de entrega?</summary><p>En Tareas, la vista Gantt muestra cada actividad entre su fecha de inicio y su fecha de fin. También puedes filtrar el tablero por proyecto y vencimiento.</p></details>
+            <p class="eyebrow"><i></i>Contacto</p>
+            <h2 id="contact-title">Cuéntame tu proyecto</h2>
+            <p class="lead">¿Qué problema quieres resolver? ¿Quién usará el sistema? ¿Qué fecha tienes en mente?</p>
+        </div>
+        <div class="business-contact">
+            <p>WhatsApp empresarial</p>
+            <a class="btn primary" href="{{ $contactUrl($general) }}" target="_blank" rel="noopener noreferrer">
+                +{{ substr($number, 0, 2) }} {{ substr($number, 2, 3) }} {{ substr($number, 5, 3) }} {{ substr($number, 8) }}
+                <svg aria-hidden="true"><use href="#out"/></svg>
+            </a>
         </div>
     </section>
 </main>
-<footer class="wrap">
-    <a class="brand" href="#inicio"><svg aria-hidden="true"><use href="#brand"/></svg>JauService</a>
-    <a href="#inicio">Volver arriba <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-</footer>
+<footer class="wrap"><a class="brand" href="#inicio"><svg aria-hidden="true"><use href="#brand"/></svg>JauService</a><a href="#inicio">Volver arriba ↑</a></footer>
 </body>
 </html>

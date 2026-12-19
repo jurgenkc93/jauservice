@@ -1,58 +1,134 @@
-// Run against the disposable server from tests/serve-browser-tests.php.
+// Run against the isolated server from tests/serve-browser-tests.php.
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright-core');
 const fs = require('node:fs');
 const base = 'http://127.0.0.1:18080';
+const catalog = {
+    sitios: {
+        express: [['$990', '$1,290'], '1–2 días hábiles'],
+        'express-plus': [['$1,490', '$1,790'], '1–3 días hábiles'],
+        landing: [['Desde $4,900'], '1–2 semanas'],
+        informativo: [['Desde $6,900'], '1–2 semanas'],
+        catalogo: [['$7,500–$13,000'], '1–2 semanas'],
+    },
+    informacion: {
+        administrable: [['$12,000–$23,000'], '2–3 semanas'],
+        miniapp: [['$19,000–$36,000'], '1 mes'],
+        local: [['$16,000–$34,000'], '2–4 semanas'],
+        foro: [['Bajo cotización'], null],
+    },
+    sistemas: {
+        diagnostico: [['$4,500–$7,000'], '1 semana'],
+        modulo: [['$42,000–$84,000'], 'De 1 a 2 meses'],
+        sistema: [['$84,000–$140,000'], 'De 2 a 4 meses'],
+        plataforma: [['$140,000–$224,000'], 'De 4 a 6 meses para la primera fase'],
+    },
+};
 
 (async () => {
     const browser = await chromium.launch({executablePath:process.env.TEST_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
     try {
-        const page = await browser.newPage({viewport:{width:1440,height:900}});
+        const page = await browser.newPage({reducedMotion:'reduce'});
         const errors = [], requests = [];
         page.setDefaultTimeout(8000);
         page.on('pageerror', e => errors.push(e.message));
         page.on('request', r => requests.push(r.url()));
-        await page.goto(base+'/');
         const find = selector => page.locator(selector);
-        assert.ok(await find('.scene img').evaluate(el => el.naturalWidth > el.naturalHeight));
-        await find('#motion').click();
-        assert.equal(await find('.birds').evaluate(el => getComputedStyle(el).animationPlayState),'paused');
-        await find('#night').click();
-        assert.equal(await find('#night').getAttribute('aria-pressed'),'true');
-        await find('#night').click();
-        await find('.pin-tareas').click();
-        await find('.checklist label').last().click();
-        assert.equal(await find('.checklist output').textContent(),'2 de 3');
-        await find('.selectors [data-space="negocios"]').click();
-        await find('#costs').press('End');
-        assert.equal(await find('#total').textContent(),'-$2,000');
-        await find('.selectors [data-space="familia"]').click();
-        await find('[data-story]').last().click();
-        assert.match(await find('blockquote').textContent(),/bicicleta/);
-        await find('summary').first().click();
-        assert.equal(await find('details[open]').count(),1);
+        const checkWidth = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        const whatsapp = async link => {
+            const url = new URL(await link.getAttribute('href'));
+            assert.equal(url.origin + url.pathname,'https://wa.me/522721281028');
+            assert.equal(await link.getAttribute('target'),'_blank');
+            const message = url.searchParams.get('text');
+            assert.ok(message.startsWith('Hola, JauService.'));
+            return message;
+        };
+        const card = id => find('.package[data-package="'+id+'"]');
+        const checkCatalog = async root => {
+            assert.equal(await root.locator('#comparador, [href="#comparador"], [data-preset], [data-compare], #catalog-data, .example').count(),0);
+            for (const [family, packages] of Object.entries(catalog)) {
+                const section = root.locator('#'+family);
+                assert.equal(await section.locator('.package:visible').count(),Object.keys(packages).length);
+                for (const [id,[prices,term]] of Object.entries(packages)) {
+                    const item = section.locator('[data-package="'+id+'"]');
+                    assert.deepEqual(await item.locator('[data-price]:visible').allTextContents(),prices);
+                    assert.deepEqual(await item.locator('.deadline b:visible').allTextContents(),term ? [term] : []);
+                    const links = await item.locator('a[target="_blank"]').all();
+                    assert.equal(links.length, prices.length);
+                    for (const [i, link] of links.entries()) {
+                        const message = await whatsapp(link);
+                        assert.ok(message.includes(await item.locator('h4').textContent()));
+                        if (prices.length > 1) {
+                            assert.ok(message.includes(i ? 'Con publicación inicial' : 'Solo archivos'));
+                            assert.ok(message.includes(prices[i]));
+                        }
+                        if (family === 'sistemas') {
+                            for (const word of ['Problema','Quién','Fecha objetivo']) assert.ok(message.includes(word));
+                        }
+                    }
+                }
+            }
+            assert.ok(await root.locator('.package,.rate,.groups,.service').evaluateAll(els => els.every(el=>el.scrollWidth<=el.clientWidth+1)));
+        };
 
-        await page.emulateMedia({reducedMotion:'reduce'});
-        for (const width of [1024,768,600,390,320]) {
-            await page.setViewportSize({width,height:800});
-            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
+        for (const [width, height] of [[360,800],[768,1024],[1440,900]]) {
+            await page.setViewportSize({width,height});
+            await page.goto(base+'/');
+            await page.evaluate(()=>document.fonts.ready);
+            await checkWidth();
+            assert.equal(await find('.path').count(),3);
+            assert.deepEqual(await find('.family h3').allTextContents(),['Páginas Estáticas','Sitios editables y herramientas simples','Software a la medida']);
+            assert.equal(await find('#summary, #copy, [data-quote], .addons input, .addons select').count(),0);
+            assert.equal(await whatsapp(find('.talk')),await whatsapp(find('#contacto a')));
+            await checkCatalog(page);
+            for (const link of await find('.family a[target="_blank"], .hero a[target="_blank"]').all()) await whatsapp(link);
+            assert.equal(await find('.path').first().evaluate(el=>getComputedStyle(el).animationName),'none');
+            await page.keyboard.press('Tab');
+            assert.equal(await page.evaluate(()=>document.activeElement.className),'skip');
+            await page.keyboard.press('Enter');
+            await page.waitForURL('**/#paquetes');
+            for (const id of ['sitios','informacion','sistemas']) {
+                await find('.path.'+id).click();
+                assert.equal(await find('.family:visible').count(),1);
+                assert.equal(await find('.family:visible').getAttribute('id'),id);
+                assert.equal(await find('#'+id+' .groups h5').count(),3);
+                await find('#'+id+' .show-all').click();
+                assert.equal(await find('.family:visible').count(),3);
+            }
+            const detail = card('express').locator('summary');
+            await detail.press('Enter');
+            assert.ok(await card('express').locator('details').evaluate(el=>el.open));
+            assert.match(await card('express').locator('.breakdown').innerText(),/ZIP editable/);
+            await detail.press('Space');
+            await page.locator('.package details').evaluateAll(els=>els.forEach(el=>el.open=true));
+            await checkWidth();
+            assert.doesNotMatch(await card('express').innerText(),/\$300/);
+            assert.match(await card('landing').innerText(),/\$300/);
+            assert.doesNotMatch(await card('landing').innerText(),/\$700/);
+            assert.match(await card('local').innerText(),/\$900 por intervención/);
+            assert.doesNotMatch(await card('local').innerText(),/\$1,500|\$3,500|\/mes/);
+            assert.doesNotMatch(await card('diagnostico').innerText(),/\$6,500|\/mes/);
+            await find('.filters a[href="#informacion"]').click();
+            await find('#informacion .addons [data-family="sistemas"]').click();
+            assert.equal(await find('.family:visible').getAttribute('id'),'sistemas');
+            await find('#sistemas .show-all').click();
+            await checkWidth();
+            assert.equal(await find('a[href*="/login"]').count(),0);
         }
-        await page.reload();
-        assert.ok(await find('.scene img').evaluate(el => el.naturalWidth < el.naturalHeight));
-        assert.equal(await find('#motion').isVisible(),false);
-        await find('#menu').click();
-        await page.keyboard.press('Escape');
-        assert.equal(await find('#mobile-links').isVisible(),false);
-        await find('#menu').click();
-        await find('#mobile-links a[href="#espacios"]').click();
-        assert.equal(await find('#mobile-links').isVisible(),false);
-        await find('.pin-negocios').click();
-        assert.equal(await find('#demo-negocios').isVisible(),true);
         assert.ok(requests.every(url => url.startsWith(base+'/') && !url.includes('/api/') && !url.includes('/login')));
+        const plain = await browser.newPage({javaScriptEnabled:false,viewport:{width:360,height:800}});
+        await plain.goto(base+'/');
+        assert.equal(await plain.locator('.family:visible').count(),3);
+        await checkCatalog(plain);
+        assert.equal(await plain.locator('#contacto:visible').count(),1);
+        await plain.locator('#sitios summary').first().click();
+        assert.equal(await plain.locator('details[open]').count(),1);
+        await whatsapp(plain.locator('.talk'));
+        await whatsapp(plain.locator('#informacion .package-contact').first());
+        await plain.close();
 
         const {adminEmail} = JSON.parse(fs.readFileSync('tmp/browser-test-accounts.json','utf8'));
         await page.route('https://fonts.googleapis.com/**', route => route.abort());
-        await page.setViewportSize({width:1280,height:800});
         await page.goto(base+'/login');
         await find('#account-login [name=email]').fill(adminEmail);
         await find('#account-login [name=password]').fill('MiClaveSegura2026');
@@ -65,7 +141,7 @@ const base = 'http://127.0.0.1:18080';
         await page.waitForURL(base+'/');
         assert.equal(await find('#headline').isVisible(),true);
         assert.deepEqual(errors,[]);
-        console.log('Public home, local assets, interactions, mobile navigation, login and logout passed.');
+        console.log('Catalog at 360/768/1440, keyboard, reduced motion, filters, package cards without comparison controls, terms, WhatsApp links, no JS and private routes passed.');
     } finally {
         await browser.close();
     }

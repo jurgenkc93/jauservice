@@ -1,4 +1,24 @@
-# Ilustraciones de la portada
+# Catálogo público
+
+Laravel sirve `resources/views/welcome.blade.php` en `/`. La ilustración es `public/img/software.svg`. Los enlaces directos son `/#sitios` para Páginas Estáticas, `/#informacion` para Sitios Editables y `/#sistemas` para Software a la medida. La vista no lee datos de cuentas.
+
+## Contenido
+
+`config/catalog.php` concentra las tres líneas, los precios en MXN, las condiciones, los plazos y los servicios adicionales. El catálogo suministrado tiene cinco paquetes de páginas estáticas, cuatro de sitios editables y herramientas simples y cuatro de software a la medida. Foro, tienda o aula se ofrece como un paquete bajo cotización.
+
+- Cada ficha usa una clave única, `name`, `limits`, `result`, `scope` y, cuando corresponde, `exclusions`. El campo `icon` referencia un símbolo SVG de la portada.
+- El campo `price` conserva el texto del precio. Express y Express Plus usan `modes` con los dos importes completos. Cada modalidad abre su propio enlace de WhatsApp. Los $300 de publicación opcional se aplican solo a las otras tres páginas estáticas.
+- El campo `term` se omite cuando no hay plazo. Los plazos cortos se expresan en días hábiles o semanas. Para intervalos superiores a cuatro semanas, cada extremo se redondea a meses, hacia arriba solo si sobran más de dos semanas. Si coinciden, se muestra un solo valor.
+- Las claves `setup` y `maintenance` enlazan la ficha con los servicios de su línea. El diagnóstico técnico no usa esos servicios. Los extras tienen un enlace de consulta independiente sin mensualidad.
+- El campo `whatsapp` contiene el número de WhatsApp empresarial con el prefijo de México, solo dígitos. Los enlaces a `wa.me` se generan en Blade y funcionan sin JavaScript. El visitante puede editar el mensaje antes de enviarlo.
+
+## Revisión local
+
+Ejecuta `php vendor/bin/phpunit --filter PublicHomeTest`. Para las pruebas en navegador arranca `php tests/serve-browser-tests.php` y ejecuta `node tests/browser-welcome.cjs` desde otra terminal. Las pruebas usan la aplicación aislada del puerto 18080.
+
+## Archivo de la portada anterior
+
+Las dos ilustraciones de paisaje descritas a continuación corresponden al diseño anterior y ya no se cargan en la portada.
 
 Se generaron con la herramienta integrada de generación de imágenes. Las dos versiones se convirtieron a WebP con calidad 90. El navegador elige el formato según la pantalla. Los textos, los controles y la animación se añaden en HTML, CSS y JavaScript.
 
