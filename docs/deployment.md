@@ -10,7 +10,7 @@ El código es el mismo en los dos entornos. La configuración, las bases, las cl
 | Clave | `APP_KEY` local | `APP_KEY` ya existente en Coolify |
 | URL | HTTP y puerto local | `https://jauservice.com` |
 | Migraciones | Manuales, después de respaldar SQLite | Pendientes, antes de iniciar Apache |
-| Catálogo | `KinshipTypeSeeder` cuando se necesite | `KinshipTypeSeeder` repetible en cada arranque |
+| Catálogos | `KinshipTypeSeeder` y `ServiceCatalogSeeder` | Ambos se ejecutan en cada arranque. Los servicios se importan una sola vez. |
 
 ## Qué ejecuta automáticamente el contenedor
 
@@ -22,7 +22,7 @@ El código es el mismo en los dos entornos. La configuración, las bases, las cl
 
 `app:production-prepare` comprueba producción, debug desactivado, URLs HTTPS, clave válida, directorios y conexión MySQL efectiva. También rechaza una `DB_URL` que cambie el motor a SQLite. Obtiene un bloqueo MySQL de preparación por base de datos, disponible incluso antes de crear las tablas de caché, para evitar dos despliegues simultáneos sobre el mismo esquema.
 
-Con el bloqueo adquirido aplica `migrate --force`, carga solo `KinshipTypeSeeder`, construye `config:cache`, vuelve a comprobar la clave y construye las cachés de rutas y vistas. Libera el bloqueo al terminar. El tiempo de espera del bloqueo es de 120 segundos; el comando admite `--lock-timeout=0..600`. Una ejecución que falla devuelve código distinto de cero y el entrypoint no inicia Apache.
+Con el bloqueo adquirido aplica `migrate --force`, ejecuta `KinshipTypeSeeder` y `ServiceCatalogSeeder`, construye `config:cache`, vuelve a comprobar la clave y construye las cachés de rutas y vistas. La [importación del catálogo público](portada.md#persistencia-e-importación) requiere que el volumen con el JSON anterior esté montado desde el primer arranque si se desea conservarlo. Libera el bloqueo al terminar. El tiempo de espera del bloqueo es de 120 segundos; el comando admite `--lock-timeout=0..600`. Una ejecución que falla devuelve código distinto de cero y el entrypoint no inicia Apache.
 
 No ejecuta `DatabaseSeeder`, no genera una clave, no crea usuarios ficticios y no usa operaciones de limpieza de bases. Las migraciones MySQL pueden incluir DDL no transaccional: si una migración nueva falla, no se promete revertir automáticamente lo ya ejecutado. Respalda producción antes de cambios de esquema y utiliza migraciones compatibles con la versión que aún pueda estar atendiendo solicitudes.
 

@@ -79,6 +79,7 @@ Preparación en una instalación nueva, después de configurar `.env` y Composer
 ```powershell
 & C:/xampp/php/php.exe artisan migrate
 & C:/xampp/php/php.exe artisan db:seed --class=KinshipTypeSeeder
+& C:/xampp/php/php.exe artisan db:seed --class=ServiceCatalogSeeder
 ```
 
 Requiere PDO SQLite para desarrollo o PDO MySQL para producción. En esta computadora ya se ejecutaron migraciones y catálogo. Para iniciar, ejecuta `./start-local.ps1` o el comando `artisan serve` de abajo. Con sesión iniciada, personas, historias y documentos se guardan mediante Laravel.
@@ -99,7 +100,7 @@ En esta computadora, desde la carpeta del proyecto:
 
 Abre http://127.0.0.1:8000. También puede servirse con Apache configurando el directorio `public` como raíz web.
 
-Para una instalación nueva: PHP 8.2+ con PDO SQLite y Composer. Ejecuta `composer install`, copia `.env.example` a `.env` y ejecuta `php artisan key:generate`, las migraciones y el seeder del catálogo indicados arriba. No necesita Node.js ni npm para funcionar.
+Para una instalación nueva: PHP 8.2+ con PDO SQLite y Composer. Ejecuta `composer install`, copia `.env.example` a `.env` y ejecuta `php artisan key:generate`, las migraciones y los dos seeders indicados arriba. No necesita Node.js ni npm para funcionar.
 
 ## Bootstrap, sin compilación
 

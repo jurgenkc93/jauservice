@@ -44,6 +44,9 @@ h1 em{display:block;font-style:normal;color:var(--blue)}
 .informacion{--tint:#daf5f0;--accent:#006d64}
 .sistemas{--tint:#ffead9;--accent:#ab4314}
 .paths{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.path,.family,.filters a{overflow-wrap:anywhere;min-width:0}
+.path:only-child{grid-column:1/-1}
+.path:only-child strong{max-width:none}
 .path{position:relative;display:grid;grid-template-columns:1fr auto;align-content:start;padding:clamp(20px,2.15vw,34px);background:var(--tint);border-radius:20px;gap:0;transition:transform .25s,box-shadow .25s}
 .path .icon{width:39px;height:39px;color:var(--accent);margin-bottom:21px}
 .jump{grid-column:2;grid-row:1;align-self:start;width:38px;height:38px;border:1px solid currentColor;border-radius:50%;padding:9px;color:var(--accent);transition:transform .25s}
@@ -130,7 +133,7 @@ summary:hover{color:var(--accent)}
 .addons{background:var(--tint);border-radius:18px;margin-top:22px;padding:clamp(22px,2.3vw,36px)}
 .addons h4{font-size:1.4rem}
 .addons p{margin-top:4px;color:var(--ink)}
-.groups{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:24px 0 10px}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:24px;margin:24px 0 10px}
 .groups>div{border-top:1px solid #10204330;padding-top:14px}
 .groups h5{margin-bottom:18px;font-size:1.08rem}
 .service+.service,.groups .conditions{margin-top:18px;padding-top:15px;border-top:1px solid #10204322}
@@ -244,4 +247,36 @@ footer{padding:32px 0;border-top:1px solid var(--line);font-weight:600}
     :root{scroll-behavior:auto}
     *,*::before,*::after{transition:none!important;animation:none!important}
     .path:hover,.path:focus-visible,.path:hover .jump{transform:none}
+}
+
+/* Software a la medida */
+#sistemas .software-step{
+    position:relative;margin-left:70px;display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,30%);
+    grid-template-areas:"heading terms" "copy terms" "copy action";gap:12px clamp(24px,4vw,64px);align-items:start;
+}
+.software-step::before{content:"";position:absolute;left:-46px;top:54px;height:calc(100% + 20px);border-left:2px solid #edcbb7}
+.software-step:last-child::before{display:none}
+.step-heading{grid-area:heading;display:flex;align-items:center;gap:12px}
+.step-number{position:absolute;top:24px;left:-70px;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--tint);color:var(--accent);border:1px solid #edcbb7;box-shadow:0 0 0 6px var(--paper);font-weight:750;font-size:1.12rem}
+#sistemas .software-step .terms{grid-area:terms;display:flex;flex-direction:column;align-items:start;gap:8px}
+.software-step .rate{display:flex;align-items:baseline;gap:6px}
+.software-step .rate span{margin:0;color:var(--accent)}
+.software-step .deadline{gap:4px 7px}
+.software-step .deadline svg{width:17px;color:var(--accent)}
+.software-step .deadline b{font-size:.91rem}
+.step-copy{grid-area:copy;color:var(--muted);line-height:1.55}
+.step-copy p+p{margin-top:7px}
+.step-copy .text-link{color:var(--accent)}
+.step-copy .text-link:hover{text-decoration:underline}
+.step-price-label{width:100%;color:var(--ink);font-weight:670;font-size:.92rem;line-height:1.35;text-wrap:balance}
+.step-notes{font-size:.94rem}
+.step-notes b{display:inline-block;font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink);margin-right:4px}
+#sistemas .software-step :is(.package-contact,.package-controls){grid-area:action;align-self:start;justify-self:stretch;text-align:center;font-size:.94rem;padding-inline:12px}
+@media(max-width:960px){
+    #sistemas .software-step{margin-left:0;grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "terms" "copy" "action";gap:16px}
+    .software-step::before{display:none}
+    .step-number{position:static;flex-shrink:0;width:40px;height:40px;font-size:.95rem;box-shadow:none}
+    #sistemas .software-step .terms{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 18px}
+    #sistemas .software-step .rate strong{font-size:1.4rem}
+    #sistemas .software-step .package-contact{justify-self:start}
 }

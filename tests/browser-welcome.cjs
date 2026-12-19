@@ -12,16 +12,16 @@ const catalog = {
         catalogo: [['$7,500–$13,000'], '1–2 semanas'],
     },
     informacion: {
-        administrable: [['$12,000–$23,000'], '2–3 semanas'],
-        miniapp: [['$19,000–$36,000'], '1 mes'],
-        local: [['$16,000–$34,000'], '2–4 semanas'],
+        administrable: [['$10,000–$17,500'], '2–3 semanas'],
+        miniapp: [['$15,000–$27,500'], '1 mes'],
+        local: [['$12,500–$25,000'], '2–4 semanas'],
         foro: [['Bajo cotización'], null],
     },
     sistemas: {
-        diagnostico: [['$4,500–$7,000'], '1 semana'],
-        modulo: [['$42,000–$84,000'], 'De 1 a 2 meses'],
-        sistema: [['$84,000–$140,000'], 'De 2 a 4 meses'],
-        plataforma: [['$140,000–$224,000'], 'De 4 a 6 meses para la primera fase'],
+        brief: [['Gratis'], '20–30 minutos'],
+        diagnostico: [['$3,000–$5,000'], '1 semana'],
+        desarrollo: [['$15,000–$55,000'], 'De 1 a 4 meses'],
+        plataforma: [['Bajo cotización'], null],
     },
 };
 
@@ -68,7 +68,22 @@ const catalog = {
                     }
                 }
             }
-            assert.ok(await root.locator('.package,.rate,.groups,.service').evaluateAll(els => els.every(el=>el.scrollWidth<=el.clientWidth+1)));
+            const journey = root.locator('#sistemas .cards');
+            assert.deepEqual(await journey.locator('.step-number').allTextContents(),['01','02','03','04']);
+            assert.deepEqual(await journey.locator('.package-contact').allInnerTexts().then(labels=>labels.map(s=>s.trim())),
+                ['Solicitar llamada gratuita','Cotizar diagnóstico','Cuéntame tu proyecto','Consultar proyecto por fases']);
+            assert.deepEqual(await journey.locator('h4').allTextContents(),
+                ['Brief inicial','Diagnóstico técnico','Desarrollo a medida','Plataforma por fases']);
+            const diagnosis = await journey.locator('[data-package=diagnostico]').innerText();
+            assert.match(diagnosis,/se paga por separado, antes de programar/);
+            assert.match(diagnosis,/documento que es tuyo aunque no contrates el desarrollo/);
+            const development = journey.locator('[data-package=desarrollo]');
+            assert.equal(await development.locator('.step-price-label:visible').innerText(),'Rango orientativo para proyectos de alcance acotado');
+            assert.match(await development.innerText(),/Si contratas el desarrollo, el diagnóstico que ya pagaste se cuenta dentro del total\./);
+            assert.equal(await development.locator('.step-copy a').getAttribute('href'),'#etapa-plataforma');
+            assert.doesNotMatch(await journey.innerText(),/40,000|primera versión|tarifa mensual|\/mes/i);
+            assert.doesNotMatch(await journey.locator('[data-package=plataforma]').innerText(),/\$|meses/);
+            assert.ok(await root.locator('.package,.rate,.groups,.service,.step-price-label').evaluateAll(els => els.every(el=>el.scrollWidth<=el.clientWidth+1)));
         };
 
         for (const [width, height] of [[360,800],[768,1024],[1440,900]]) {
@@ -111,6 +126,9 @@ const catalog = {
             await find('.filters a[href="#informacion"]').click();
             await find('#informacion .addons [data-family="sistemas"]').click();
             assert.equal(await find('.family:visible').getAttribute('id'),'sistemas');
+            await card('desarrollo').locator('.step-copy a').click();
+            await page.waitForURL('**/#etapa-plataforma');
+            assert.ok(await card('plataforma').isVisible());
             await find('#sistemas .show-all').click();
             await checkWidth();
             assert.equal(await find('a[href*="/login"]').count(),0);

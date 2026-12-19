@@ -11,7 +11,7 @@ $settings=['APP_ENV'=>'testing','APP_CONFIG_CACHE'=>$root.'/tmp/migration-review
     'DB_DATABASE'=>$database,'DB_HOST'=>getenv('TEST_DB_HOST')?:'127.0.0.1','DB_PORT'=>getenv('TEST_DB_PORT')?:'3306',
     'DB_USERNAME'=>getenv('TEST_DB_USERNAME')?:'jauservice_test','DB_PASSWORD'=>getenv('TEST_DB_PASSWORD')?:'',
     'CACHE_STORE'=>'array','SESSION_DRIVER'=>'array','MAIL_MAILER'=>'array','QUEUE_CONNECTION'=>'sync',
-    'BCRYPT_ROUNDS'=>'4','AUDIT_LOG_CHANNELS'=>'null'];
+    'BCRYPT_ROUNDS'=>'4','AUDIT_LOG_CHANNELS'=>'null','CATALOG_STORAGE_PATH'=>$root.'/tmp/migrations-catalog-'.bin2hex(random_bytes(6))];
 foreach($settings as $key=>$value){putenv($key.'='.$value);$_ENV[$key]=$_SERVER[$key]=$value;}
 require $root.'/vendor/autoload.php';
 $app=require $root.'/bootstrap/app.php';
@@ -68,6 +68,13 @@ try{
     $project=DB::table('business_projects')->where('user_id',$owner->id)->where('client_id',1)->value('id');
     DB::table('business_collaborators')->where('project_id',$project)->delete();runMigration('migrate');
     check(!App\Support\WorkspaceAccess::canReadBusiness($reader->id,$owner->id,1),'Repeated deploy restored a revoked grant.');
+    runMigration('db:seed',['--class'=>'ServiceCatalogSeeder']);
+    check(DB::table('catalog_packages')->count()===13,'Missing initial packages.');
+    runMigration('migrate:rollback',['--step'=>1]);
+    foreach(['catalog_state','service_catalogs','catalog_packages','catalog_services'] as $table){
+        check(!Schema::hasTable($table),'Catalog rollback left '.$table);
+    }
+    check(Schema::hasColumn('workspace_tasks','description_html'),'Catalog rollback affected tasks.');
     runMigration('migrate:rollback',['--step'=>1]);
     check(!Schema::hasColumn('workspace_tasks','description_html'),'HTML description not rolled back.');
     runMigration('migrate:rollback',['--step'=>1]);
@@ -85,6 +92,8 @@ try{
     check(DB::table('users')->count()===2&&DB::table('business_projects')->count()===3,'Task rollback removed users or projects.');
     runMigration('migrate');
     check(Schema::hasTable('workspace_tasks')&&Schema::hasTable('business_collaborators'),'Reapplication failed.');
+    runMigration('db:seed',['--class'=>'ServiceCatalogSeeder']);
+    check(DB::table('catalog_packages')->count()===13,'Catalog reapplication failed.');
     check(DB::table('portfolios')->whereNull('published')->whereNull('password_hash')->count()===1,'Portfolio must start private.');
     if(!$mysql)check(DB::selectOne('PRAGMA integrity_check')->integrity_check==='ok','SQLite integrity check failed.');
     echo ($mysql?'MySQL':'SQLite').": fresh schema, data-preserving upgrade, repeatability, scoped grants, rollback with subtasks and reapplication passed.\n";

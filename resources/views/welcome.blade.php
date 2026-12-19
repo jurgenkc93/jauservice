@@ -1,6 +1,6 @@
 @php
     $catalog = config('catalog');
-    $families = $catalog['families'];
+    $editing = isset($revision);
     $number = $catalog['whatsapp'];
     $contactUrl = static fn (string $message) => 'https://wa.me/'.$number.'?text='.rawurlencode($message);
     $general = 'Hola, JauService. Me gustaría platicar sobre mi proyecto.';
@@ -15,8 +15,13 @@
     <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ asset('fonts/dm-sans-latin-wght-normal.woff2') }}">
     <link rel="stylesheet" href="{{ asset('css/welcome.css') }}">
     <script src="{{ asset('js/welcome.js') }}" defer></script>
+    @if ($editing)
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+        <link rel="stylesheet" href="{{ asset('css/catalog-editor.css') }}">
+        <script src="{{ asset('js/catalog-editor.js') }}" defer></script>
+    @endif
 </head>
-<body>
+<body @if ($editing) class="editing" @endif>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="brand" viewBox="0 0 44 44">
         <path d="M3 21 22 5l19 16M8 18v19h28V18M22 36V21m0 8-7-6m7 4 7-7" stroke-width="3.2"/>
@@ -74,6 +79,15 @@
     </symbol>
 </svg>
 <a class="skip" href="#paquetes">Ir a los paquetes</a>
+@if ($editing)
+<header>
+    <div class="wrap editor-bar">
+        <a href="{{ url('/inicio') }}">← Mi espacio</a>
+        <strong>JauService</strong>
+        <a class="talk" href="{{ route('public.home') }}" target="_blank" rel="noopener">Ver portada <svg aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
+</header>
+@else
 <header>
     <div class="wrap top">
         <a class="brand" href="#inicio"><svg aria-hidden="true"><use href="#brand"/></svg>JauService</a>
@@ -85,7 +99,9 @@
         <a class="talk" href="{{ $contactUrl($general) }}" target="_blank" rel="noopener noreferrer">Hablemos <svg aria-hidden="true"><use href="#out"/></svg></a>
     </div>
 </header>
+@endif
 <main>
+    @unless ($editing)
     <section id="inicio" class="wrap" aria-labelledby="headline">
         <div class="hero">
             <div>
@@ -100,9 +116,9 @@
         </div>
         <div class="paths">
             @foreach ($families as $id => $family)
-                <a href="#{{ $id }}" data-family="{{ $id }}" class="path {{ $id }}" style="--index:{{ $loop->index }}">
-                    <svg class="icon" aria-hidden="true"><use href="#icon-{{ $id }}"/></svg>
-                    <span class="eyebrow">0{{ $loop->iteration }} &nbsp;/&nbsp; {{ $family['label'] }}</span>
+                <a href="#{{ $id }}" data-family="{{ $id }}" class="path {{ $family['theme'] ?? $id }}" style="--index:{{ min(2, $loop->index) }}">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-{{ $family['theme'] ?? $id }}"/></svg>
+                    <span class="eyebrow">{{ sprintf('%02d', $loop->iteration) }} &nbsp;/&nbsp; {{ $family['label'] }}</span>
                     <strong>{{ $family['goal'] }}</strong>
                     <svg class="jump" aria-hidden="true"><use href="#out"/></svg>
                 </a>
@@ -110,35 +126,58 @@
         </div>
     </section>
 
+    @endunless
     <section class="wrap block" id="paquetes" aria-labelledby="catalog-title">
+        @if ($editing)
+            <div class="editor-heading">
+                <div>
+                    <p class="eyebrow"><i></i>Administración · Superadmin</p>
+                    <h1 id="catalog-title">Catálogos y paquetes</h1>
+                </div>
+                <button class="btn primary" data-new-family>＋ Nuevo catálogo</button>
+            </div>
+            <p class="note">Los cambios guardados se ven en la portada. Los catálogos vacíos se mantienen privados.</p>
+            <p id="catalog-status" role="status" hidden></p>
+        @else
         <h2 id="catalog-title">Catálogo de servicios</h2>
+        @endif
         <nav class="filters" aria-label="Filtrar paquetes">
             <a href="#paquetes" data-all aria-current="true">Ver todo</a>
             @foreach ($families as $id => $family)
                 <a href="#{{ $id }}" data-family="{{ $id }}">{{ $family['label'] }}</a>
             @endforeach
         </nav>
-        <p class="note">{{ $estimate }}</p>
-        @foreach ($families as $id => $family)
-            <section id="{{ $id }}" class="family {{ $id }}" aria-labelledby="{{ $id }}-title">
+        @unless ($editing)<p class="note">{{ $estimate }}</p>@endunless
+        @forelse ($families as $id => $family)
+            <section id="{{ $id }}" class="family {{ $family['theme'] ?? $id }}" aria-labelledby="{{ $id }}-title">
                 <div class="family-title">
                     <div>
-                        <span class="eyebrow"><svg aria-hidden="true"><use href="#icon-{{ $id }}"/></svg> 0{{ $loop->iteration }} &nbsp;/&nbsp; {{ $family['purpose'] }}</span>
+                        <span class="eyebrow"><svg aria-hidden="true"><use href="#icon-{{ $family['theme'] ?? $id }}"/></svg> {{ sprintf('%02d', $loop->iteration) }} &nbsp;/&nbsp; {{ $family['purpose'] }}</span>
                         <h3 id="{{ $id }}-title">{{ $family['heading'] ?? $family['label'] }}</h3>
                     </div>
                     <a href="#paquetes" class="show-all" data-all hidden>Ver todas las líneas ↑</a>
                 </div>
                 <p class="lead">{{ $family['intro'] }}</p>
+                @if ($editing)
+                    <div class="catalog-actions">
+                        <strong>{{ count($family['packages']) }} {{ count($family['packages']) === 1 ? 'paquete' : 'paquetes' }}</strong>
+                        <button data-edit-family>Editar catálogo</button>
+                        <button class="danger" data-delete-family>Eliminar</button>
+                        <button class="add" data-new-package>＋ Nuevo paquete</button>
+                    </div>
+                @endif
                 <div class="cards">
                     @foreach ($family['packages'] as $key => $package)
-                        @include('partials.package')
+                        @include($id === 'sistemas' && isset($catalog['softwareSteps'][$key]) && !isset($package['modes']) ? 'partials.software-step' : 'partials.package')
                     @endforeach
                 </div>
+                @if (array_filter($family['services']) || array_filter($family['notes']))
                 <section class="addons" aria-labelledby="{{ $id }}-services">
                     <h4 id="{{ $id }}-services">Servicios adicionales</h4>
                     <p>Puedes pedir un extra sin contratar mantenimiento. Los servicios incluidos en tu paquete no se vuelven a cobrar.</p>
                     <div class="groups">
                         @foreach ($catalog['groups'] as $group => $title)
+                            @continue(empty($family['services'][$group]) && empty($family['notes'][$group]))
                             <div>
                                 <h5>{{ $group === 'setup' ? ($family['setupLabel'] ?? $title) : $title }}</h5>
                                 @foreach ($family['services'][$group] as $service)
@@ -154,18 +193,22 @@
                                 @isset($family['notes'][$group])
                                     <p class="conditions">{{ $family['notes'][$group] }}</p>
                                 @endisset
-                                @if ($id === 'informacion' && $group === 'extras')
-                                    <a href="#sistemas" data-family="sistemas" class="text-link">Ver software a la medida <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+                                @if ($id === 'informacion' && $group === 'extras' && isset($families['sistemas']))
+                                    <a href="#sistemas" data-family="sistemas" class="text-link">Ver {{ $families['sistemas']['label'] }} <svg aria-hidden="true"><use href="#arrow"/></svg></a>
                                 @endif
                             </div>
                         @endforeach
                     </div>
                     <a class="text-link" href="{{ $contactUrl('Hola, JauService. Me interesan los servicios adicionales de '.$family['label'].'.') }}" target="_blank" rel="noopener noreferrer">Consultar servicios por WhatsApp <svg aria-hidden="true"><use href="#out"/></svg></a>
                 </section>
+                @endif
             </section>
-        @endforeach
+        @empty
+            <p class="lead">{{ $editing ? 'Crea tu primer catálogo para añadir paquetes.' : 'Escríbenos para consultar los servicios disponibles.' }}</p>
+        @endforelse
     </section>
 
+    @unless ($editing)
     <section class="wrap block contact" id="contacto" aria-labelledby="contact-title">
         <div>
             <p class="eyebrow"><i></i>Contacto</p>
@@ -180,7 +223,12 @@
             </a>
         </div>
     </section>
+    @endunless
 </main>
+@if ($editing)
+    @include('partials.catalog-editor')
+@else
 <footer class="wrap"><a class="brand" href="#inicio"><svg aria-hidden="true"><use href="#brand"/></svg>JauService</a><a href="#inicio">Volver arriba ↑</a></footer>
+@endif
 </body>
 </html>

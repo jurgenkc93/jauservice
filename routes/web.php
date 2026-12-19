@@ -11,8 +11,20 @@ use App\Support\WorkspaceAccess;
 use App\Http\Controllers\WorkspaceCollaborationController;
 use App\Http\Controllers\WorkspaceTaskController;
 use App\Http\Controllers\PortfolioController;
+use App\Http\Controllers\CatalogController;
 
-Route::view('/', 'welcome')->name('public.home');
+Route::get('/', [CatalogController::class, 'home'])->name('public.home');
+
+Route::prefix('administracion/catalogos')->middleware(['auth', 'can:manage-catalog'])
+    ->controller(CatalogController::class)->group(function () {
+        Route::get('/', 'index')->name('catalog.index');
+        Route::post('/', 'saveFamily');
+        Route::put('/{family}', 'saveFamily');
+        Route::delete('/{family}', 'destroy');
+        Route::post('/{family}/paquetes', 'savePackage');
+        Route::put('/{family}/paquetes/{package}', 'savePackage');
+        Route::delete('/{family}/paquetes/{package}', 'destroy');
+    });
 
 Route::controller(PortfolioController::class)->name('portfolio.')->group(function () {
     Route::get('/portafolio', 'show')->name('show');

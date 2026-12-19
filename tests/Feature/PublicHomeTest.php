@@ -3,15 +3,24 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Database\Seeders\ServiceCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PublicHomeTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('catalog');
+    }
+
     public function test_public_home_is_identical_with_or_without_a_session(): void
     {
+        $this->seed(ServiceCatalogSeeder::class);
         $home = $this->get('/')->assertOk()->assertViewIs('welcome')
             ->assertSee('¿Qué necesitas')->assertDontSee('/login')
             ->assertDontSee('JauSession')->assertDontSee('workspace.js')->getContent();
@@ -23,6 +32,7 @@ class PublicHomeTest extends TestCase
 
     public function test_public_catalog_contents_are_present_without_javascript(): void
     {
+        $this->seed(ServiceCatalogSeeder::class);
         $html = $this->get('/')->assertOk()
             ->assertDontSee('Comparador')->assertDontSee('data-compare')
             ->assertDontSee('Express vs. Express Plus')->assertDontSee('catalog-data')
@@ -69,6 +79,7 @@ class PublicHomeTest extends TestCase
             }
             config(["catalog.families.$id.packages" => $packages]);
         }
+        $this->seed(ServiceCatalogSeeder::class);
         $html = $this->get('/')->assertOk()->assertSeeInOrder($expected, false)
             ->assertDontSee('class="example"', false)->getContent();
         $this->assertSame(15, substr_count($html, 'data-package="'));
@@ -76,6 +87,7 @@ class PublicHomeTest extends TestCase
 
     public function test_public_catalog_shows_all_supplied_prices_and_delivery_options(): void
     {
+        $this->seed(ServiceCatalogSeeder::class);
         $this->app['env'] = 'production';
         $html = $this->get('/')->assertOk()
             ->assertDontSee('Propuesta local')->assertDontSee('Ejemplo de uso')->getContent();
@@ -92,14 +104,17 @@ class PublicHomeTest extends TestCase
 
     public function test_public_catalog_links_to_business_whatsapp_without_a_quote_form(): void
     {
+        $this->seed(ServiceCatalogSeeder::class);
         $response = $this->get('/')->assertOk()
             ->assertSeeInOrder(['<h3 id="sitios-title">Páginas Estáticas', '<h3 id="informacion-title">Sitios editables y herramientas simples', '<h3 id="sistemas-title">Software a la medida'], false)
-            ->assertDontSee('Cotizar')->assertDontSee('Copiar solicitud')->assertDontSee('data-quote');
+            ->assertSeeInOrder(['Solicitar llamada gratuita', 'Cotizar diagnóstico', 'Cuéntame tu proyecto', 'Consultar proyecto por fases'])
+            ->assertDontSee('Copiar solicitud')->assertDontSee('data-quote');
         $html = rawurldecode(html_entity_decode($response->getContent()));
         $this->assertStringContainsString('class="talk" href="https://wa.me/522721281028?text=Hola, JauService.', $html);
         $this->assertStringContainsString('Me interesa Express Plus de Páginas Estáticas. Modalidad: Con publicación inicial.', $html);
         $this->assertStringContainsString('Me interesa Miniapp web de Sitios Editables.', $html);
-        $this->assertStringContainsString("Me interesa Primer módulo de Software a la medida.\n\nProblema que quiero resolver", $html);
+        $this->assertStringContainsString('Quiero solicitar una llamada gratuita para el Brief inicial.', $html);
+        $this->assertStringContainsString("Me interesa el Desarrollo a medida y quiero contarles mi proyecto.\n\nProblema que quiero resolver", $html);
     }
 
     public function test_guests_return_to_home_except_on_explicit_access_and_invitation_links(): void

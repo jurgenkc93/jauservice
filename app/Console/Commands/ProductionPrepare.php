@@ -76,6 +76,7 @@ class ProductionPrepare extends Command
             foreach ([
                 ['migrate',['--force'=>true]],
                 ['db:seed',['--class'=>\Database\Seeders\KinshipTypeSeeder::class,'--force'=>true]],
+                ['db:seed',['--class'=>\Database\Seeders\ServiceCatalogSeeder::class,'--force'=>true]],
                 ['config:cache',[]],
                 ['app:key-check',[]],
                 ['route:cache',[]],

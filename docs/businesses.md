@@ -54,7 +54,7 @@ El navegador separa los datos por dominio y puerto. La web de producción no pue
 
 ## Instalación y pruebas
 
-Se mantienen los pasos de [Coolify](coolify.md). `php artisan migrate --force` crea también este esquema en MySQL. No hay un seeder de negocios ficticios: la inicialización de producción sigue usando únicamente `KinshipTypeSeeder`. Antes de migrar el SQLite existente, ejecuta `php artisan app:database-check --backup` y verifica que termine correctamente. No se requiere otro volumen para tickets, porque se conservan sus datos en la base y los PDF se generan al solicitarlos.
+Se mantienen los pasos de [Coolify](coolify.md). `php artisan migrate --force` crea también este esquema en MySQL. Los seeders de parentescos y servicios públicos dejan intactos los datos de negocios. Antes de migrar el SQLite existente, ejecuta `php artisan app:database-check --backup` y verifica que termine correctamente. No se requiere otro volumen para tickets, porque se conservan sus datos en la base y los PDF se generan al solicitarlos.
 
 La suite PHP incluye `BusinessPersistenceTest`: persistencia entre sesiones, privacidad incluso para colaboradores del árbol, venta/ingreso atómicos, importes alterados, productos de otro negocio, revisiones e idempotencia, conservación de precios históricos, cortes y importaciones repetidas/parciales. Usa SQLite `:memory:` o el runner MySQL aislado `tests/run-mysql.php`.
 

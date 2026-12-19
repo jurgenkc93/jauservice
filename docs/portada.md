@@ -2,7 +2,31 @@
 
 Laravel sirve `resources/views/welcome.blade.php` en `/`. La ilustración es `public/img/software.svg`. Los enlaces directos son `/#sitios` para Páginas Estáticas, `/#informacion` para Sitios Editables y `/#sistemas` para Software a la medida. La vista no lee datos de cuentas.
 
-## Contenido
+## Editor visual
+
+Solo el superadmin ve **Administración → Catálogos y paquetes**. El permiso `manage-catalog` protege tanto la pantalla en `/administracion/catalogos` como cada operación de escritura. Los permisos de administrador o colaborador no dan acceso.
+
+1. Crea un catálogo o usa **Editar catálogo** para ajustar textos, estilo, publicación, mantenimiento y extras. Los catálogos sin paquetes solo aparecen en el editor.
+2. En cada catálogo, usa **Nuevo paquete** o **Editar paquete**. Elige precio o rango, modalidades o bajo cotización. Escribe un límite, entregable o exclusión por línea. Para vincular un plan, créalo primero en su catálogo.
+3. **Guardar cambios** actualiza la portada de esta instalación. **Ver portada** abre la vista pública. Para retirar un servicio vinculado, primero desvincúlalo de sus paquetes. Eliminar un catálogo borra también sus paquetes y servicios tras la confirmación.
+
+## Persistencia e importación
+
+La portada y el editor leen la misma base de datos. `service_catalogs` guarda cada catálogo, `catalog_packages` sus paquetes y `catalog_services` sus servicios por grupo. Cada guardado valida y aumenta la revisión de `catalog_state` dentro de la misma transacción. Si otra ventana ya guardó cambios, recarga el editor antes de volver a guardar.
+
+Para actualizar una instalación local, respalda la base y el archivo privado anterior. Durante la importación evita ediciones desde versiones anteriores del sitio. En SQLite ejecuta estos comandos desde la raíz del proyecto.
+
+```sh
+php artisan app:database-check --backup
+php artisan migrate
+php artisan db:seed --class=ServiceCatalogSeeder
+```
+
+En la primera carga, el seeder importa el contenido y la revisión de `storage/app/private/catalog/catalog.json` si existe. Respeta `CATALOG_STORAGE_PATH` para instalaciones que movieron ese directorio. Sin archivo previo, usa los datos de `config/catalog.php`. Si la importación falla, la transacción se revierte. Corrige el origen y vuelve a ejecutar el seeder.
+
+Una vez inicializada la base, el seeder conserva las ediciones y eliminaciones, incluso si ya no quedan catálogos. El archivo anterior se conserva intacto y deja de actualizarse. Incluye las tablas en los respaldos de la base. Una reversión de la migración elimina esas tablas y el archivo anterior carecerá de las ediciones posteriores a la importación.
+
+## Contenido inicial
 
 `config/catalog.php` concentra las tres líneas, los precios en MXN, las condiciones, los plazos y los servicios adicionales. El catálogo suministrado tiene cinco paquetes de páginas estáticas, cuatro de sitios editables y herramientas simples y cuatro de software a la medida. Foro, tienda o aula se ofrece como un paquete bajo cotización.
 
@@ -14,7 +38,7 @@ Laravel sirve `resources/views/welcome.blade.php` en `/`. La ilustración es `pu
 
 ## Revisión local
 
-Ejecuta `php vendor/bin/phpunit --filter PublicHomeTest`. Para las pruebas en navegador arranca `php tests/serve-browser-tests.php` y ejecuta `node tests/browser-welcome.cjs` desde otra terminal. Las pruebas usan la aplicación aislada del puerto 18080.
+Ejecuta `php vendor/bin/phpunit --filter "PublicHomeTest|CatalogEditorTest|ServiceCatalogSeederTest"`. Para las pruebas en navegador arranca `php tests/serve-browser-tests.php` y ejecuta `node tests/browser-welcome.cjs` y `node tests/browser-catalog.cjs` desde otra terminal. Las pruebas usan la aplicación aislada del puerto 18080 con su propia base y un directorio de importación aislado.
 
 ## Archivo de la portada anterior
 

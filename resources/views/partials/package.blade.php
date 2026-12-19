@@ -7,7 +7,7 @@
     <div class="result">
         <div class="package-title">
             <h4 id="title-{{ $key }}">{{ $package['name'] }}</h4>
-            <svg class="art" aria-hidden="true"><use href="#{{ $package['icon'] ?? 'icon-'.$id }}"/></svg>
+            <svg class="art" aria-hidden="true"><use href="#{{ $package['icon'] ?? 'icon-'.($family['theme'] ?? $id) }}"/></svg>
         </div>
         <div class="limits">
             @foreach ($package['limits'] as $limit)
@@ -38,7 +38,7 @@
             @if ($setup)
                 <div><dt>{{ $family['setupLabel'] }}</dt><dd>
                     @isset($setup['price'])<strong>{{ $setup['price'] }}.</strong>@endisset
-                    {{ $setup['detail'] }} {{ $family['notes']['setup'] }}
+                    {{ $setup['detail'] }} {{ $family['notes']['setup'] ?? '' }}
                 </dd></div>
             @endif
             @if (!empty($package['maintenance']))
@@ -56,7 +56,12 @@
             @endif
         </dl>
     </details>
-    @if (!isset($package['modes']))
+    @if ($editing)
+        <div class="package-controls">
+            <button data-edit-package aria-label="Editar {{ $package['name'] }}">Editar paquete</button>
+            <button class="danger" data-delete-package aria-label="Eliminar {{ $package['name'] }}">Eliminar</button>
+        </div>
+    @elseif (!isset($package['modes']))
         <a class="btn package-contact" href="{{ $contactUrl($message) }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp sobre {{ $package['name'] }}">WhatsApp <svg aria-hidden="true"><use href="#out"/></svg></a>
     @endif
 </article>

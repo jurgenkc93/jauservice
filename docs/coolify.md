@@ -15,6 +15,7 @@ Antes de aplicar nuevas migraciones:
 ```powershell
 & C:/xampp/php/php.exe artisan app:database-check --backup
 & C:/xampp/php/php.exe artisan migrate
+& C:/xampp/php/php.exe artisan db:seed --class=ServiceCatalogSeeder
 & C:/xampp/php/php.exe artisan serve
 ```
 
@@ -39,6 +40,7 @@ php artisan app:database-check
 php artisan migrate:status
 php artisan migrate --force
 php artisan db:seed --class=KinshipTypeSeeder --force
+php artisan db:seed --class=ServiceCatalogSeeder --force
 php artisan config:cache
 php artisan app:key-check
 php artisan route:cache
@@ -47,7 +49,7 @@ php artisan view:cache
 
 `app:database-check` debe mostrar `Connection: mysql` y el nombre esperado de la base. `migrate` aplica solo las migraciones pendientes. `KinshipTypeSeeder` usa `upsert` sobre el índice único `code`: repetirlo actualiza el catálogo sin duplicarlo. **No ejecutes `db:seed` sin `--class` ni `migrate --seed`**: `DatabaseSeeder` crea un usuario de prueba y queda fuera de producción. Después de un despliegue comprueba `/up`, registro/inicio de sesión, creación de familiares y descarga de un documento. Las migraciones deben ejecutarse con el volumen ya montado y antes de servir solicitudes nuevas.
 
-En despliegues posteriores aplica las migraciones pendientes con `migrate --force`. Solo vuelve a sembrar el catálogo si es necesario. No ejecutes migraciones contra MySQL durante la construcción si las variables/red de producción solo existen en ejecución. Con `SESSION_DRIVER=database` las sesiones sobreviven al reemplazo de contenedor; la migración existente crea `sessions`. `QUEUE_CONNECTION=sync` evita depender de un worker para estas funciones.
+En despliegues posteriores aplica las migraciones pendientes con `migrate --force`. Al incorporar el catálogo público ejecuta también `php artisan db:seed --class=ServiceCatalogSeeder --force`. Este paso [importa los datos anteriores](portada.md#persistencia-e-importación) una sola vez. No ejecutes migraciones contra MySQL durante la construcción si las variables/red de producción solo existen en ejecución. Con `SESSION_DRIVER=database` las sesiones sobreviven al reemplazo de contenedor; la migración existente crea `sessions`. `QUEUE_CONNECTION=sync` evita depender de un worker para estas funciones.
 
 ## Datos y acceso
 

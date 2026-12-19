@@ -1,12 +1,31 @@
 <?php
 
-// Public prices in MXN. The four long delivery windows are displayed in rounded months.
+// Public prices in MXN.
 return [
     'whatsapp' => '522721281028',
     'groups' => [
         'setup' => 'Entrega e instalación',
         'maintenance' => 'Mantenimiento opcional',
         'extras' => 'Extras por única vez',
+    ],
+    'softwareSteps' => [
+        'brief' => [
+            'action' => 'Solicitar llamada gratuita',
+            'intent' => 'Quiero solicitar una llamada gratuita para el Brief inicial. ¿Qué horarios tienen disponibles?',
+        ],
+        'diagnostico' => [
+            'action' => 'Cotizar diagnóstico',
+            'intent' => 'Me interesa el Diagnóstico técnico. ¿Podrían cotizarlo para mi proyecto?',
+        ],
+        'desarrollo' => [
+            'action' => 'Cuéntame tu proyecto',
+            'intent' => 'Me interesa el Desarrollo a medida y quiero contarles mi proyecto.',
+            'next' => 'plataforma',
+        ],
+        'plataforma' => [
+            'action' => 'Consultar proyecto por fases',
+            'intent' => 'Me interesa una Plataforma por fases. Quisiera consultar cómo definir la primera fase.',
+        ],
     ],
     'families' => [
         'sitios' => [
@@ -136,7 +155,7 @@ return [
                     'icon' => 'art-informativo',
                     'limits' => ['1 tipo de contenido', 'Administrador y editor'],
                     'result' => 'Edita entradas de blog, fichas de directorio o productos de catálogo desde un panel con listado y vista de detalle.',
-                    'price' => '$12,000–$23,000',
+                    'price' => '$10,000–$17,500',
                     'term' => '2–3 semanas',
                     'scope' => ['Panel con roles de administrador y editor.', 'Carga inicial acordada, guía y una sesión de capacitación.'],
                     'exclusions' => ['Tienda y flujos de aprobación.'],
@@ -148,7 +167,7 @@ return [
                     'icon' => 'art-miniapp',
                     'limits' => ['1 flujo completo', 'Hasta 2 roles'],
                     'result' => 'Gestiona un proceso de principio a fin, por ejemplo registrar, revisar y marcar una solicitud.',
-                    'price' => '$19,000–$36,000',
+                    'price' => '$15,000–$27,500',
                     'term' => '1 mes', // 3–5 semanas
                     'scope' => ['Inicio de sesión y permisos para hasta dos roles.', 'Listado con filtros básicos y exportación CSV.'],
                     'exclusions' => ['Sincronización con otras plataformas y reportes personalizados.'],
@@ -160,7 +179,7 @@ return [
                     'icon' => 'art-local',
                     'limits' => ['1 flujo', '1 equipo Windows', 'Instalación incluida'],
                     'result' => 'Trabaja en una computadora Windows con datos guardados localmente. No necesitas alojamiento.',
-                    'price' => '$16,000–$34,000',
+                    'price' => '$12,500–$25,000',
                     'term' => '2–4 semanas',
                     'scope' => ['Instalación inicial en ese equipo, exportación y prueba de respaldo y recuperación.'],
                     'exclusions' => ['Acceso remoto a la aplicación, sincronización e instalación en otros equipos.'],
@@ -247,51 +266,49 @@ return [
             'label' => 'Software a la medida',
             'goal' => 'Operar un proceso a medida',
             'purpose' => 'Para operar procesos',
-            'intro' => 'Define el proceso en un diagnóstico o desarrolla un módulo, un sistema inicial o una plataforma por fases.',
+            'intro' => 'Empezamos con una llamada gratuita. Después, el diagnóstico te permite decidir si quieres avanzar con el desarrollo y si conviene hacerlo por fases.',
             'packages' => [
+                'brief' => [
+                    'name' => 'Brief inicial',
+                    'icon' => 'icon-informacion',
+                    'result' => 'En una llamada nos cuentas qué problema quieres resolver, cómo trabajas hoy y quién usará el sistema.',
+                    'price' => 'Gratis',
+                    'term' => '20–30 minutos',
+                    'limits' => [],
+                    'scope' => ['Definimos juntos qué resultado buscas.'],
+                    'exclusions' => ['Documentación técnica ni una cotización detallada.'],
+                ],
                 'diagnostico' => [
                     'name' => 'Diagnóstico técnico',
                     'icon' => 'icon-informacion',
-                    'limits' => ['1 proceso', 'Sin programación'],
-                    'result' => 'Recibe un documento que define el problema y propone una primera entrega con criterios para aceptarla.',
-                    'price' => '$4,500–$7,000',
+                    'result' => 'El diagnóstico se contrata y se paga por separado, antes de programar. Recibes un documento que es tuyo aunque no contrates el desarrollo.',
+                    'price' => '$3,000–$5,000',
                     'term' => '1 semana',
-                    'scope' => ['Mapa del flujo, usuarios, datos, riesgos, primera entrega propuesta y criterios de aceptación.'],
-                    'exclusions' => ['Programación, despliegue y mantenimiento. El diagnóstico se entrega como documento.'],
+                    'limits' => [],
+                    'scope' => [
+                        'El documento describe el problema, el proceso actual y la solución propuesta. Detalla qué incluye y qué queda fuera, las entregas, los criterios de aceptación y una estimación de presupuesto y calendario.',
+                    ],
+                    'exclusions' => ['Programación.'],
                 ],
-                'modulo' => [
-                    'name' => 'Primer módulo',
-                    'icon' => 'art-modulo',
-                    'limits' => ['1 flujo completo'],
-                    'result' => 'Digitaliza un flujo con los permisos pactados. Por ejemplo, solicitar, aprobar y consultar el estado.',
-                    'price' => '$42,000–$84,000',
-                    'term' => 'De 1 a 2 meses', // 5–9 semanas
-                    'scope' => ['Flujo completo, pruebas de aceptación, código y guía técnica.'],
-                    'setup' => 'despliegue',
-                    'maintenance' => ['aplicacion', 'servidor'],
-                ],
-                'sistema' => [
-                    'name' => 'Sistema inicial',
+                'desarrollo' => [
+                    'name' => 'Desarrollo a medida',
                     'icon' => 'art-sistema',
-                    'limits' => ['Varios flujos', 'Hasta 1 integración si se acuerda'],
-                    'result' => 'Conecta procesos relacionados con roles diferenciados e historial de acciones.',
-                    'price' => '$84,000–$140,000',
-                    'term' => 'De 2 a 4 meses', // 9–15 semanas
-                    'scope' => ['Entregas por hitos, pruebas, código y guía.', 'Hasta una integración acotada cuando figure en el alcance.'],
-                    'exclusions' => ['Una segunda integración se cotiza por separado.'],
+                    'result' => 'Desarrollamos tu sistema por entregas, con pruebas, código y guía técnica. El precio y el calendario se confirman con el diagnóstico, según los procesos, reglas, datos e integraciones que deba cubrir tu sistema. Si contratas el desarrollo, el diagnóstico que ya pagaste se cuenta dentro del total.',
+                    'price' => '$15,000–$55,000',
+                    'priceLabel' => 'Rango orientativo para proyectos de alcance acotado',
+                    'term' => 'De 1 a 4 meses',
+                    'limits' => [],
+                    'scope' => ['Si tu proyecto supera este alcance, consulta la siguiente etapa.'],
                     'setup' => 'despliegue',
                     'maintenance' => ['aplicacion', 'servidor'],
                 ],
                 'plataforma' => [
                     'name' => 'Plataforma por fases',
                     'icon' => 'art-plataforma',
-                    'limits' => ['Solo la primera fase'],
-                    'result' => 'Inicia un sistema de varios módulos. El diagnóstico define qué módulos entran, qué se entrega en cada hito y las pruebas de aceptación.',
-                    'price' => '$140,000–$224,000',
-                    'priceLabel' => 'Primera fase',
-                    'term' => 'De 4 a 6 meses para la primera fase', // 15–23 semanas
-                    'scope' => ['Módulos de la primera fase, entregables por hito, pruebas de aceptación, código y guía de lo entregado.'],
-                    'exclusions' => ['El precio y el plazo indicados no cubren las fases posteriores.'],
+                    'result' => 'Para sistemas con varios módulos o integraciones que conviene entregar por etapas. El diagnóstico define qué entra en la primera fase.',
+                    'price' => 'Bajo cotización',
+                    'limits' => [],
+                    'scope' => ['Cada fase se cotiza y aprueba por separado, con entregables y plazo propios.'],
                     'setup' => 'despliegue',
                     'maintenance' => ['aplicacion', 'servidor'],
                 ],

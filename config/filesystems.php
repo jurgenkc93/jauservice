@@ -29,6 +29,12 @@ return [
     */
 
     'disks' => [
+        'catalog' => [
+            'driver' => 'local',
+            'root' => env('CATALOG_STORAGE_PATH', storage_path('app/private/catalog')),
+            'visibility' => 'private',
+            'throw' => true,
+        ],
         'portfolio' => [
             'driver' => 'local',
             'root' => env('PORTFOLIO_STORAGE_PATH', storage_path('app/private/portfolio')),

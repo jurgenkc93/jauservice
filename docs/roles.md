@@ -6,6 +6,7 @@
 | Configuración de su cuenta | Sí | Sí | Sí | Sí |
 | Vista general, negocios, ventas, movimientos y cortes | No | Sí | Sí | Sí |
 | Administrar usuarios y asignar roles ordinarios | No | No | Sí | Sí |
+| [Administrar catálogos y paquetes de la portada](portada.md) | No | No | No | Sí |
 
 ## Superadmin protegido
 

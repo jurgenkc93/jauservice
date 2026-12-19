@@ -25,6 +25,7 @@ $environment=array_merge(getenv(),[
     'APP_SERVICES_CACHE'=>$relativeDirectory.'/cache/services.php','APP_PACKAGES_CACHE'=>$relativeDirectory.'/cache/packages.php',
     'APP_EVENTS_CACHE'=>$relativeDirectory.'/cache/events.php','VIEW_COMPILED_PATH'=>$directory.'/storage/framework/views',
     'FAMILY_STORAGE_PATH'=>$directory.'/storage/app/private/family','DEPLOY_TEST_DIRECTORY'=>$directory,
+    'CATALOG_STORAGE_PATH'=>$directory.'/storage/app/private/catalog',
 ]);
 $run=function(array $arguments,array $overrides=[]) use ($root,$environment,$testKey) {
     $process=proc_open([PHP_BINARY,$root.'/tests/production-artisan.php',...$arguments],
@@ -40,6 +41,8 @@ try {
     if ((int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() !== 0) throw new RuntimeException('A demo user was seeded.');
     $catalogue=(int)$pdo->query('SELECT COUNT(*) FROM kinship_types')->fetchColumn();
     if ($catalogue !== 185) throw new RuntimeException('Catalogue missing or duplicated.');
+    if ((int)$pdo->query('SELECT COUNT(*) FROM catalog_packages')->fetchColumn() !== 13) throw new RuntimeException('Service packages missing.');
+    $pdo->exec("UPDATE catalog_packages SET price='Custom' WHERE code='desarrollo'");
     $cached=require $directory.'/cache/config.php';
     if ($cached['app']['key'] !== $testKey || $cached['database']['default'] !== 'mysql') throw new RuntimeException('Wrong runtime configuration cached.');
     $insert=$pdo->prepare('INSERT INTO users (name,email,password,created_at,updated_at) VALUES (?,?,?,?,?)');
@@ -52,6 +55,7 @@ try {
     if ($run(['app:production-prepare','--lock-timeout=0']) !== 0) throw new RuntimeException('Repeat preparation failed.');
     if ((int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() !== 1
         || (int)$pdo->query('SELECT COUNT(*) FROM kinship_types')->fetchColumn() !== $catalogue
+        || $pdo->query("SELECT price FROM catalog_packages WHERE code='desarrollo'")->fetchColumn() !== 'Custom'
         || (int)$pdo->query('SELECT COUNT(*) FROM migrations')->fetchColumn() !== $migrations
         || $pdo->query('SELECT * FROM business_projects')->fetchAll(PDO::FETCH_ASSOC) !== $before) throw new RuntimeException('Repeat preparation changed existing data.');
     $lockName='jauservice:deploy:'.substr(hash('sha256',$database),0,32);
