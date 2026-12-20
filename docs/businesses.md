@@ -13,7 +13,8 @@ Compartir un proyecto permite consultar sus productos, ventas, tickets, movimien
 - Crear y editar negocios; crear y editar productos y precios.
 - Registrar ingresos y gastos. Una entrada marcada como venta guarda la venta y su único movimiento de ingreso en una transacción. Se usan importes enteros en centavos para validar y guardar las cantidades monetarias.
 - Ajustar el precio de un producto para una venta específica sin modificar su catálogo. Cada ticket conserva el nombre del negocio, nombres de productos y precios de esa venta. Editar el catálogo o el nombre actual del negocio no altera los tickets históricos.
-- Consultar ventas y volver a descargar/compartir el ticket PDF desde otro dispositivo. El PDF sigue generándose con jsPDF local a partir de la venta recuperada del servidor; descargarlo no vuelve a registrar un ingreso. No es una factura fiscal y no agrega cargos ni impuestos.
+- Al guardar cualquier entrada, salida o venta, se abre el ticket en una vista aparte. **Desglosar productos de una venta** permite incluir las partidas de una entrada. El comprobante conserva el folio, fecha, negocio, concepto, categoría, método de pago e importe en MXN. Las notas quedan fuera del ticket.
+- **Ver ticket** permite reabrirlo desde la vista general, el historial o el negocio. Se puede imprimir y descargar en PDF con jsPDF local. Consultar y descargar no duplica movimientos. Los movimientos anteriores sin venta toman el nombre del proyecto al migrar. Las ventas mantienen su nombre histórico y los precios de cada producto.
 - Generar cortes abiertos con movimientos y totales del período, cerrarlos con efectivo contado y marcarlos como revisados. Laravel verifica los movimientos incluidos y calcula ingresos, gastos y efectivo esperado; rechaza totales manipulados, períodos superpuestos y transiciones inválidas. Un período queda bloqueado desde que se crea su corte, aun abierto. Los ajustes se registran fuera de ese período.
 
 Los movimientos, ventas y totales/períodos de cortes ya guardados no se eliminan ni se sobrescriben. El efectivo contado no cambia una vez cerrado el corte. No se añadió control de inventario. Las ediciones del catálogo y de los datos del negocio sí están disponibles.
@@ -36,7 +37,7 @@ La migración `2026_12_12_020000_create_business_workspace` añade:
 
 Las claves foráneas y restricciones únicas complementan la validación de Laravel. Las columnas `content` conservan el formato de la interfaz y los datos históricos. `BusinessProject` reutiliza Eloquent y `BusinessWorkspace` coordina transacciones, validaciones e importaciones usando la conexión predeterminada. Las consultas se limitan siempre al usuario autenticado.
 
-La interfaz mantiene sus pantallas y formularios. Los datos se cargan desde Laravel al iniciar sesión o recargar; los guardados usan `PUT /api/business-workspace`. Las lecturas usan `GET /api/business-workspace` y los tickets pueden consultarse en `GET /api/business-sales/{id}`. Todas esas rutas exigen sesión; conocer el ID de una venta de otra cuenta no permite leerla.
+Los datos se cargan desde Laravel al iniciar sesión o recargar. Los guardados usan `PUT /api/business-workspace`. Las lecturas usan `GET /api/business-workspace`, las ventas se consultan en `GET /api/business-sales/{id}` y cada comprobante en `GET /movimientos/{id}/ticket`. Se exige sesión y permiso de consulta del proyecto.
 
 ## Conservar e importar los datos del navegador
 

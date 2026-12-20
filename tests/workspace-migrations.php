@@ -71,6 +71,11 @@ try{
     runMigration('db:seed',['--class'=>'ServiceCatalogSeeder']);
     check(DB::table('catalog_packages')->count()===13,'Missing initial packages.');
     runMigration('migrate:rollback',['--step'=>1]);
+    check(!Schema::hasColumn('business_movements','ticket_business_name'),'Ticket rollback failed.');
+    runMigration('migrate:rollback',['--step'=>1]);
+    check(!Schema::hasTable('quote_clients')&&!Schema::hasTable('client_jobs'),'Client jobs rollback failed.');
+    check(DB::table('catalog_packages')->count()===13,'Client jobs rollback affected the catalog.');
+    runMigration('migrate:rollback',['--step'=>1]);
     foreach(['catalog_state','service_catalogs','catalog_packages','catalog_services'] as $table){
         check(!Schema::hasTable($table),'Catalog rollback left '.$table);
     }

@@ -250,12 +250,14 @@ class BusinessWorkspace
             BusinessProject::updateOrCreate(['user_id'=>$user,'client_id'=>$row['id']],['content'=>$row]);
         }
         $projects = DB::table('business_projects')->where('user_id',$user)->pluck('id','client_id');
+        $names = array_column($state['businesses'], 'name', 'id');
         foreach (['products','sales','movements','closings'] as $key) foreach ($state[$key] as $row) {
             if ($before[$key]->get($row['id']) == $row) continue;
             $values = ['project_id'=>$projects[$row['business']], 'content'=>json_encode($row),'updated_at'=>now()];
             if ($key === 'products') $values += ['price_cents'=>$row['priceCents']];
             if ($key === 'sales') $values += ['occurred_on'=>$row['date'],'total_cents'=>$row['totalCents']];
             if ($key === 'movements') $values += ['occurred_on'=>$row['date'],'type'=>$row['type'],'amount_cents'=>$this->cents($row['amount']),
+                'ticket_business_name'=>empty($row['saleId']) ? $names[$row['business']] : null,
                 'sale_id'=>empty($row['saleId']) ? null : DB::table('business_sales')->where('user_id',$user)->where('client_id',$row['saleId'])->value('id')];
             if ($key === 'closings') $values += ['starts_on'=>$row['start'],'ends_on'=>$row['end'],'status'=>$row['status'],
                 'opening_cents'=>$row['openingCash'],'expected_cents'=>$row['expectedCash']];

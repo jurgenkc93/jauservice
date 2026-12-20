@@ -12,8 +12,24 @@ use App\Http\Controllers\WorkspaceCollaborationController;
 use App\Http\Controllers\WorkspaceTaskController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\ClientJobController;
 
 Route::get('/', [CatalogController::class, 'home'])->name('public.home');
+
+Route::get('/cotizacion/{token}', [ClientJobController::class, 'published'])
+    ->where('token', '[a-f0-9]{64}')->name('quotes.public');
+Route::prefix('administracion/clientes')->middleware(['auth', 'can:manage-quotes'])
+    ->controller(ClientJobController::class)->group(function () {
+        Route::get('/', 'index')->name('jobs.index');
+        Route::post('/', 'saveClient');
+        Route::put('/{client}', 'saveClient')->whereNumber('client');
+        Route::delete('/{client}', 'deleteClient')->whereNumber('client');
+        Route::post('/trabajos', 'saveJob');
+        Route::put('/trabajos/{job}', 'saveJob')->whereNumber('job');
+        Route::delete('/trabajos/{job}', 'deleteJob')->whereNumber('job');
+        Route::get('/trabajos/{job}/cotizacion', 'preview')->whereNumber('job')->name('jobs.preview');
+        Route::match(['post', 'delete'], '/trabajos/{job}/liga', 'share')->whereNumber('job');
+    });
 
 Route::prefix('administracion/catalogos')->middleware(['auth', 'can:manage-catalog'])
     ->controller(CatalogController::class)->group(function () {
@@ -109,6 +125,8 @@ Route::middleware('auth')->group(function(){
         });
     });
     Route::middleware('finance')->group(function(){
+        Route::get('/movimientos/{movement}/ticket', [BusinessWorkspaceController::class, 'ticket'])
+            ->where('movement', '[a-zA-Z0-9_-]{1,80}')->name('movement.ticket');
         Route::get('/api/businesses/{business}/image',[\App\Http\Controllers\BusinessImageController::class,'show'])->whereNumber('business')->name('business.image');
         Route::post('/api/businesses/{business}/image',[\App\Http\Controllers\BusinessImageController::class,'store'])->whereNumber('business');
         Route::get('/api/business-workspace',[BusinessWorkspaceController::class,'show']);

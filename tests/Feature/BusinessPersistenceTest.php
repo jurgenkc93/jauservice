@@ -49,6 +49,48 @@ class BusinessPersistenceTest extends TestCase
         return $state;
     }
 
+    public function test_every_movement_has_a_private_reusable_ticket_scoped_to_its_business(): void
+    {
+        $url = '/movimientos/payment/ticket';
+        $this->get($url)->assertRedirect('/');
+        $owner = $this->account();
+        $data = $this->sale($this->base());
+        $data['movements'][] = [
+            'id'=>'payment', 'business'=>2, 'date'=>'2026-12-01', 'type'=>'expense', 'amount'=>1050.25,
+            'concept'=>'Material de <taller>', 'category'=>'Materiales', 'method'=>'Transferencia', 'notes'=>'Dato privado',
+        ];
+        $data['movements'][] = [
+            'id'=>'deposit', 'business'=>1, 'date'=>'2026-12-01', 'type'=>'income', 'amount'=>500.60,
+            'concept'=>'Anticipo', 'category'=>'Servicios', 'method'=>'Tarjeta',
+        ];
+        $data = $this->save($data)->assertOk()->json();
+        $original = $this->get($url)->assertOk()->assertSee('Ticket de salida')->assertSee('Taller')
+            ->assertSee('Material de <taller>')->assertSee('Transferencia')->assertSee('$1,050.25')
+            ->assertSee('Descargar PDF')->assertDontSee('Dato privado')->viewData('ticket');
+        $this->assertStringStartsWith('S-', $original['folio']);
+        $this->get('/movimientos/deposit/ticket')->assertOk()->assertSee('Ticket de entrada')
+            ->assertSee('$500.60')->assertSee('Anticipo')->assertSee('Tarjeta');
+        $this->get('/movimientos/income-sale-1/ticket')->assertOk()->assertSee('Ticket de venta')
+            ->assertSee('Café original')->assertSee('V-SALE-1')->assertSee('$24.68')->assertSee('$12.34');
+        $data['businesses'][1]['name'] = 'Nuevo nombre';
+        $this->save($data, 1)->assertOk();
+        $this->assertSame($original, $this->get($url)->assertOk()->viewData('ticket'));
+        $this->assertDatabaseCount('business_movements', 3);
+        $this->assertDatabaseCount('business_sales', 1);
+        $this->get('/movimientos/invalid/ticket')->assertNotFound();
+
+        $reader = User::factory()->create(['is_admin'=>true]);
+        $this->actingAs($reader)->get($url)->assertNotFound();
+        $query = '?workspace_owner='.$owner->id;
+        $this->get($url.$query)->assertForbidden();
+        DB::table('business_collaborators')->insert([
+            'project_id'=>DB::table('business_projects')->where('user_id', $owner->id)->where('client_id', 1)->value('id'),
+            'user_id'=>$reader->id,
+        ]);
+        $this->get('/movimientos/deposit/ticket'.$query)->assertOk();
+        $this->get($url.$query)->assertNotFound();
+    }
+
     public function test_sale_and_income_persist_across_sessions_and_are_private_even_from_tree_collaborators(): void
     {
         $owner=$this->account();

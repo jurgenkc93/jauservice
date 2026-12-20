@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Services\BusinessWorkspace;
+use App\Support\WorkspaceAccess;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BusinessWorkspaceController extends Controller
 {
@@ -31,6 +33,44 @@ class BusinessWorkspaceController extends Controller
             'state.products.*'=>'required|array','state.movements.*'=>'required|array','state.sales.*'=>'required|array','state.closings.*'=>'required|array']);
         // The service validates every business fragment, including its full original metadata.
         return response()->json($workspace->import($request->user()->id,$d['source'],$request->input('state')));
+    }
+
+    public function ticket(Request $request, string $movement)
+    {
+        $owner = WorkspaceAccess::owner($request);
+        $row = DB::table('business_movements as m')
+            ->join('business_projects as p', 'p.id', '=', 'm.project_id')
+            ->leftJoin('business_sales as s', function ($join) {
+                $join->on('s.id', '=', 'm.sale_id')->on('s.project_id', '=', 'm.project_id')->on('s.user_id', '=', 'm.user_id');
+            })
+            ->where('m.user_id', $owner)->where('p.user_id', $owner)->where('m.client_id', $movement)
+            ->first(['m.*', 'p.client_id as business', 'p.content as project', 's.content as sale']);
+        abort_unless($row && WorkspaceAccess::canReadBusiness($request->user()->id, $owner, $row->business), 404);
+
+        $record = json_decode($row->content, true, 64, JSON_THROW_ON_ERROR);
+        $sale = $row->sale ? json_decode($row->sale, true, 64, JSON_THROW_ON_ERROR) : null;
+        $income = $row->type === 'income';
+        $ticket = [
+            'title' => $sale ? 'Ticket de venta' : ($income ? 'Ticket de entrada' : 'Ticket de salida'),
+            'folio' => $sale['folio'] ?? (($income ? 'E-' : 'S-').str_pad($row->id, 6, '0', STR_PAD_LEFT)),
+            'businessName' => $sale['businessName'] ?? $row->ticket_business_name ?? json_decode($row->project, true)['name'],
+            'date' => $row->occurred_on,
+            'type' => $row->type,
+            'concept' => $record['concept'],
+            'category' => $record['category'],
+            'method' => $record['method'],
+            'totalCents' => (int) $row->amount_cents,
+            'items' => $sale['items'] ?? [],
+        ];
+        [$back, $label] = match ($request->query('from')) {
+            'inicio' => ['/inicio', 'Vista general'],
+            'negocios' => ['/negocios', 'Negocios y trabajos'],
+            'negocio' => ['/negocios/'.$row->business, 'Volver al negocio'],
+            default => ['/movimientos', 'Movimientos'],
+        };
+
+        return response()->view('movement-ticket', compact('ticket', 'back', 'label'))
+            ->header('Cache-Control', 'private, no-store');
     }
 
     public function sale(Request $request,string $sale,BusinessWorkspace $workspace)

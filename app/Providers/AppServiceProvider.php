@@ -23,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::define('manage-catalog', fn (\App\Models\User $user) => $user->isSuperadmin());
+        Gate::define('manage-quotes', fn (\App\Models\User $user) => $user->isSuperadmin());
         \Illuminate\Support\Facades\RateLimiter::for('login',function($request){
             $account=hash('sha256',is_string($request->input('email'))?mb_strtolower(trim($request->input('email'))):'[invalid]');
             return [\Illuminate\Cache\RateLimiting\Limit::perMinute(5)->by('account:'.$account),

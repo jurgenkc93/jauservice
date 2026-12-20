@@ -61,7 +61,7 @@
         return `<div class="sale-lines">${products.map(p=>`<div class="sale-line"><span class="sale-product-name"><strong>${esc(p.name)}</strong><small>Catálogo: ${currency(p.priceCents)}</small></span><label class="field sale-input">Cantidad<input class="form-control sale-quantity" type="number" name="quantity-${p.id}" data-sale-product="${esc(p.id)}" min="0" max="9999" step="1" value="0" aria-label="Cantidad de ${esc(p.name)}"></label><label class="field sale-input">Precio unitario<input class="form-control" type="number" data-sale-price="${esc(p.id)}" name="price-${p.id}" min="0.01" max="99999999.99" step="0.01" value="${(p.priceCents/100).toFixed(2)}" aria-label="Precio de venta de ${esc(p.name)}"></label></div>`).join('')}</div><p class="form-note">Puedes ajustar el precio para esta venta. El catálogo y los tickets anteriores conservan sus precios.</p>`;
     }
     function collectLines(form){return [...form.querySelectorAll('[data-sale-product]')].map(el=>({productId:el.dataset.saleProduct,quantity:el.value,unitPrice:el.closest('.sale-line').querySelector('[data-sale-price]').value}));}
-    function movementFields(){return `<section class="field full movement-sale-options"><label class="sale-ticket-option"><input type="checkbox" name="saleTicket" value="1"> Registrar esta entrada como venta y generar ticket</label><p class="form-note">El ticket quedará vinculado a la venta y a este ingreso.</p><div data-movement-products hidden></div></section>`;}
+    function movementFields(){return `<p class="field full form-note">Al guardar se abrirá el ticket para descargarlo en PDF.</p><section class="field full movement-sale-options"><label class="sale-ticket-option"><input type="checkbox" name="saleTicket" value="1"> Desglosar productos de una venta</label><p class="form-note">El importe se calculará con los productos seleccionados.</p><div data-movement-products hidden></div></section>`;}
     function updateTotal(form){
         try{
             const draft=saleDraft(api().getState(),Number(form.elements.business.value),collectLines(form),form.elements.method.value);
@@ -80,7 +80,7 @@
             section.hidden=!income;if(!income)checkbox.checked=false;
             checkbox.disabled=!income||!products.length;
             if(!products.length)checkbox.checked=false;
-            if(reset||!container.innerHTML)container.innerHTML=products.length?saleLines(products)+'<div class="sale-total" aria-live="polite"><span>Total de productos</span><strong id="sale-total">'+currency(0)+'</strong></div>':'<p class="form-note">Agrega productos desde la vista de este negocio para registrar una venta con ticket.</p>';
+            if(reset||!container.innerHTML)container.innerHTML=products.length?saleLines(products)+'<div class="sale-total" aria-live="polite"><span>Total de productos</span><strong id="sale-total">'+currency(0)+'</strong></div>':'<p class="form-note">Agrega productos desde la vista de este negocio si quieres desglosar una venta.</p>';
             const enabled=income&&checkbox.checked;
             container.hidden=!enabled&&products.length>0;
             container.querySelectorAll('input').forEach(input=>input.disabled=!enabled);
@@ -93,11 +93,11 @@
     function submitMovement(form){
         if(!form.elements.saleTicket?.checked)return false;
         try{
-            if(form.elements.type.value!=='income')throw new Error('Solo las entradas por venta pueden generar este ticket.');
+            if(form.elements.type.value!=='income')throw new Error('Solo las entradas pueden incluir productos de una venta.');
             if(form.dataset.submitting==='1')return true;
             const data=Object.fromEntries(new FormData(form));
             const result=createSale(api().getState(),Number(data.business),collectLines(form),data.method,{date:data.date,concept:data.concept,notes:data.notes});
-            api().commitForm(form,result.next,()=>ticketReady(result.sale));
+            api().commitForm(form,result.next,()=>api().showTicket(result.sale.movementId));
         }catch(error){delete form.dataset.submitting;api().toast(error.message);}
         return true;
     }
@@ -105,38 +105,7 @@
         const state=api().getState(),b=state.businesses.find(b=>b.id===Number(businessId)),products=state.products.filter(p=>p.business===Number(businessId));if(!b||!products.length)return;
         api().modal('Nueva venta',`<form id="sale-form" class="business-form"><input type="hidden" name="business" value="${b.id}"><p>${esc(b.name)} · Precios en MXN</p>${saleLines(products)}<label class="field">Medio de pago<select class="form-select" name="method"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option></select></label><div class="sale-total" aria-live="polite"><span>Total de productos</span><strong id="sale-total">${currency(0)}</strong></div><p class="form-note">Al confirmar se guardará la venta y se registrará un ingreso en este negocio.</p><button class="btn button" type="submit">Confirmar venta y crear ticket</button></form>`);
     }
-    function createTicket(sale,JsPDF=global.jspdf?.jsPDF){
-        if(!JsPDF)throw new Error('No se pudo cargar el generador de PDF. Recarga la página.');
-        const doc=new JsPDF({unit:'mm',format:'a5',compress:false}),width=148,height=210,margin=12,right=width-margin;let y=0;
-        const text=value=>String(value).replace(/[\r\n\t]+/g,' ').replace(/[\u0000-\u001f]/g,'');
-        const lineHeight=4.5;
-        function header(continued=false){
-            doc.setFillColor(33,63,91);doc.rect(0,0,width,5,'F');doc.setTextColor(33,63,91);doc.setFont('helvetica','bold');doc.setFontSize(15);
-            const name=doc.splitTextToSize(text(sale.businessName),right-margin);doc.text(name,margin,16);y=18+name.length*6;
-            doc.setTextColor(80,94,108);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('TICKET DE VENTA'+(continued?' - CONTINUACIÓN':''),margin,y);y+=6;
-            doc.text(text(sale.folio),margin,y);doc.text(global.JauDates.format(sale.date),right,y,{align:'right'});y+=8;
-            doc.setDrawColor(210,220,228);doc.line(margin,y,right,y);y+=6;
-            doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text('PRODUCTO',margin,y);doc.text('CANT.',88,y,{align:'right'});doc.text('PRECIO',111,y,{align:'right'});doc.text('IMPORTE',right,y,{align:'right'});y+=6;
-        }
-        function nextPage(){doc.addPage();header(true);}
-        header();
-        for(const item of sale.items){
-            doc.setFont('helvetica','normal');doc.setFontSize(9);const lines=doc.splitTextToSize(text(item.name),65);let offset=0,first=true;
-            const rowHeight=lines.length*lineHeight+3;
-            if(y+rowHeight>height-25&&rowHeight<height-85)nextPage();
-            while(offset<lines.length){
-                if(y>height-25)nextPage();
-                const count=Math.max(1,Math.floor((height-25-y)/lineHeight)),part=lines.slice(offset,offset+count);
-                doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(35,48,62);doc.text(part,margin,y);
-                if(first){doc.text(String(item.quantity),88,y,{align:'right'});doc.text(currency(item.unitCents),111,y,{align:'right'});doc.text(currency(item.totalCents),right,y,{align:'right'});first=false;}
-                y+=part.length*lineHeight;offset+=part.length;if(offset<lines.length)nextPage();
-            }
-            y+=3;doc.setDrawColor(232,237,241);doc.line(margin,y-5,right,y-5);
-        }
-        if(y>height-30)nextPage();y+=5;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('TOTAL MXN',margin,y);doc.text(currency(sale.totalCents),right,y,{align:'right'});
-        const count=doc.getNumberOfPages();for(let page=1;page<=count;page++){doc.setPage(page);doc.setTextColor(100,112,125);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(`${page} / ${count}`,right,height-9,{align:'right'});}
-        doc.setProperties({title:'Ticket '+sale.folio,subject:'Productos vendidos',author:sale.businessName});return doc;
-    }
+    const createTicket = global.JauTicket.create;
     function ticket(saleId,share=false){
         const sale=api().getState().sales.find(s=>s.id===saleId);if(!sale){api().toast('No se encontró la venta.');return;}
         try{
@@ -151,7 +120,6 @@
             doc.save(filename);
         }catch(error){api().toast(error.message);}
     }
-    function ticketReady(sale){api().modal('Venta registrada',`<section class="ticket-ready"><span class="eyebrow">${esc(sale.folio)}</span><h2>${currency(sale.totalCents)}</h2><p>El ingreso ya está registrado en ${esc(sale.businessName)}.</p><div class="business-actions"><button class="btn button" data-ticket="${sale.id}">Descargar ticket PDF</button><button class="btn button secondary" data-share-ticket="${sale.id}">Compartir ticket</button></div></section>`);}
     global.JauCommerce={render,productForm,saleForm,priceCents,saleDraft,createSale,createTicket,movementFields,initMovement,submitMovement};
     global.document?.addEventListener('click',event=>{
         const el=event.target.closest('[data-open-business],[data-register-movement],[data-new-product],[data-edit-product],[data-new-sale],[data-ticket],[data-share-ticket]');if(!el)return;event.preventDefault();
@@ -180,7 +148,7 @@
             }else{
                 if(form.dataset.submitting==='1')return;
                 const result=createSale(state,business,collectLines(form),data.method);
-                api().commitForm(form,result.next,()=>ticketReady(result.sale));
+                api().commitForm(form,result.next,()=>api().showTicket(result.sale.movementId));
             }
         }catch(error){delete form.dataset.submitting;api().toast(error.message);}
     });
