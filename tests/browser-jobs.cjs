@@ -44,9 +44,18 @@ const {superadminEmail} = JSON.parse(fs.readFileSync('tmp/browser-test-accounts.
         await fill('title','Renovación del sitio web');
         await find('#contact [name=name]').fill('Café Jardín');
         await fill('email','privado@example.com');
+        await find('#package').selectOption('sitios/express-mini');
+        assert.equal(await find('.amount').inputValue(),'600');
         await find('#package').selectOption('sitios/express/modo/Solo%20archivos');
         assert.equal(await find('.amount').inputValue(),'990');
+        await find('#service').selectOption('sitios/express/maintenance/hospedaje');
+        assert.equal(await find('.amount').last().inputValue(),'149');
+        assert.equal(await find('.period').last().inputValue(),'monthly');
+        assert.equal(await find('#service option[value$="/estatico"]').count(),0);
+        await find('.line button').last().click();
         await find('#service').selectOption('sitios/express/maintenance/estatico');
+        assert.equal(await find('.amount').last().inputValue(),'590');
+        assert.equal(await find('#service option[value$="/hospedaje"]').count(),0);
         await find('#service').selectOption('sitios/express/extras/dominio');
         await find('.amount').last().fill('500.25');
         await fill('internal_notes','Solo en administración');

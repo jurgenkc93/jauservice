@@ -122,6 +122,36 @@ class ClientJobTest extends TestCase
         $this->assertDatabaseCount('quote_clients', 1);
     }
 
+    public function test_publication_and_monthly_plans_are_not_double_charged(): void
+    {
+        $this->actingAs($this->owner);
+        $options = app(QuoteCatalog::class)->options();
+        $this->assertSame('$600', $options['sitios/express-mini']['price']);
+        foreach ($options as $id => $option) {
+            if (!str_starts_with($id, 'sitios/')) continue;
+            $this->assertSame(
+                in_array($id, ['sitios/landing', 'sitios/informativo', 'sitios/catalogo'], true),
+                in_array('setup', array_column($option['services'], 'group'), true),
+                $id
+            );
+        }
+
+        foreach ([
+            ['sitios/express/modo/Solo%20archivos', 'sitios/express', 'hospedaje', 'estatico'],
+            ['sistemas/desarrollo', 'sistemas/desarrollo', 'aplicacion', 'servidor'],
+        ] as [$package, $base, $first, $second]) {
+            $data = $this->payload();
+            $data['items'][0]['source'] = $package;
+            foreach ([$first, $second] as $i => $code) {
+                $source = "$base/maintenance/$code";
+                $this->assertArrayHasKey($source, $options[$package]['services']);
+                $data['items'][$i + 1] = ['source' => $source, 'name' => $code, 'period' => 'monthly', 'amount' => '100'];
+            }
+            $this->postJson(self::JOBS, $data)->assertUnprocessable()->assertJsonValidationErrors('items');
+        }
+        $this->assertDatabaseCount('client_jobs', 0);
+    }
+
     public function test_invalid_prices_and_unrelated_or_duplicate_services_leave_no_partial_client(): void
     {
         $this->actingAs($this->owner);

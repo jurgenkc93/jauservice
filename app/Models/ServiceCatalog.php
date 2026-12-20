@@ -13,7 +13,7 @@ class ServiceCatalog extends Model
 
     public function packages(): HasMany
     {
-        return $this->hasMany(CatalogPackage::class, 'catalog_id')->orderBy('id');
+        return $this->hasMany(CatalogPackage::class, 'catalog_id')->orderBy('position')->orderBy('id');
     }
 
     public function services(): HasMany

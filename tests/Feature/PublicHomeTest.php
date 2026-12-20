@@ -91,8 +91,8 @@ class PublicHomeTest extends TestCase
         $this->app['env'] = 'production';
         $html = $this->get('/')->assertOk()
             ->assertDontSee('Propuesta local')->assertDontSee('Ejemplo de uso')->getContent();
-        $this->assertSame(13, substr_count($html, 'data-package="'));
-        $this->assertSame(15, substr_count($html, 'data-price>'));
+        $this->assertSame(14, substr_count($html, 'data-package="'));
+        $this->assertSame(16, substr_count($html, 'data-price>'));
         foreach (config('catalog.families') as $family) {
             foreach ($family['packages'] as $package) {
                 foreach ($package['modes'] ?? [$package['price']] as $price) {

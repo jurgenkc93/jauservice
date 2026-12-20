@@ -22,20 +22,27 @@ final class ServiceCatalog
         });
     }
 
-    // Claim the initial import inside the same transaction as every inserted row.
-    public function initialize(Closure $source): void
+    public function seed(int $version, Closure $source, Closure $upgrade): void
     {
-        DB::transaction(function () use ($source) {
-            if (!DB::table('catalog_state')->where('id', 1)->whereNull('revision')->update(['revision' => 0])) {
+        DB::transaction(function () use ($version, $source, $upgrade) {
+            // Claim the version before reading. A failed import also rolls back this claim.
+            $state = DB::table('catalog_state')->where('id', 1);
+            if (!(clone $state)->where('seed_version', '<', $version)->update(['seed_version' => $version])) {
                 return;
             }
 
-            $data = $source();
-            foreach ($data['families'] as $code => $family) {
-                $this->saveFamily($code, $family);
+            $revision = $state->value('revision');
+            $initial = $revision === null;
+            $data = $initial ? $source() : ['revision' => $revision, 'families' => $this->families()];
+            $before = $initial ? [] : $data['families'];
+            $families = $upgrade($data['families']);
+            foreach ($families as $code => $family) {
+                if (($before[$code] ?? null) !== $family) {
+                    $this->saveFamily($code, $family, $before[$code] ?? []);
+                }
             }
-            DB::table('catalog_state')->where('id', 1)->update(['revision' => $data['revision']]);
-        });
+            $state->update(['revision' => $data['revision'] + (int) ($families !== $data['families'])]);
+        }, 3);
     }
 
     public function change(int $revision, Closure $edit): array
@@ -110,12 +117,18 @@ final class ServiceCatalog
         if ($removed) {
             $catalog->packages()->whereIn('code', array_keys($removed))->delete();
         }
-        foreach ($family['packages'] as $key => $item) {
-            if (($oldPackages[$key] ?? null) === $item) {
+        $keys = array_keys($family['packages']);
+        $reorder = array_keys($oldPackages) !== $keys;
+        foreach ($keys as $position => $key) {
+            $item = $family['packages'][$key];
+            if (!$reorder && $oldPackages[$key] === $item) {
                 continue;
             }
             $package = $catalog->packages()->firstOrNew(['code' => $key]);
             $package->code = $key;
+            if ($reorder) {
+                $package->position = $position;
+            }
             $item['price_label'] = $item['priceLabel'] ?? null;
             // The editor submits a replacement. Clear fields omitted when switching pricing modes.
             foreach ($package->getFillable() as $field) {

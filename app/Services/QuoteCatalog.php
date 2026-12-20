@@ -26,7 +26,12 @@ final class QuoteCatalog
                         if ($base === 'sitios/landing' && $code === 'formulario') {
                             continue;
                         }
-                        $prefix = ['setup' => $data['setupLabel'].' · ', 'maintenance' => 'Mantenimiento · ', 'extras' => ''][$group];
+                        $prefix = match ($group) {
+                            'setup' => $data['setupLabel'].' · ',
+                            'maintenance' => in_array($service['name'], ['Hospedaje gestionado', 'Mantenimiento'], true)
+                                ? '' : 'Mantenimiento · ',
+                            default => '',
+                        };
                         $extras[$base.'/'.$group.'/'.$code] = [
                             'name' => $prefix.$service['name'], 'price' => $service['price'] ?? 'Bajo cotización',
                             'group' => $group, 'detail' => $service['detail'],

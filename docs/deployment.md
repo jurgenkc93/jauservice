@@ -10,7 +10,7 @@ El código es el mismo en los dos entornos. La configuración, las bases, las cl
 | Clave | `APP_KEY` local | `APP_KEY` ya existente en Coolify |
 | URL | HTTP y puerto local | `https://jauservice.com` |
 | Migraciones | Manuales, después de respaldar SQLite | Pendientes, antes de iniciar Apache |
-| Catálogos | `KinshipTypeSeeder` y `ServiceCatalogSeeder` | Ambos se ejecutan en cada arranque. Los servicios se importan una sola vez. |
+| Catálogos | `KinshipTypeSeeder` y `ServiceCatalogSeeder` | Ambos se ejecutan en cada arranque. Cada versión de los servicios se aplica una sola vez. |
 
 ## Qué ejecuta automáticamente el contenedor
 

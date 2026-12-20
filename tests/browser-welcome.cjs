@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const base = 'http://127.0.0.1:18080';
 const catalog = {
     sitios: {
+        'express-mini': [['$600'], 'Por confirmar'],
         express: [['$990', '$1,290'], '1–2 días hábiles'],
         'express-plus': [['$1,490', '$1,790'], '1–3 días hábiles'],
         landing: [['Desde $4,900'], '1–2 semanas'],
@@ -13,15 +14,15 @@ const catalog = {
     },
     informacion: {
         administrable: [['$10,000–$17,500'], '2–3 semanas'],
-        miniapp: [['$15,000–$27,500'], '1 mes'],
+        miniapp: [['$15,000–$27,500'], '3 semanas a 1 mes y 1 semana'],
         local: [['$12,500–$25,000'], '2–4 semanas'],
-        foro: [['Bajo cotización'], null],
+        foro: [['Bajo cotización'], 'Según alcance'],
     },
     sistemas: {
         brief: [['Gratis'], '20–30 minutos'],
         diagnostico: [['$3,000–$5,000'], '1 semana'],
         desarrollo: [['$15,000–$55,000'], 'De 1 a 4 meses'],
-        plataforma: [['Bajo cotización'], null],
+        plataforma: [['Bajo cotización por fase'], 'Según diagnóstico'],
     },
 };
 
@@ -117,6 +118,12 @@ const catalog = {
             await detail.press('Space');
             await page.locator('.package details').evaluateAll(els=>els.forEach(el=>el.open=true));
             await checkWidth();
+            assert.match(await card('express-mini').innerText(),/piloto/);
+            assert.doesNotMatch(await card('express-mini').innerText(),/\$300|\/mes/);
+            const maintenance = await find('#sitios .addons').innerText();
+            assert.match(maintenance,/\$149\/mes/);
+            assert.match(maintenance,/\$590\/mes/);
+            assert.match(maintenance,/hospedaje ya está incluido/);
             assert.doesNotMatch(await card('express').innerText(),/\$300/);
             assert.match(await card('landing').innerText(),/\$300/);
             assert.doesNotMatch(await card('landing').innerText(),/\$700/);

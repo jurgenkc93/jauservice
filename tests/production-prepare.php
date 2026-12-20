@@ -41,7 +41,7 @@ try {
     if ((int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() !== 0) throw new RuntimeException('A demo user was seeded.');
     $catalogue=(int)$pdo->query('SELECT COUNT(*) FROM kinship_types')->fetchColumn();
     if ($catalogue !== 185) throw new RuntimeException('Catalogue missing or duplicated.');
-    if ((int)$pdo->query('SELECT COUNT(*) FROM catalog_packages')->fetchColumn() !== 13) throw new RuntimeException('Service packages missing.');
+    if ((int)$pdo->query('SELECT COUNT(*) FROM catalog_packages')->fetchColumn() !== 14) throw new RuntimeException('Service packages missing.');
     $pdo->exec("UPDATE catalog_packages SET price='Custom' WHERE code='desarrollo'");
     $cached=require $directory.'/cache/config.php';
     if ($cached['app']['key'] !== $testKey || $cached['database']['default'] !== 'mysql') throw new RuntimeException('Wrong runtime configuration cached.');

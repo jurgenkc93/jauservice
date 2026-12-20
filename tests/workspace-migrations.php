@@ -69,12 +69,16 @@ try{
     DB::table('business_collaborators')->where('project_id',$project)->delete();runMigration('migrate');
     check(!App\Support\WorkspaceAccess::canReadBusiness($reader->id,$owner->id,1),'Repeated deploy restored a revoked grant.');
     runMigration('db:seed',['--class'=>'ServiceCatalogSeeder']);
-    check(DB::table('catalog_packages')->count()===13,'Missing initial packages.');
+    check(DB::table('catalog_packages')->count()===14,'Missing initial packages.');
+    check((int)DB::table('catalog_state')->value('seed_version')===1,'Catalog update was not recorded.');
+    runMigration('migrate:rollback',['--step'=>1]);
+    check(!Schema::hasColumn('catalog_state','seed_version')&&!Schema::hasColumn('catalog_packages','position'),'Catalog version rollback failed.');
+    check(DB::table('catalog_packages')->count()===14,'Catalog version rollback removed packages.');
     runMigration('migrate:rollback',['--step'=>1]);
     check(!Schema::hasColumn('business_movements','ticket_business_name'),'Ticket rollback failed.');
     runMigration('migrate:rollback',['--step'=>1]);
     check(!Schema::hasTable('quote_clients')&&!Schema::hasTable('client_jobs'),'Client jobs rollback failed.');
-    check(DB::table('catalog_packages')->count()===13,'Client jobs rollback affected the catalog.');
+    check(DB::table('catalog_packages')->count()===14,'Client jobs rollback affected the catalog.');
     runMigration('migrate:rollback',['--step'=>1]);
     foreach(['catalog_state','service_catalogs','catalog_packages','catalog_services'] as $table){
         check(!Schema::hasTable($table),'Catalog rollback left '.$table);
@@ -98,7 +102,7 @@ try{
     runMigration('migrate');
     check(Schema::hasTable('workspace_tasks')&&Schema::hasTable('business_collaborators'),'Reapplication failed.');
     runMigration('db:seed',['--class'=>'ServiceCatalogSeeder']);
-    check(DB::table('catalog_packages')->count()===13,'Catalog reapplication failed.');
+    check(DB::table('catalog_packages')->count()===14,'Catalog reapplication failed.');
     check(DB::table('portfolios')->whereNull('published')->whereNull('password_hash')->count()===1,'Portfolio must start private.');
     if(!$mysql)check(DB::selectOne('PRAGMA integrity_check')->integrity_check==='ok','SQLite integrity check failed.');
     echo ($mysql?'MySQL':'SQLite').": fresh schema, data-preserving upgrade, repeatability, scoped grants, rollback with subtasks and reapplication passed.\n";

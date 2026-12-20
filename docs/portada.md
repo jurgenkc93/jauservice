@@ -24,15 +24,20 @@ php artisan db:seed --class=ServiceCatalogSeeder
 
 En la primera carga, el seeder importa el contenido y la revisión de `storage/app/private/catalog/catalog.json` si existe. Respeta `CATALOG_STORAGE_PATH` para instalaciones que movieron ese directorio. Sin archivo previo, usa los datos de `config/catalog.php`. Si la importación falla, la transacción se revierte. Corrige el origen y vuelve a ejecutar el seeder.
 
-Una vez inicializada la base, el seeder conserva las ediciones y eliminaciones, incluso si ya no quedan catálogos. El archivo anterior se conserva intacto y deja de actualizarse. Incluye las tablas en los respaldos de la base. Una reversión de la migración elimina esas tablas y el archivo anterior carecerá de las ediciones posteriores a la importación.
+En una base ya inicializada, el seeder lee los registros de la base y deja intacto el JSON. La migración `2026_12_28_000000_version_service_catalog_seeds` añade el orden de los paquetes y el campo `catalog_state.seed_version`. El seeder registra cada actualización en la misma transacción que sus cambios. Si cambia el contenido, también incrementa la revisión del editor para evitar que una ventana antigua lo sobrescriba.
+
+La versión 1 agrega Express Mini y Hospedaje gestionado al catálogo de páginas estáticas y actualiza los campos que conservan los valores anteriores. Respeta las personalizaciones y las cotizaciones guardadas. Repetir el seeder deja intactas las ediciones y eliminaciones posteriores. Para verificarlo, consulta `seed_version` y `revision` en `catalog_state`.
+
+Incluye las tablas en los respaldos. Revertir la migración de versionado retira las columnas de versión y orden, pero conserva los datos comerciales. Para volver exactamente al contenido previo se necesita el respaldo de la base.
 
 ## Contenido inicial
 
-`config/catalog.php` concentra las tres líneas, los precios en MXN, las condiciones, los plazos y los servicios adicionales. El catálogo suministrado tiene cinco paquetes de páginas estáticas, cuatro de sitios editables y herramientas simples y cuatro de software a la medida. Foro, tienda o aula se ofrece como un paquete bajo cotización.
+`config/catalog.php` contiene los datos iniciales para instalaciones sin un catálogo anterior. Incluye seis paquetes de páginas estáticas, cuatro de sitios editables y herramientas simples y cuatro etapas de software a la medida. Cambiar estos valores deja intactas las instalaciones ya inicializadas y las cotizaciones existentes.
 
 - Cada ficha usa una clave única, `name`, `limits`, `result`, `scope` y, cuando corresponde, `exclusions`. El campo `icon` referencia un símbolo SVG de la portada.
-- El campo `price` conserva el texto del precio. Express y Express Plus usan `modes` con los dos importes completos. Cada modalidad abre su propio enlace de WhatsApp. Los $300 de publicación opcional se aplican solo a las otras tres páginas estáticas.
-- El campo `term` se omite cuando no hay plazo. Los plazos cortos se expresan en días hábiles o semanas. Para intervalos superiores a cuatro semanas, cada extremo se redondea a meses, hacia arriba solo si sobran más de dos semanas. Si coinciden, se muestra un solo valor.
+- Express Mini es un piloto de $600 con entrega en ZIP. Express y Express Plus conservan las dos modalidades en `modes`. La publicación opcional de $300 solo aplica a Landing personalizada, Sitio informativo y Catálogo estático.
+- El hospedaje gestionado de $149 al mes y el mantenimiento de $590 al mes son alternativas. El mantenimiento ya cubre el hospedaje. En software a la medida se elige como máximo uno de los dos planes mensuales.
+- El campo `term` conserva el plazo comercial de cada ficha. Miniapp web estima de 3 semanas a 1 mes y 1 semana. La plataforma se cotiza por fase y su plazo se define según el diagnóstico.
 - Las claves `setup` y `maintenance` enlazan la ficha con los servicios de su línea. El diagnóstico técnico no usa esos servicios. Los extras tienen un enlace de consulta independiente sin mensualidad.
 - El campo `whatsapp` contiene el número de WhatsApp empresarial con el prefijo de México, solo dígitos. Los enlaces a `wa.me` se generan en Blade y funcionan sin JavaScript. El visitante puede editar el mensaje antes de enviarlo.
 

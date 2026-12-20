@@ -35,6 +35,16 @@ return [
             'purpose' => 'Para mostrar lo que haces',
             'intro' => 'Presenta tus servicios, una campaña o un catálogo. Elige una plantilla, un diseño propio o un sitio con varias páginas.',
             'packages' => [
+                'express-mini' => [
+                    'name' => 'Express Mini · piloto',
+                    'icon' => 'art-express',
+                    'limits' => ['1 página', 'Hasta 2 secciones', '1 botón'],
+                    'result' => 'Una página con plantilla fija, entregada en un archivo ZIP.',
+                    'price' => '$600',
+                    'term' => 'Por confirmar',
+                    'scope' => ['Elige un botón de WhatsApp, correo o llamada.'],
+                    'exclusions' => ['Publicación, formulario y ronda de cambios.'],
+                ],
                 'express' => [
                     'name' => 'Express',
                     'icon' => 'art-express',
@@ -44,11 +54,12 @@ return [
                     'term' => '1–2 días hábiles',
                     'scope' => [
                         'Tú entregas los textos y las imágenes finales.',
+                        'Agregamos enlaces secundarios de correo y teléfono si nos proporcionas esos datos.',
                         'Adaptamos el contenido a la plantilla y corregimos los errores de entrega.',
                     ],
-                    'exclusions' => ['Cambios de diseño después de la entrega.'],
+                    'exclusions' => ['Ronda de cambios de diseño.'],
                     'setup' => 'modalidades',
-                    'maintenance' => ['estatico'],
+                    'maintenance' => ['hospedaje', 'estatico'],
                 ],
                 'express-plus' => [
                     'name' => 'Express Plus',
@@ -60,7 +71,7 @@ return [
                     'scope' => ['Una ronda agrupada de cambios menores. Puedes ajustar un texto breve, una foto o un color dentro del diseño elegido.'],
                     'exclusions' => ['Rediseño o rondas adicionales.'],
                     'setup' => 'modalidades',
-                    'maintenance' => ['estatico'],
+                    'maintenance' => ['hospedaje', 'estatico'],
                 ],
                 'landing' => [
                     'name' => 'Landing personalizada',
@@ -76,7 +87,7 @@ return [
                     ],
                     'exclusions' => ['Creación de marca o logotipo, producción de fotos, redacción desde cero y propuestas visuales adicionales.'],
                     'setup' => 'publicacion',
-                    'maintenance' => ['estatico'],
+                    'maintenance' => ['hospedaje', 'estatico'],
                 ],
                 'informativo' => [
                     'name' => 'Sitio informativo',
@@ -88,7 +99,7 @@ return [
                     'scope' => ['Contacto por WhatsApp o correo.', 'Una ronda agrupada de cambios menores.'],
                     'exclusions' => ['Panel de administración y formulario de contacto.'],
                     'setup' => 'publicacion',
-                    'maintenance' => ['estatico'],
+                    'maintenance' => ['hospedaje', 'estatico'],
                 ],
                 'catalogo' => [
                     'name' => 'Catálogo estático',
@@ -100,7 +111,7 @@ return [
                     'scope' => ['Primera carga con el material que entregues y una ronda de cambios menores.', 'Los cambios posteriores requieren volver a publicar.'],
                     'exclusions' => ['Panel, carrito, cobro e inventario.'],
                     'setup' => 'publicacion',
-                    'maintenance' => ['estatico'],
+                    'maintenance' => ['hospedaje', 'estatico'],
                 ],
             ],
             'services' => [
@@ -112,26 +123,31 @@ return [
                     'publicacion' => [
                         'name' => 'Publicación estándar opcional',
                         'price' => '$300',
-                        'detail' => 'Opcional para Landing personalizada, Sitio informativo y Catálogo estático. Se publica una vez en una dirección web estándar.',
+                        'detail' => 'Pago único para Landing personalizada, Sitio informativo y Catálogo estático. Se publica en una dirección estándar, sin mensualidad obligatoria. Las modalidades publicadas de Express y Express Plus ya lo incluyen.',
                     ],
                 ],
                 'maintenance' => [
+                    'hospedaje' => [
+                        'name' => 'Hospedaje gestionado',
+                        'price' => '$149/mes',
+                        'detail' => 'Administración del alojamiento, verificación de que el sitio siga en línea y atención de incidencias básicas. Sin cambios de contenido ni renovación de dominio.',
+                    ],
                     'estatico' => [
-                        'name' => 'Cuidado del sitio',
+                        'name' => 'Mantenimiento',
                         'price' => '$590/mes',
-                        'detail' => 'Revisión mensual de enlaces y contacto, más una solicitud de cambios menores en textos o imágenes de secciones existentes. No incluye nuevas secciones ni rediseño.',
+                        'detail' => 'Incluye el hospedaje gestionado, la revisión de enlaces y contacto y una solicitud mensual de cambios menores en textos o imágenes. Sin nuevas secciones ni rediseño.',
                     ],
                 ],
                 'extras' => [
                     'dominio' => [
                         'name' => 'Conexión de dominio o subdominio existente',
                         'price' => '$600',
-                        'detail' => 'No incluye compra, renovación ni migración de correo.',
+                        'detail' => 'Pago único por conexión sencilla. La compra, la renovación y la migración de correo se pagan aparte. Si ya usas el sitio o el correo y necesitas migrarlos, cotizamos la migración antes de empezar.',
                     ],
                     'formulario' => [
                         'name' => 'Formulario de hasta 4 campos',
                         'price' => '$700',
-                        'detail' => 'Solo si el paquete no lo incluye. Envío a un correo y confirmación en pantalla. Sin historial, adjuntos ni cuotas del servicio de envío.',
+                        'detail' => 'Solo si el paquete no lo incluye. Envío a un correo y confirmación en pantalla, sin historial ni adjuntos. Las cuotas de envío, si aplican, se pagan por separado.',
                     ],
                     'cambios' => [
                         'name' => 'Otros cambios',
@@ -140,7 +156,10 @@ return [
                     ],
                 ],
             ],
-            'notes' => ['setup' => 'La compra, renovación y conexión de un dominio propio quedan fuera de la publicación.'],
+            'notes' => [
+                'setup' => 'La compra, renovación y conexión de un dominio propio quedan fuera de la publicación.',
+                'maintenance' => 'Elige solo una opción. Si contratas mantenimiento, el hospedaje ya está incluido y no se cobra por separado.',
+            ],
         ],
         'informacion' => [
             'setupLabel' => 'Instalación',
@@ -168,9 +187,9 @@ return [
                     'limits' => ['1 flujo completo', 'Hasta 2 roles'],
                     'result' => 'Gestiona un proceso de principio a fin, por ejemplo registrar, revisar y marcar una solicitud.',
                     'price' => '$15,000–$27,500',
-                    'term' => '1 mes', // 3–5 semanas
+                    'term' => '3 semanas a 1 mes y 1 semana',
                     'scope' => ['Inicio de sesión y permisos para hasta dos roles.', 'Listado con filtros básicos y exportación CSV.'],
-                    'exclusions' => ['Sincronización con otras plataformas y reportes personalizados.'],
+                    'exclusions' => ['Integraciones externas y reportes personalizados.'],
                     'setup' => 'miniapp',
                     'maintenance' => ['miniapp'],
                 ],
@@ -192,10 +211,11 @@ return [
                     'limits' => ['Plataforma existente'],
                     'result' => 'Pon en marcha un foro, una tienda o un aula con configuración visual y de roles, prueba del flujo principal y guía.',
                     'price' => 'Bajo cotización',
+                    'term' => 'Según alcance',
                     'scope' => [
                         'En un foro se prueba publicar y moderar. En una tienda se hace un pedido de prueba. En un aula se prueba la inscripción y la apertura de una lección.',
                     ],
-                    'exclusions' => ['Carga de todo el catálogo o curso, migración de usuarios y desarrollo de funciones nuevas.'],
+                    'exclusions' => ['Migración, carga masiva y desarrollo de funciones nuevas.'],
                     'setup' => 'foro',
                     'maintenance' => ['foro'],
                 ],
@@ -257,7 +277,7 @@ return [
                 ],
             ],
             'notes' => [
-                'setup' => 'La instalación no incluye suscripción ni migración.',
+                'setup' => 'El alojamiento y la migración se pagan por separado.',
                 'extras' => 'Si tu proyecto requiere varios flujos o reglas propias, consulta Software a la medida.',
             ],
         ],
@@ -306,7 +326,8 @@ return [
                     'name' => 'Plataforma por fases',
                     'icon' => 'art-plataforma',
                     'result' => 'Para sistemas con varios módulos o integraciones que conviene entregar por etapas. El diagnóstico define qué entra en la primera fase.',
-                    'price' => 'Bajo cotización',
+                    'price' => 'Bajo cotización por fase',
+                    'term' => 'Según diagnóstico',
                     'limits' => [],
                     'scope' => ['Cada fase se cotiza y aprueba por separado, con entregables y plazo propios.'],
                     'setup' => 'despliegue',
@@ -351,7 +372,7 @@ return [
                 ],
             ],
             'notes' => [
-                'setup' => 'El servidor, el dominio y los demás servicios externos son gastos separados.',
+                'setup' => 'El servidor, el dominio, la migración y los demás servicios externos se pagan por separado.',
                 'maintenance' => 'Elige un solo plan. Atención en días hábiles, sin soporte 24/7.',
                 'extras' => 'Las correcciones de errores respecto a los criterios acordados en la entrega no se cobran como funciones nuevas.',
             ],

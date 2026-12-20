@@ -107,7 +107,7 @@ const {superadminEmail,adminEmail} = JSON.parse(fs.readFileSync('tmp/browser-tes
         await save();
         await publicPage.reload();
         assert.equal(await publicPage.locator('.family').count(),3);
-        assert.equal(await publicPage.locator('.package').count(),13);
+        assert.equal(await publicPage.locator('.package').count(),14);
         assert.equal(await find('.family').count(),3);
         assert.deepEqual(errors,[]);
         console.log('Catalog editor permissions, mobile layout, CRUD, service links and public readback passed.');
