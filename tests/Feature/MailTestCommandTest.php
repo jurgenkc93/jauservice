@@ -1,0 +1,101 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Mail;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\Transport\TransportInterface;
+use Tests\TestCase;
+
+class MailTestCommandTest extends TestCase
+{
+    private ArrayTransport $outbox;
+
+    private string $output;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config([
+            'mail.default' => 'smtp',
+            'mail.mailers.smtp' => [
+                'transport' => 'smtp', 'host' => 'smtp.example.test', 'port' => 587,
+                'scheme' => 'smtp', 'require_tls' => true,
+                'username' => 'private-account', 'password' => 'test-only-secret',
+            ],
+            'mail.from' => ['address' => 'office@example.test', 'name' => 'Equipo'],
+        ]);
+        $this->outbox = new ArrayTransport;
+        Mail::mailer('smtp')->setSymfonyTransport($this->outbox);
+    }
+
+    public function test_command_uses_the_requested_recipient_and_global_sender(): void
+    {
+        $this->assertSame(0, $this->runDiagnostic());
+        foreach (['smtp.example.test', '587', 'smtp (STARTTLS)', 'office@example.test', 'aceptó'] as $expected) {
+            $this->assertStringContainsString($expected, $this->output);
+        }
+        $message = $this->outbox->messages()->sole()->getOriginalMessage();
+        $this->assertSame('office@example.test', $message->getFrom()[0]->getAddress());
+        $this->assertSame('Equipo', $message->getFrom()[0]->getName());
+        $this->assertSame('recipient@example.test', $message->getTo()[0]->getAddress());
+        $this->assertSame('Prueba de correo de JauService', $message->getSubject());
+    }
+
+    public function test_command_rejects_invalid_recipient_and_settings_before_delivery(): void
+    {
+        $this->assertSame(2, $this->runDiagnostic('invalid'));
+        $this->assertSame(2, $this->runDiagnostic("a@example.test\r\nBcc: b@example.test"));
+        foreach ([
+            'mail.default' => 'log', 'mail.mailers.smtp.password' => '',
+            'mail.mailers.smtp.username' => null, 'mail.mailers.smtp.scheme' => 'smtps',
+            'mail.mailers.smtp.port' => 12345, 'mail.from.address' => 'invalid',
+            'mail.mailers.smtp.host' => 'smtp://private-account:test-only-secret@local',
+            'mail.mailers.smtp.url' => 'smtp://private-account:test-only-secret@local',
+        ] as $key => $value) {
+            $original = config($key);
+            config([$key => $value]);
+            $this->assertSame(2, $this->runDiagnostic(), $key);
+            config([$key => $original]);
+        }
+        $this->assertCount(0, $this->outbox->messages());
+    }
+
+    public static function errors(): array
+    {
+        return [
+            [535, 'Failed to authenticate on SMTP server', 3, 'autenticación'],
+            [0, 'Unable to connect with STARTTLS', 4, 'conexión'],
+            [530, 'Must issue a STARTTLS command first', 4, 'conexión'],
+            [553, 'Relaying disallowed', 5, 'Remitente rechazado'],
+            [550, 'Sender address rejected', 5, 'Remitente rechazado'],
+            [550, 'User unknown', 1, 'destinatario'],
+            [553, 'Recipient address rejected', 1, 'destinatario'],
+        ];
+    }
+
+    #[DataProvider('errors')]
+    public function test_failures_have_distinct_codes_without_leaking_details(int $code, string $reason, int $exit, string $summary): void
+    {
+        $transport = $this->mock(TransportInterface::class);
+        $transport->shouldReceive('send')->once()->andThrow(
+            new TransportException($reason.' private-account test-only-secret', $code)
+        );
+        Mail::mailer('smtp')->setSymfonyTransport($transport);
+        $this->assertSame($exit, $this->runDiagnostic());
+        $this->assertStringContainsString($summary, $this->output);
+    }
+
+    private function runDiagnostic(string $to = 'recipient@example.test'): int
+    {
+        $code = Artisan::call('mail:test', ['destinatario' => $to]);
+        $this->output = Artisan::output();
+        $this->assertStringNotContainsString('private-account', $this->output);
+        $this->assertStringNotContainsString('test-only-secret', $this->output);
+
+        return $code;
+    }
+}

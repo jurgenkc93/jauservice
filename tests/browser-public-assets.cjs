@@ -7,6 +7,8 @@ const base='http://127.0.0.1:18080';
     const browser=await chromium.launch({executablePath:process.env.TEST_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
     try{
         const context=await browser.newContext(),page=await context.newPage();page.setDefaultTimeout(15000);
+        // Keep the login check independent of the external font service.
+        await page.route('https://fonts.googleapis.com/**', route => route.abort());
         const errors=[],failed=[],batches=[],telemetryFailures=[];let injecting=false;
         page.on('pageerror',e=>{if(!injecting)errors.push(e.message);});
         page.on('response',r=>{if(!injecting&&r.url().startsWith(base)&&/\/(js|css|vendor|img)\//.test(r.url())&&r.status()>=400)failed.push([r.status(),r.url()]);});
@@ -15,7 +17,8 @@ const base='http://127.0.0.1:18080';
         for(const route of ['/','/inicio','/familia','/negocios','/movimientos','/tareas']){
             await page.goto(base+route);
             assert.equal(new URL(page.url()).pathname,'/');
-            assert.equal(await page.locator('a[href*="/login"],form,#app').count(),0);
+            assert.equal(await page.locator('a[href*="/login"],form:not(#formulario-proyecto),#app').count(),0);
+            assert.equal(await page.locator('#contacto form[method="post"][action$="/contacto"]').count(),1);
             assert.equal(await page.locator('#headline').count(),1);
         }
         await page.goto(base+'/login');await page.waitForFunction(()=>!!window.JauFamily&&!!window.JauTelemetry);

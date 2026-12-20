@@ -114,7 +114,8 @@ class PublicHomeTest extends TestCase
         $this->assertStringContainsString('Me interesa Express Plus de Páginas Estáticas. Modalidad: Con publicación inicial.', $html);
         $this->assertStringContainsString('Me interesa Miniapp web de Sitios Editables.', $html);
         $this->assertStringContainsString('Quiero solicitar una llamada gratuita para el Brief inicial.', $html);
-        $this->assertStringContainsString("Me interesa el Desarrollo a medida y quiero contarles mi proyecto.\n\nProblema que quiero resolver", $html);
+        $this->assertSame(2, substr_count($html, 'href="#contacto">Cuéntame tu proyecto'));
+        $this->assertStringContainsString('id="formulario-proyecto"', $html);
     }
 
     public function test_guests_return_to_home_except_on_explicit_access_and_invitation_links(): void

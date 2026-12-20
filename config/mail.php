@@ -1,5 +1,26 @@
 <?php
 
+// Empty placeholders in .env.example must not mask Laravel's MAIL_* settings.
+$zoho = array_filter([
+    'mailer' => env('ZOHO_MAILER'),
+    'scheme' => env('ZOHO_SCHEME'),
+    'host' => env('ZOHO_HOST'),
+    'port' => env('ZOHO_PORT'),
+    'username' => env('ZOHO_USERNAME'),
+    'password' => env('ZOHO_PASSWORD'),
+], 'filled');
+
+$fromAddress = env('ZOHO_FROM_ADDRESS');
+$fromName = env('ZOHO_FROM_NAME');
+$port = $zoho['port'] ?? env('MAIL_PORT', 2525);
+$scheme = strtolower(trim((string) ($zoho['scheme'] ?? env('MAIL_SCHEME'))));
+$scheme = match ($scheme) {
+    '', 'smtp', 'tls' => (string) $port === '465' ? 'smtps' : 'smtp',
+    'starttls' => 'smtp',
+    'ssl' => 'smtps',
+    default => $scheme,
+};
+
 return [
 
     /*
@@ -14,7 +35,7 @@ return [
     |
     */
 
-    'default' => env('MAIL_MAILER', 'log'),
+    'default' => $zoho['mailer'] ?? (env('MAIL_MAILER') ?: 'log'),
 
     /*
     |--------------------------------------------------------------------------
@@ -39,13 +60,15 @@ return [
 
         'smtp' => [
             'transport' => 'smtp',
-            'scheme' => env('MAIL_SCHEME'),
-            'url' => env('MAIL_URL'),
-            'host' => env('MAIL_HOST', '127.0.0.1'),
-            'port' => env('MAIL_PORT', 2525),
-            'username' => env('MAIL_USERNAME'),
-            'password' => env('MAIL_PASSWORD'),
-            'timeout' => null,
+            'scheme' => $scheme,
+            // A legacy DSN would override explicitly supplied Zoho credentials.
+            'url' => $zoho ? null : (env('MAIL_URL') ?: null),
+            'host' => $zoho['host'] ?? env('MAIL_HOST', $zoho ? null : '127.0.0.1'),
+            'port' => $port,
+            'username' => $zoho['username'] ?? env('MAIL_USERNAME'),
+            'password' => $zoho['password'] ?? env('MAIL_PASSWORD'),
+            'require_tls' => $zoho !== [] || in_array((string) $port, ['587', '465'], true),
+            'timeout' => 15,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
@@ -111,8 +134,8 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+        'address' => filled($fromAddress) ? $fromAddress : env('MAIL_FROM_ADDRESS', 'hello@example.com'),
+        'name' => filled($fromName) ? $fromName : env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
 ];

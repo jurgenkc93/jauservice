@@ -13,8 +13,10 @@ use App\Http\Controllers\WorkspaceTaskController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ClientJobController;
+use App\Http\Controllers\ProjectContactController;
 
 Route::get('/', [CatalogController::class, 'home'])->name('public.home');
+Route::post('/contacto', ProjectContactController::class)->name('public.contact');
 
 Route::get('/cotizacion/{token}', [ClientJobController::class, 'published'])
     ->where('token', '[a-f0-9]{64}')->name('quotes.public');

@@ -109,7 +109,7 @@
                 <h1 id="headline">¿Qué necesitas<br> que haga tu <em>sitio o sistema?</em></h1>
                 <div class="actions">
                     <a class="btn primary" href="#paquetes" data-all>Explorar paquetes <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
-                    <a class="text-link" href="{{ $contactUrl($general) }}" target="_blank" rel="noopener noreferrer">Cuéntame tu proyecto <svg aria-hidden="true"><use href="#out"/></svg></a>
+                    <a class="text-link" href="#contacto">Cuéntame tu proyecto <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
                 </div>
             </div>
             <img src="{{ asset('img/software.svg') }}" width="620" height="500" fetchpriority="high" alt="">
@@ -213,11 +213,42 @@
         <div>
             <p class="eyebrow"><i></i>Contacto</p>
             <h2 id="contact-title">Cuéntame tu proyecto</h2>
-            <p class="lead">¿Qué problema quieres resolver? ¿Quién usará el sistema? ¿Qué fecha tienes en mente?</p>
+            <p class="lead">¿Qué problema quieres resolver? ¿Quién usará el sitio o sistema? Si tienes una fecha en mente, cuéntanos cuándo lo necesitas.</p>
         </div>
+        <form id="formulario-proyecto" class="project-form" method="post" action="{{ route('public.contact') }}" aria-labelledby="contact-title">
+            @csrf
+            @if (session('projectSent'))
+                <p class="form-success" role="status">¡Mensaje enviado! Gracias por contarnos tu proyecto. Te responderemos por correo.</p>
+            @endif
+            @error('delivery', 'project')
+                <p class="form-error" role="alert">{{ $message }}</p>
+            @enderror
+            <div>
+                <label for="project-name">Tu nombre</label>
+                <input id="project-name" name="name" autocomplete="name" required maxlength="100"
+                       value="{{ $errors->project->any() ? old('name') : '' }}"
+                       @error('name', 'project') aria-invalid="true" aria-describedby="project-name-error" @enderror>
+                @error('name', 'project')<p class="field-error" id="project-name-error">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label for="project-email">Correo electrónico</label>
+                <input id="project-email" type="email" name="email" autocomplete="email" required maxlength="254"
+                       value="{{ $errors->project->any() ? old('email') : '' }}"
+                       @error('email', 'project') aria-invalid="true" aria-describedby="project-email-error" @enderror>
+                @error('email', 'project')<p class="field-error" id="project-email-error">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label for="project-message">¿Qué necesitas?</label>
+                <textarea id="project-message" name="message" rows="5" required maxlength="3000"
+                          placeholder="Por ejemplo, quiero que mis clientes puedan consultar el estado de sus pedidos."
+                          @error('message', 'project') aria-invalid="true" aria-describedby="project-message-error" @enderror>{{ $errors->project->any() ? old('message') : '' }}</textarea>
+                @error('message', 'project')<p class="field-error" id="project-message-error">{{ $message }}</p>@enderror
+            </div>
+            <button class="btn primary" type="submit"><span>Enviar mensaje</span> <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </form>
         <div class="business-contact">
-            <p>WhatsApp empresarial</p>
-            <a class="btn primary" href="{{ $contactUrl($general) }}" target="_blank" rel="noopener noreferrer">
+            <p>¿Prefieres WhatsApp?</p>
+            <a class="text-link" href="{{ $contactUrl($general) }}" target="_blank" rel="noopener noreferrer">
                 +{{ substr($number, 0, 2) }} {{ substr($number, 2, 3) }} {{ substr($number, 5, 3) }} {{ substr($number, 8) }}
                 <svg aria-hidden="true"><use href="#out"/></svg>
             </a>

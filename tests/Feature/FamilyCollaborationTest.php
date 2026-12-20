@@ -2,14 +2,92 @@
 
 namespace Tests\Feature;
 
+use App\Mail\FamilyInvitation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Monolog\Handler\TestHandler;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\Transport\TransportInterface;
 use Tests\TestCase;
 
 class FamilyCollaborationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['mail.default' => 'array']);
+    }
+
+    public function test_invitation_goes_only_to_the_invitee_with_the_generated_link(): void
+    {
+        config(['mail.default' => 'smtp']);
+        Mail::fake();
+        $this->register('owner@example.com');
+        $tree = DB::table('family_trees')->first();
+        $endpoint = '/api/trees/'.$tree->id.'/invitations';
+        $this->postJson($endpoint, ['email' => 'invalid'])->assertUnprocessable();
+        Mail::assertNothingSent();
+
+        $url = $this->postJson($endpoint, ['email' => 'Invited@example.com'])
+            ->assertCreated()->assertJsonPath('emailSent', true)->json('url');
+
+        Mail::assertSentCount(1);
+        Mail::assertNothingQueued();
+        Mail::assertSent(FamilyInvitation::class, function (FamilyInvitation $mail) use ($url, $tree) {
+            $mail->assertHasSubject('Invitación al árbol familiar');
+            $mail->assertSeeInText($tree->name);
+            $mail->assertSeeInText('invited@example.com');
+            $mail->assertSeeInText($url);
+            $mail->assertSeeInText('7 días');
+
+            return $mail->hasTo('invited@example.com') && count($mail->to) === 1
+                && ! $mail->cc && ! $mail->bcc;
+        });
+    }
+
+    public function test_local_log_mode_keeps_the_link_out_of_email_logs(): void
+    {
+        config(['mail.default' => 'log']);
+        Mail::fake();
+        $this->register('owner@example.com');
+        $tree = DB::table('family_trees')->first();
+        $this->postJson('/api/trees/'.$tree->id.'/invitations', ['email' => 'invited@example.com'])
+            ->assertCreated()->assertJsonPath('emailSent', false)->assertJsonStructure(['url']);
+        Mail::assertNothingSent();
+    }
+
+    public function test_smtp_failure_preserves_the_link_without_exposing_transport_details(): void
+    {
+        config([
+            'audit.enabled' => true,
+            'mail.default' => 'smtp',
+            'mail.mailers.smtp' => [
+                'transport' => 'smtp', 'host' => 'smtp.example.test', 'port' => 587,
+            ],
+            'mail.from' => ['address' => 'office@example.test', 'name' => 'Equipo'],
+        ]);
+        $transport = $this->mock(TransportInterface::class);
+        $transport->shouldReceive('send')->once()->andThrow(new TransportException('535 private-test-secret'));
+        Mail::mailer('smtp')->setSymfonyTransport($transport);
+        $audit = new TestHandler;
+        Log::channel('audit')->pushHandler($audit);
+        $this->register('owner@example.com');
+        $tree = DB::table('family_trees')->first();
+        $response = $this->postJson('/api/trees/'.$tree->id.'/invitations', ['email' => 'invited@example.com'])
+            ->assertCreated()->assertJsonPath('emailSent', false)->assertDontSee('private-test-secret');
+        $token = basename($response->json('url'));
+        $this->assertDatabaseHas('family_invitations', ['token_hash' => hash('sha256', $token)]);
+        $this->assertTrue($audit->hasWarning('family.invitation.delivery_failed'));
+        $logs = json_encode($audit->getRecords(), JSON_THROW_ON_ERROR);
+        $this->assertStringNotContainsString('private-test-secret', $logs);
+        $this->assertStringNotContainsString($token, $logs);
+    }
+
     private function register(string $email,string $name='Usuario'): User
     {
         $this->postJson('/api/register',['name'=>$name,'email'=>$email,'password'=>'MiClaveSegura2026','password_confirmation'=>'MiClaveSegura2026'])->assertCreated();

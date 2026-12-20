@@ -19,7 +19,7 @@ $settings = [
     'DB_HOST'=>getenv('TEST_DB_HOST') ?: '127.0.0.1', 'DB_PORT'=>getenv('TEST_DB_PORT') ?: '3306',
     'DB_USERNAME'=>getenv('TEST_DB_USERNAME') ?: 'jauservice_test', 'DB_PASSWORD'=>getenv('TEST_DB_PASSWORD') ?: '',
     'SESSION_DRIVER'=>'database', 'SESSION_COOKIE'=>'jauservice_browser_test', 'SESSION_SECURE_COOKIE'=>'false',
-    'CACHE_STORE'=>'database', 'CACHE_PREFIX'=>'browser-'.bin2hex(random_bytes(8)), 'MAIL_MAILER'=>'array', 'BCRYPT_ROUNDS'=>'4', 'QUEUE_CONNECTION'=>'sync',
+    'CACHE_STORE'=>'database', 'CACHE_PREFIX'=>'browser-'.bin2hex(random_bytes(8)), 'MAIL_MAILER'=>'array', 'ZOHO_MAILER'=>'array', 'BCRYPT_ROUNDS'=>'4', 'QUEUE_CONNECTION'=>'sync',
     'FAMILY_STORAGE_PATH'=>$directory.'/files', 'BUSINESS_STORAGE_PATH'=>$directory.'/business-images',
     'PORTFOLIO_STORAGE_PATH'=>$directory.'/portfolio',
     'CATALOG_STORAGE_PATH'=>$directory.'/catalog',

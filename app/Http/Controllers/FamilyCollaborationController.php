@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\FamilyInvitation;
 use App\Models\User;
 use App\Support\FamilyAccess;
 use App\Support\FamilyPeople;
@@ -120,9 +121,24 @@ class FamilyCollaborationController extends Controller
         }
         $token=Str::random(64);$url=url('/invitaciones/'.$token);
         DB::table('family_invitations')->insert(['tree_id'=>$id,'created_by'=>$r->user()->id,'email'=>$email,'person_id'=>$d['personId']??null,'token_hash'=>hash('sha256',$token),'expires_at'=>now()->addDays(7),'created_at'=>now(),'updated_at'=>now()]);
-        $sent=!in_array(config('mail.default'),['log','array']);
-        if($sent){try{Mail::raw("Te invitan a colaborar en {$tree->name}. Inicia sesión con {$email} y acepta aquí: {$url}\nEl enlace vence en 7 días.",fn($m)=>$m->to($email)->subject('Invitación al árbol familiar'));}catch(\Throwable $e){$sent=false;Audit::write('family.invitation.delivery_failed',['tree_id'=>$id,'exception_type'=>$e::class],'warning');}}
-        return response()->json(['url'=>$url,'emailSent'=>$sent,'message'=>$sent?'Invitación enviada.':'Invitación creada. Copia el enlace y compártelo con esta persona; el envío de correo no está configurado o no estuvo disponible.'],201);
+        $sent = false;
+        if (! in_array(config('mail.default'), ['log', 'array'], true)) {
+            try {
+                Mail::to($email)->send(new FamilyInvitation($tree->name, $email, $url));
+                $sent = true;
+            } catch (\Throwable $e) {
+                Audit::write('family.invitation.delivery_failed', [
+                    'tree_id' => $id,
+                    'exception_type' => $e::class,
+                ], 'warning');
+            }
+        }
+
+        return response()->json([
+            'url' => $url,
+            'emailSent' => $sent,
+            'message' => $sent ? 'Invitación enviada.' : 'Invitación creada. Copia el enlace y compártelo con esta persona. El envío de correo no está configurado o no estuvo disponible.',
+        ], 201);
     }
     public function accept(Request $r,string $token)
     {

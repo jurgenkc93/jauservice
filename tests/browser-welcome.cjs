@@ -55,6 +55,10 @@ const catalog = {
                     assert.deepEqual(await item.locator('[data-price]:visible').allTextContents(),prices);
                     assert.deepEqual(await item.locator('.deadline b:visible').allTextContents(),term ? [term] : []);
                     const links = await item.locator('a[target="_blank"]').all();
+                    if (id === 'desarrollo') {
+                        assert.equal(await item.locator('.package-contact').getAttribute('href'), '#contacto');
+                        continue;
+                    }
                     assert.equal(links.length, prices.length);
                     for (const [i, link] of links.entries()) {
                         const message = await whatsapp(link);
@@ -136,11 +140,33 @@ const catalog = {
             await card('desarrollo').locator('.step-copy a').click();
             await page.waitForURL('**/#etapa-plataforma');
             assert.ok(await card('plataforma').isVisible());
+            await card('desarrollo').locator('.package-contact').click();
+            await page.waitForURL('**/#contacto');
+            assert.ok(await find('#formulario-proyecto').isVisible());
+            assert.equal(await find('.hero .text-link').getAttribute('href'), '#contacto');
+            await find('#project-name').focus();
+            await page.keyboard.press('Tab');
+            assert.ok(await find('#project-email').evaluate(el=>el === document.activeElement));
+            await page.keyboard.press('Tab');
+            assert.ok(await find('#project-message').evaluate(el=>el === document.activeElement));
+            await checkWidth();
             await find('#sistemas .show-all').click();
             await checkWidth();
             assert.equal(await find('a[href*="/login"]').count(),0);
         }
         assert.ok(requests.every(url => url.startsWith(base+'/') && !url.includes('/api/') && !url.includes('/login')));
+        // The disposable server uses the array mailer. No message leaves this test.
+        const checkContact = async view => {
+            await view.locator('#project-name').fill('María Cruz');
+            await view.locator('#project-email').fill('maria@example.test');
+            await view.locator('#project-message').fill('Quiero mostrar mis productos.');
+            await view.locator('#formulario-proyecto button').click();
+            await view.waitForURL('**/#formulario-proyecto');
+            assert.match(await view.locator('#formulario-proyecto [role=alert]').innerText(), /No pudimos enviar/);
+            assert.equal(await view.locator('#project-message').inputValue(), 'Quiero mostrar mis productos.');
+            assert.ok(await view.locator('#formulario-proyecto button').isEnabled());
+        };
+        await checkContact(page);
         const plain = await browser.newPage({javaScriptEnabled:false,viewport:{width:360,height:800}});
         await plain.goto(base+'/');
         assert.equal(await plain.locator('.family:visible').count(),3);
@@ -150,6 +176,8 @@ const catalog = {
         assert.equal(await plain.locator('details[open]').count(),1);
         await whatsapp(plain.locator('.talk'));
         await whatsapp(plain.locator('#informacion .package-contact').first());
+        assert.equal(await plain.locator('#formulario-proyecto [required]').count(),3);
+        await checkContact(plain);
         await plain.close();
 
         const {adminEmail} = JSON.parse(fs.readFileSync('tmp/browser-test-accounts.json','utf8'));

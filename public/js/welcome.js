@@ -2,6 +2,20 @@
     'use strict';
     const all = selector => Array.from(document.querySelectorAll(selector));
     const families = all('.family');
+    const projectForm = document.querySelector('#formulario-proyecto');
+    if (projectForm) {
+        const button = projectForm.querySelector('button[type="submit"]');
+        const label = button.querySelector('span');
+        const idleText = label.textContent;
+        projectForm.addEventListener('submit', () => {
+            button.disabled = true;
+            label.textContent = 'Enviando…';
+        });
+        window.addEventListener('pageshow', () => {
+            button.disabled = false;
+            label.textContent = idleText;
+        });
+    }
 
     function filter(family) {
         for (const section of families) section.hidden = !!family && family !== section.id;

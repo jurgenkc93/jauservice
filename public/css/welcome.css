@@ -143,11 +143,24 @@ summary:hover{color:var(--accent)}
 .service a:hover{text-decoration:underline}
 .groups .conditions{font-weight:600}
 .groups p{font-size:.93rem;line-height:1.5}
-.contact{display:grid;align-items:start;grid-template-columns:1fr 1fr;gap:8%}
+.contact{display:grid;align-items:start;grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr);grid-template-rows:auto 1fr;column-gap:7%}
 .contact h2{margin-top:20px}
-.business-contact{align-self:center;justify-self:center;text-align:center;background:var(--tint);border-radius:20px;padding:32px;width:100%}
-.business-contact p{font-weight:650;margin-bottom:16px}
-.business-contact .btn{font-size:1.2rem}
+.business-contact{border-top:1px solid var(--line);padding-top:22px;font-weight:650}
+.business-contact a{font-size:1.15rem;color:var(--blue)}
+.business-contact a:hover{text-decoration:underline}
+.project-form{grid-area:1/2/3/3;display:grid;gap:19px;border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,40px);background:white;box-shadow:0 14px 40px #13285509;scroll-margin-top:16px}
+.project-form label{display:block;font-weight:650;margin-bottom:7px}
+.project-form :is(input,textarea){display:block;width:100%;min-width:0;padding:12px 14px;border:1px solid #aab9d0;border-radius:10px;background:var(--paper);color:var(--ink);font:inherit}
+.project-form textarea{resize:vertical;min-height:108px}
+.project-form textarea::placeholder{color:var(--muted)}
+.project-form :is(input,textarea):focus{background:white;border-color:var(--blue)}
+.project-form button{display:flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;font-weight:670}
+.project-form button:disabled{cursor:wait;background:#3657b6}
+.project-form [aria-invalid]{border-color:#ad2531}
+.field-error,.form-error{color:#94212b}
+.field-error{font-size:.9rem;margin-top:6px}
+.form-error,.form-success{padding:14px;border-radius:10px;background:#fff1f0;font-weight:600}
+.form-success{color:#12604c;background:#e3f7ee}
 footer{padding:32px 0;border-top:1px solid var(--line);font-weight:600}
 @media(prefers-reduced-motion:no-preference){
     .arrive{animation:enter .42s ease-out backwards;animation-delay:calc(var(--index,0)*65ms)}
@@ -227,7 +240,10 @@ footer{padding:32px 0;border-top:1px solid var(--line);font-weight:600}
     .package-title{overflow-wrap:anywhere}
     .sistemas .terms{gap:16px}
     .package-contact{width:100%}
-    .contact{gap:30px}
+    .contact{gap:22px;grid-template-rows:auto}
+    .contact .lead{margin-bottom:0}
+    .project-form{grid-area:auto;gap:16px;grid-template-columns:minmax(0,1fr)}
+    .business-contact{text-align:center;border:0;padding:0}
     footer{font-size:.85rem}
     footer .brand{font-size:19px}
 }

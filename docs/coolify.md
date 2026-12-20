@@ -6,6 +6,49 @@ La opción preparada en este repositorio es ahora **Build Pack Dockerfile**: su 
 
 La aplicación usa la conexión predeterminada de `config/database.php`, elegida por las variables de Laravel. No hay condiciones por dominio ni cambios de código al desplegar. `DB_URL`, si se define, puede sobrescribir `DB_HOST`, credenciales y base: elimínala si vas a usar las variables individuales.
 
+## Correo con Zoho Mail
+
+En el recurso de la aplicación, vincula las ocho variables compartidas de Coolify con los mismos nombres y habilítalas en **tiempo de ejecución**. Conserva la contraseña de aplicación como secreto. Cada valor vacío o ausente usa la alternativa de Laravel de su fila.
+
+| Variable compartida | Alternativa | Valor esperado |
+| --- | --- | --- |
+| `ZOHO_MAILER` | `MAIL_MAILER` | `smtp` para ambos puertos |
+| `ZOHO_SCHEME` | `MAIL_SCHEME` | `smtp` con STARTTLS o `smtps` con TLS implícito |
+| `ZOHO_HOST` | `MAIL_HOST` | Servidor SMTP de la cuenta, sin protocolo ni credenciales |
+| `ZOHO_PORT` | `MAIL_PORT` | `587` con `smtp` o `465` con `smtps` |
+| `ZOHO_USERNAME` | `MAIL_USERNAME` | Usuario de la cuenta SMTP |
+| `ZOHO_PASSWORD` | `MAIL_PASSWORD` | Contraseña de aplicación |
+| `ZOHO_FROM_ADDRESS` | `MAIL_FROM_ADDRESS` | Dirección corporativa autorizada para esa cuenta |
+| `ZOHO_FROM_NAME` | `MAIL_FROM_NAME` | Nombre visible del remitente |
+
+Si se omite el esquema en ambas variables, el puerto 465 selecciona TLS implícito y el 587 exige STARTTLS. Los ajustes SMTP de Zoho tienen prioridad sobre una posible `MAIL_URL` antigua. El diagnóstico requiere las variables individuales. En local, con las variables de Zoho en blanco y `MAIL_MAILER=log`, las invitaciones generan un enlace para compartir a mano y evitan registrar el contenido del mensaje.
+
+El arranque habitual de producción reconstruye la caché de configuración. Después de cambiar las variables, vuelve a desplegar con ese mismo procedimiento. Evita imprimir la configuración completa o compartir el archivo de caché, que contiene secretos.
+
+### Comprobación después del despliegue
+
+1. Abre la terminal del contenedor en ejecución. Sustituye la dirección por una cuenta que controles. **Este comando envía un correo real** si supera las validaciones.
+
+   ```sh
+   php artisan mail:test destinatario@ejemplo.com
+   echo $?
+   ```
+
+2. Comprueba servidor, puerto, esquema y remitente. El código 0 indica que SMTP aceptó el mensaje. Verifica la recepción en la bandeja de entrada o en correo no deseado y revisa el remitente.
+3. Si falla, usa el código de salida para decidir qué revisar. El comando omite los detalles de autenticación y las respuestas completas del servidor.
+
+| Código | Resultado | Qué revisar |
+| --- | --- | --- |
+| 1 | Envío cancelado u otro rechazo | Destinatario y restricciones del servicio |
+| 2 | Entrada o configuración inválida | Dirección, variables vinculadas, esquema, puerto y caché |
+| 3 | Autenticación fallida | Usuario y contraseña de aplicación |
+| 4 | Conexión fallida | Servidor, salida de red, puerto y TLS |
+| 5 | Remitente rechazado | Dirección o alias autorizado por la cuenta |
+
+En la portada, **Cuéntame tu proyecto** envía un correo a `contacto@jauservice.com` con el remitente configurado. Al responder se utiliza el correo que el visitante proporcionó en el formulario (`Reply-To`). En modo `log` o `array`, o si el envío falla, el formulario conserva el texto y ofrece WhatsApp como alternativa. El límite es de cinco intentos válidos por minuto por dirección IP.
+
+Las invitaciones de Mi familia se envían de forma síncrona. Si el envío falla, el enlace sigue disponible para compartirlo manualmente. El destinatario debe iniciar sesión con el mismo correo y aceptar dentro de siete días. Las cotizaciones mantienen sus canales de WhatsApp y enlace compartido.
+
 ## Local: conservar SQLite
 
 El archivo efectivo comprobado en esta copia es `C:\xampp\htdocs\jauservice\database\database.sqlite`. Se obtuvo abriendo la conexión activa y consultando `PRAGMA database_list`; no solamente leyendo `.env`. El `.env` local no se cambia. `.env.example` conserva `DB_CONNECTION=sqlite`; sin `DB_DATABASE`, se usa `database/database.sqlite`.
