@@ -3,6 +3,7 @@
 // Public prices in MXN.
 return [
     'whatsapp' => '522721281028',
+    'project_form_enabled' => env('PROJECT_FORM_ENABLED', false),
     'groups' => [
         'setup' => 'Entrega e instalación',
         'maintenance' => 'Mantenimiento opcional',

@@ -115,7 +115,9 @@ class PublicHomeTest extends TestCase
         $this->assertStringContainsString('Me interesa Miniapp web de Sitios Editables.', $html);
         $this->assertStringContainsString('Quiero solicitar una llamada gratuita para el Brief inicial.', $html);
         $this->assertSame(2, substr_count($html, 'href="#contacto">Cuéntame tu proyecto'));
-        $this->assertStringContainsString('id="formulario-proyecto"', $html);
+        $this->assertStringNotContainsString('<form', $html);
+        $this->assertStringContainsString('+52 272 128 1028', $html);
+        $this->assertStringContainsString('Iniciar conversación en WhatsApp', $html);
     }
 
     public function test_guests_return_to_home_except_on_explicit_access_and_invitation_links(): void

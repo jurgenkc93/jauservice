@@ -17,8 +17,8 @@ const base='http://127.0.0.1:18080';
         for(const route of ['/','/inicio','/familia','/negocios','/movimientos','/tareas']){
             await page.goto(base+route);
             assert.equal(new URL(page.url()).pathname,'/');
-            assert.equal(await page.locator('a[href*="/login"],form:not(#formulario-proyecto),#app').count(),0);
-            assert.equal(await page.locator('#contacto form[method="post"][action$="/contacto"]').count(),1);
+            assert.equal(await page.locator('a[href*="/login"],form,#app').count(),0);
+            assert.equal(await page.locator('#contacto a[href^="https://wa.me/522721281028?"]').count(),1);
             assert.equal(await page.locator('#headline').count(),1);
         }
         await page.goto(base+'/login');await page.waitForFunction(()=>!!window.JauFamily&&!!window.JauTelemetry);

@@ -51,7 +51,7 @@ Para comprobar una entrega real después de validar la conexión, sigue estos pa
 | 4 | Conexión fallida | Servidor, salida de red, puerto y TLS |
 | 5 | Remitente rechazado | Dirección o alias autorizado por la cuenta |
 
-En la portada, **Cuéntame tu proyecto** envía un correo a `contacto@jauservice.com` con el remitente configurado. Al responder se utiliza el correo que el visitante proporcionó en el formulario (`Reply-To`). En modo `log` o `array`, o si el envío falla, el formulario conserva el texto y ofrece WhatsApp como alternativa. El límite es de cinco intentos válidos por minuto por dirección IP.
+Por defecto, **Cuéntame tu proyecto** muestra únicamente el número empresarial y el enlace a WhatsApp. El formulario y el envío por `POST /contacto` quedan desactivados. Para reactivarlos, configura `PROJECT_FORM_ENABLED=true`. El formulario envía los mensajes a `contacto@jauservice.com` y usa el correo del visitante como `Reply-To`. En modo `log` o `array`, o si el envío falla, conserva el texto y ofrece WhatsApp como alternativa. El límite es de cinco intentos válidos por minuto por dirección IP.
 
 Las invitaciones de Mi familia se envían de forma síncrona. Si el envío falla, el enlace sigue disponible para compartirlo manualmente. El destinatario debe iniciar sesión con el mismo correo y aceptar dentro de siete días. Las cotizaciones mantienen sus canales de WhatsApp y enlace compartido.
 

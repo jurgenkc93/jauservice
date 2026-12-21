@@ -16,6 +16,8 @@ class ProjectContactController extends Controller
 {
     public function __invoke(Request $request): RedirectResponse|JsonResponse
     {
+        abort_unless(config('catalog.project_form_enabled'), 404);
+
         $input = $request->only(['name', 'email', 'message']);
         $validator = validator($input, [
             'name' => ['required', 'string', 'max:100', 'not_regex:/[\r\n]/'],

@@ -149,6 +149,11 @@ summary:hover{color:var(--accent)}
 .groups p{font-size:.93rem;line-height:1.5}
 .contact{display:grid;align-items:start;grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr);grid-template-rows:auto 1fr;column-gap:7%}
 .contact h2{margin-top:20px}
+.whatsapp-only{align-items:center;grid-template-rows:auto}
+.whatsapp-contact{display:grid;gap:6px;justify-items:start;justify-self:center}
+.whatsapp-contact p{color:var(--muted);font-weight:650}
+.whatsapp-contact strong{font-size:clamp(1.65rem,2.8vw,2.4rem);letter-spacing:-.035em}
+.whatsapp-contact .btn{margin-top:12px}
 .business-contact{border-top:1px solid var(--line);padding-top:22px;font-weight:650}
 .business-contact a{font-size:1.15rem;color:var(--blue)}
 .business-contact a:hover{text-decoration:underline}
@@ -248,6 +253,7 @@ footer{padding:32px 0;border-top:1px solid var(--line);font-weight:600}
     .sistemas .terms{gap:16px}
     .package-contact{width:100%}
     .contact{gap:22px;grid-template-rows:auto}
+    .whatsapp-contact{justify-self:start}
     .contact .lead{margin-bottom:0}
     .project-form{grid-area:auto;gap:16px;grid-template-columns:minmax(0,1fr)}
     .business-contact{text-align:center;border:0;padding:0}

@@ -115,7 +115,7 @@ class CatalogEditorTest extends TestCase
         DB::table('catalog_packages')->update(['is_visible' => false]);
         $this->get('/')->assertOk()->assertDontSee('data-package=', false)->assertDontSee('data-family=', false)
             ->assertDontSee('Filtrar paquetes')->assertSee('Escríbenos para consultar los servicios disponibles.')
-            ->assertSee('id="formulario-proyecto"', false);
+            ->assertSee('Iniciar conversación en WhatsApp')->assertDontSee('id="formulario-proyecto"', false);
     }
 
     public function test_invalid_values_and_removal_of_services_in_use_leave_the_catalog_intact(): void

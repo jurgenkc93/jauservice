@@ -30,6 +30,7 @@ class ProjectContactTest extends TestCase
         Storage::fake('catalog');
         $this->seed(ServiceCatalogSeeder::class);
         config([
+            'catalog.project_form_enabled' => true,
             'mail.default' => 'smtp',
             'mail.from' => ['address' => 'office@example.test', 'name' => 'Equipo'],
             'mail.mailers.smtp' => [
@@ -37,6 +38,15 @@ class ProjectContactTest extends TestCase
                 'scheme' => 'smtp', 'username' => 'test-user', 'password' => 'test-only',
             ],
         ]);
+    }
+
+    public function test_disabled_project_form_does_not_accept_direct_submissions(): void
+    {
+        config(['catalog.project_form_enabled' => false]);
+        Mail::fake();
+        $this->postJson('/contacto', self::INQUIRY)->assertNotFound();
+        Mail::assertNothingSent();
+        Mail::assertNothingQueued();
     }
 
     public function test_guest_can_send_a_project_to_only_the_corporate_inbox(): void
