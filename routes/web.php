@@ -14,9 +14,29 @@ use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ClientJobController;
 use App\Http\Controllers\ProjectContactController;
+use App\Http\Controllers\ExampleSiteController;
 
 Route::get('/', [CatalogController::class, 'home'])->name('public.home');
 Route::post('/contacto', ProjectContactController::class)->name('public.contact');
+
+Route::controller(ExampleSiteController::class)->name('examples.')->group(function () {
+    Route::get('/ejemplos/{slug}/portada', 'cover')->name('cover');
+    Route::get('/ejemplos/{slug}/fotos/{photo}', 'photo')->name('photo');
+    Route::get('/ejemplos/{slug}/{page?}', 'show')->name('show');
+    Route::prefix('administracion/sitios-de-ejemplo')->middleware(['auth', 'admin'])->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/nuevo', 'editor')->name('create');
+        Route::post('/', 'save')->name('store');
+        Route::post('/vista-previa/{site?}', 'previewChanges')->whereNumber('site')->name('preview-changes');
+        Route::get('/{site}/editar', 'editor')->whereNumber('site')->name('edit');
+        Route::get('/{site}/vista-previa/{page?}', 'preview')->whereNumber('site')->name('preview');
+        Route::get('/{site}/fotos/{photo}', 'previewPhoto')->whereNumber('site')->name('preview-photo');
+        Route::get('/{site}/portada', 'previewCover')->whereNumber('site')->name('preview-cover');
+        Route::put('/{site}', 'save')->whereNumber('site')->name('update');
+        Route::delete('/{site}', 'destroy')->whereNumber('site')->name('destroy');
+        Route::post('/{site}/restaurar', 'restore')->whereNumber('site')->name('restore');
+    });
+});
 
 Route::get('/cotizacion/{token}', [ClientJobController::class, 'published'])
     ->where('token', '[a-f0-9]{64}')->name('quotes.public');

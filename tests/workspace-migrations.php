@@ -71,6 +71,14 @@ try{
     runMigration('db:seed',['--class'=>'ServiceCatalogSeeder']);
     check(DB::table('catalog_packages')->count()===14,'Missing initial packages.');
     check((int)DB::table('catalog_state')->value('seed_version')===1,'Catalog update was not recorded.');
+    check(Schema::hasTable('example_sites') && !DB::table('example_sites')->exists(),'Demo migration must not load samples.');
+    check(Schema::hasColumn('example_sites','options'),'Missing example options.');
+    runMigration('migrate:rollback',['--step'=>1]);
+    check(Schema::hasTable('example_sites') && !Schema::hasColumn('example_sites','options'),'Example options rollback failed.');
+    runMigration('migrate:rollback',['--step'=>1]);
+    check(!Schema::hasTable('example_sites') && Schema::hasColumn('catalog_packages','is_visible'),'Demo rollback failed.');
+    runMigration('migrate:rollback',['--step'=>1]);
+    check(!Schema::hasColumn('catalog_packages','is_visible'),'Visibility rollback failed.');
     runMigration('migrate:rollback',['--step'=>1]);
     check(!Schema::hasColumn('catalog_state','seed_version')&&!Schema::hasColumn('catalog_packages','position'),'Catalog version rollback failed.');
     check(DB::table('catalog_packages')->count()===14,'Catalog version rollback removed packages.');

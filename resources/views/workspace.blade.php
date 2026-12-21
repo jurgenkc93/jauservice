@@ -19,6 +19,7 @@
 @if(auth()->user()?->isAdmin())
 <div class="nav-label">ADMINISTRACIÓN</div><a href="{{ url('/usuarios') }}" data-page="usuarios"><span>♙</span> Usuarios</a>
 <a href="{{ route('portfolio.edit') }}" data-page="portafolio"><span>▤</span> Portafolio</a>
+<a href="{{ route('examples.index') }}" data-page="ejemplos"><span>▧</span> Sitios de ejemplo</a>
 @can('manage-quotes')
 <a href="{{ route('jobs.index') }}" data-page="clientes"><span>◩</span> Clientes y trabajos</a>
 @endcan

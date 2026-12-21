@@ -29,6 +29,12 @@ return [
     */
 
     'disks' => [
+        'examples' => [
+            'driver' => 'local',
+            'root' => env('EXAMPLES_STORAGE_PATH', storage_path('app/private/examples')),
+            'visibility' => 'private',
+            'throw' => true,
+        ],
         'catalog' => [
             'driver' => 'local',
             'root' => env('CATALOG_STORAGE_PATH', storage_path('app/private/catalog')),

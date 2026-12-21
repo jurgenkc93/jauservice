@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),publicRoot=path.join(root,'public');
-const blade=['workspace','welcome','portfolio/page','portfolio/gate'].map(view=>fs.readFileSync(path.join(root,'resources/views',view+'.blade.php'),'utf8')).join('\n');
+const blade=['workspace','welcome','portfolio/page','portfolio/gate','examples/layout','examples/page'].map(view=>fs.readFileSync(path.join(root,'resources/views',view+'.blade.php'),'utf8')).join('\n');
 const files=new Set(),external=new Set();
 function visit(relative,from='Blade'){
     const normalized=path.posix.normalize(relative.replaceAll('\\','/')).replace(/^\//,'');

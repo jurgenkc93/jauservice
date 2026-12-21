@@ -1,0 +1,64 @@
+@font-face{font-family:DM;src:url(../fonts/dm-sans-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Fraunces;src:url(../fonts/fraunces-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box;min-width:0}
+body,h1,h2,p{margin:0}
+body{--paper:#fafafa;--heading:DM,Arial,sans-serif;--radius:12px;background:var(--paper);color:#1e2530;font:17px/1.6 DM,Arial,sans-serif;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.wrap{width:min(1160px,88%);margin:auto}
+header,.hero{background:var(--base);color:var(--on-base)}
+header .wrap,footer,nav,.links,.brand,.cta{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+header .wrap,footer{justify-content:space-between;padding:26px 0}
+header .wrap{border-bottom:1px solid color-mix(in srgb,currentColor 23%,transparent)}
+nav{gap:12px 26px;font-size:.89rem;font-weight:600}
+nav a:hover{text-decoration:underline;text-underline-offset:6px}
+.brand{gap:12px;font:750 1.4rem/1.1 var(--heading);letter-spacing:-.04em;flex-wrap:nowrap}
+.brand span{background:var(--accent);flex:0 0 25px;height:25px;border-radius:50% 50% 50% 0}
+section .wrap{display:grid;grid-template-columns:2fr 3fr;align-items:start;gap:26px 7%;padding:clamp(52px,6vw,96px) 0}
+.hero .wrap{grid-template-columns:1.1fr 1fr;align-items:center;gap:40px 5%}
+.eyebrow,.number{font-size:.78rem;text-transform:uppercase;letter-spacing:.14em;font-weight:800}
+.eyebrow:before{content:"";display:inline-block;width:30px;border-top:4px solid var(--accent);margin-right:10px;vertical-align:middle}
+h1,h2{font-family:var(--heading);line-height:1.02;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(2.65rem,5.4vw,5rem);margin:20px 0 30px}
+h2{font-size:clamp(2.2rem,4vw,3.9rem);margin-top:14px}
+.hero h2{font:700 1.04rem DM,Arial,sans-serif;letter-spacing:0;margin-bottom:7px}
+.copy{white-space:pre-line;max-width:52ch}
+.cta{display:inline-flex;border-radius:var(--radius);padding:14px 22px;background:var(--accent);color:var(--on-accent);line-height:1.25;font-weight:750;font-size:1rem;max-width:100%;gap:12px}
+.cta:hover{box-shadow:0 0 0 2px currentColor inset}
+.intro .cta{margin-top:27px}
+.visual>*{width:100%;display:block}
+.visual img,.gallery{width:100%;border-radius:var(--radius)}
+.visual img{max-height:530px;object-fit:cover}
+.gallery{margin-bottom:22px}
+.detail+.detail{border-top:1px solid #1e253025}
+.content{font-size:clamp(1.12rem,1.7vw,1.35rem)}
+.content p+p{border-top:1px solid color-mix(in srgb,currentColor 24%,transparent);margin-top:18px;padding-top:18px}
+.detail.contact{background:var(--accent);color:var(--on-accent)}
+.links{grid-column:2;gap:12px}
+.hero .links{grid-column:1/-1}
+.detail .cta{background:var(--base);color:var(--on-base)}
+.cta small{font-weight:500}
+.simulation{display:none;flex-basis:100%;font-weight:600;padding-block:10px}
+.simulation:target{display:block}
+footer{font-size:.95rem}
+.electric{--radius:4px}
+.electric .brand span{clip-path:polygon(60% 0,100% 0,66% 39%,96% 39%,15% 100%,39% 55%,9% 55%);border-radius:0;height:34px}
+.electric h1,.language h1{font-weight:850}
+.ledger,.portrait{--heading:Fraunces,Georgia,serif;--paper:#faf7ef;--radius:2px}
+.ledger h1,.ledger h2,.portrait h1,.portrait h2{font-weight:450}
+.ledger .brand span{border-radius:50% 0}
+.portrait .brand span{border-radius:50%;box-shadow:0 0 0 3px var(--base) inset,0 0 0 1px var(--accent)}
+.portrait .visual img{width:96%;aspect-ratio:3/2;box-shadow:12px 12px 0 var(--base),13px 13px 0 var(--accent)}
+.language{--radius:36px;--paper:#fffaf1}
+.language .brand span{transform:rotate(-10deg)}
+.language .visual img{border-radius:36px}
+@media(max-width:760px){
+    body{font-size:16px}
+    header .wrap,footer{gap:17px;padding:20px 0}
+    nav{font-size:.8rem;gap:6px 16px}
+    section .wrap,.hero .wrap{grid-template-columns:1fr;gap:26px;padding:42px 0}
+    .links{grid-column:1}
+    .visual{width:min(100%,390px);margin:auto}
+    .visual svg{max-height:290px}
+    .cta{padding:13px 18px}
+}

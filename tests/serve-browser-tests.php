@@ -23,6 +23,7 @@ $settings = [
     'FAMILY_STORAGE_PATH'=>$directory.'/files', 'BUSINESS_STORAGE_PATH'=>$directory.'/business-images',
     'PORTFOLIO_STORAGE_PATH'=>$directory.'/portfolio',
     'CATALOG_STORAGE_PATH'=>$directory.'/catalog',
+    'EXAMPLES_STORAGE_PATH'=>$directory.'/examples',
     'AUDIT_LOG_CHANNELS'=>'audit_daily', 'AUDIT_LOG_PATH'=>$directory.'/audit.log',
     'AUDIT_LOG_ENABLED'=>'true', 'CLIENT_LOG_ENABLED'=>'true',
 ];
@@ -33,6 +34,7 @@ $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 Illuminate\Support\Facades\Artisan::call('migrate', ['--force'=>true]);
 Illuminate\Support\Facades\Artisan::call('db:seed', ['--class'=>'KinshipTypeSeeder', '--force'=>true]);
 Illuminate\Support\Facades\Artisan::call('db:seed', ['--class'=>'ServiceCatalogSeeder', '--force'=>true]);
+Illuminate\Support\Facades\Artisan::call('db:seed', ['--class'=>'ExampleSiteSeeder', '--force'=>true]);
 $accounts=['adminEmail'=>'admin-'.bin2hex(random_bytes(6)).'@example.com','otherAdminEmail'=>'admin-'.bin2hex(random_bytes(6)).'@example.com','superadminEmail'=>'super-'.bin2hex(random_bytes(6)).'@example.com'];
 foreach($accounts as $kind=>$email){
     $app->make(\App\Services\CreateAccount::class)->create('Administrador de prueba',$email,'MiClaveSegura2026');
