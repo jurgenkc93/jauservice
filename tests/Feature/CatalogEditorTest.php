@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Services\QuoteCatalog;
 use App\Services\ServiceCatalog;
 use Database\Seeders\ServiceCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -75,6 +77,45 @@ class CatalogEditorTest extends TestCase
         $this->assertDatabaseMissing('service_catalogs', ['code' => $key]);
         $this->get(self::BASE)->assertDontSee('Diseño interactivo');
         $this->get('/')->assertSee('Express Plus')->assertSee('Miniapp web');
+    }
+
+    public function test_hidden_packages_remain_editable_and_quotable_until_republished(): void
+    {
+        $this->actingAs(User::factory()->create(['is_superadmin' => true]));
+        $url = self::BASE.'/informacion/paquetes/miniapp';
+        $package = config('catalog.families.informacion.packages.miniapp');
+        $this->assertDatabaseHas('catalog_packages', ['code' => 'miniapp', 'is_visible' => true]);
+        $this->putJson($url, ['revision' => 0, 'visible' => 'invalid'] + $package)
+            ->assertJsonValidationErrors('visible');
+        $this->putJson($url, ['revision' => 0, 'visible' => false] + $package)->assertOk();
+        $this->putJson($url, ['revision' => 0, 'visible' => true] + $package)->assertConflict();
+        $this->putJson($url, ['revision' => 1] + $package)->assertOk();
+        $this->seed(ServiceCatalogSeeder::class);
+        $this->assertDatabaseHas('catalog_packages', ['code' => 'miniapp', 'is_visible' => false]);
+        $this->get(self::BASE)->assertOk()->assertSee('Miniapp web')->assertSee('Oculto en portada');
+        $this->get('/')->assertOk()->assertDontSee('Miniapp web')->assertDontSee('data-package="miniapp"', false)
+            ->assertDontSee('$15,000–$27,500')->assertDontSee('$3,500')->assertSee('Sitio administrable');
+        $this->assertArrayHasKey('informacion/miniapp', app(QuoteCatalog::class)->options());
+        $this->putJson($url, ['revision' => 2, 'visible' => true] + $package)->assertOk();
+        $this->get('/')->assertOk()->assertSee('Miniapp web')->assertSee('$15,000–$27,500')->assertSee('$3,500');
+    }
+
+    public function test_hidden_steps_and_empty_families_leave_no_broken_navigation(): void
+    {
+        DB::table('catalog_packages')->whereIn('code', ['plataforma', 'express-plus'])->update(['is_visible' => false]);
+        $this->get('/')->assertOk()->assertDontSee('etapa-plataforma')->assertDontSee('consulta la siguiente etapa')
+            ->assertDontSee('Express Plus')->assertSee('Desarrollo a medida')->assertSee('Hospedaje gestionado')
+            ->assertSee('Despliegue inicial estándar opcional');
+
+        DB::table('catalog_packages')->whereIn('code', ['brief', 'diagnostico', 'desarrollo'])->update(['is_visible' => false]);
+        $this->get('/')->assertOk()->assertDontSee('href="#sistemas"', false)
+            ->assertDontSee('data-family="sistemas"', false)->assertDontSee('id="sistemas"', false)
+            ->assertSee('Miniapp web');
+
+        DB::table('catalog_packages')->update(['is_visible' => false]);
+        $this->get('/')->assertOk()->assertDontSee('data-package=', false)->assertDontSee('data-family=', false)
+            ->assertDontSee('Filtrar paquetes')->assertSee('Escríbenos para consultar los servicios disponibles.')
+            ->assertSee('id="formulario-proyecto"', false);
     }
 
     public function test_invalid_values_and_removal_of_services_in_use_leave_the_catalog_intact(): void

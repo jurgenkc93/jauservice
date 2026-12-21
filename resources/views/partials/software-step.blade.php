@@ -1,5 +1,10 @@
 @php
     $step = $catalog['softwareSteps'][$key];
+    $hasNext = isset($step['next'], $family['packages'][$step['next']]);
+    $scope = $package['scope'];
+    if (!$editing && isset($step['next']) && !$hasNext && $scope === config("catalog.families.$id.packages.$key.scope")) {
+        $scope = [];
+    }
     $message = 'Hola, JauService. '.$step['intent']."\n\nProblema que quiero resolver: \nQuién usará el sistema: \nFecha objetivo: ";
 @endphp
 <article class="package software-step" id="etapa-{{ $key }}" data-package="{{ $key }}" aria-labelledby="title-{{ $key }}">
@@ -28,21 +33,18 @@
         @foreach ($package['limits'] as $limit)
             <strong>{{ $limit }}</strong>
         @endforeach
-        @foreach ($package['scope'] as $point)
+        @foreach ($scope as $point)
             <p>{{ $point }}</p>
         @endforeach
         @if (!empty($package['exclusions']))
             <p class="step-notes"><b>No incluye</b> {{ implode(' ', $package['exclusions']) }}</p>
         @endif
-        @if (isset($step['next'], $family['packages'][$step['next']]))
+        @if ($hasNext)
             <a class="text-link" href="#etapa-{{ $step['next'] }}">{{ $family['packages'][$step['next']]['name'] }} <svg aria-hidden="true" class="down"><use href="#arrow"/></svg></a>
         @endif
     </div>
     @if ($editing)
-        <div class="package-controls">
-            <button data-edit-package aria-label="Editar {{ $package['name'] }}">Editar paquete</button>
-            <button class="danger" data-delete-package aria-label="Eliminar {{ $package['name'] }}">Eliminar</button>
-        </div>
+        @include('partials.package-controls')
     @elseif ($key === 'desarrollo')
         <a class="btn package-contact" href="#contacto">{{ $step['action'] }} <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
     @else

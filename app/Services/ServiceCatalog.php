@@ -22,6 +22,57 @@ final class ServiceCatalog
         });
     }
 
+    public function publicFamilies(): array
+    {
+        $public = [];
+        foreach ($this->read()['families'] as $code => $family) {
+            $packages = $family['packages'];
+            $visible = array_filter($packages, fn ($item) => $item['visible'] ?? true);
+            if (!$visible) {
+                continue;
+            }
+
+            $family['packages'] = $visible;
+            $hidden = array_diff_key($packages, $visible);
+            if ($hidden) {
+                $family = $this->publicServices($code, $family, $hidden);
+            }
+            $public[$code] = $family;
+        }
+
+        return $public;
+    }
+
+    private function publicServices(string $code, array $family, array $hidden): array
+    {
+        // Keep shared services and independent extras, but omit plans exclusive to hidden packages.
+        $visible = $family['packages'];
+        foreach (['setup', 'maintenance'] as $group) {
+            $links = fn (array $packages) => collect($packages)->pluck($group)->flatten()->filter()->all();
+            $private = array_diff($links($hidden), $links($visible));
+            if ($private) {
+                $family['services'][$group] = array_diff_key($family['services'][$group], array_flip($private));
+                if (!$family['services'][$group]) {
+                    unset($family['notes'][$group]);
+                }
+            }
+        }
+
+        // The original publication copy lists packages by name. Preserve custom editor text.
+        if ($code === 'sitios' && array_intersect(['modalidades', 'publicacion'], array_column($hidden, 'setup'))) {
+            $setup = &$family['services']['setup'];
+            $defaults = config('catalog.families.sitios.services.setup');
+            if (isset($setup['modalidades']) && $setup['modalidades']['name'] === ($defaults['modalidades']['name'] ?? null)) {
+                $setup['modalidades']['name'] = 'Modalidades de entrega';
+            }
+            if (isset($setup['publicacion']) && $setup['publicacion']['detail'] === ($defaults['publicacion']['detail'] ?? null)) {
+                $setup['publicacion']['detail'] = 'Pago único para los paquetes con publicación opcional. Se publica en una dirección estándar, sin mensualidad obligatoria. Las modalidades publicadas ya lo incluyen.';
+            }
+        }
+
+        return $family;
+    }
+
     public function seed(int $version, Closure $source, Closure $upgrade): void
     {
         DB::transaction(function () use ($version, $source, $upgrade) {
@@ -76,6 +127,10 @@ final class ServiceCatalog
             $family['packages'] = [];
             foreach ($catalog->packages as $package) {
                 $item = $this->fields($package);
+                // Older catalog files and seed data omit the flag for published packages.
+                if ($package->is_visible === false) {
+                    $item['visible'] = false;
+                }
                 if (isset($item['price_label'])) {
                     $item['priceLabel'] = $item['price_label'];
                     unset($item['price_label']);
@@ -126,6 +181,7 @@ final class ServiceCatalog
             }
             $package = $catalog->packages()->firstOrNew(['code' => $key]);
             $package->code = $key;
+            $package->is_visible = $item['visible'] ?? $oldPackages[$key]['visible'] ?? true;
             if ($reorder) {
                 $package->position = $position;
             }

@@ -19,8 +19,8 @@ class MailConfigurationTest extends TestCase
     public function test_zoho_wins_per_setting_and_requires_starttls_after_config_cache(): void
     {
         $mail = $this->cachedMail([
-            'ZOHO_MAILER' => 'smtp', 'ZOHO_HOST' => 'smtp.example.test',
-            'ZOHO_SCHEME' => 'starttls', 'ZOHO_PORT' => '587',
+            'ZOHO_MAILER' => ' SMTP ', 'ZOHO_HOST' => ' smtp.example.test ',
+            'ZOHO_SCHEME' => ' STARTTLS ', 'ZOHO_PORT' => ' 587 ',
             'ZOHO_USERNAME' => 'test-user', 'ZOHO_PASSWORD' => 'test-secret',
             'ZOHO_FROM_ADDRESS' => 'team@example.test', 'ZOHO_FROM_NAME' => 'Equipo',
             'MAIL_MAILER' => 'log', 'MAIL_URL' => 'smtp://old.example.test:465',

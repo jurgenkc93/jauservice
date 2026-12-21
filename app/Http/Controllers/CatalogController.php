@@ -22,8 +22,7 @@ class CatalogController extends Controller
 
     public function home()
     {
-        $families = array_filter($this->catalog->read()['families'], fn ($family) => !empty($family['packages']));
-        return view('welcome', compact('families'));
+        return view('welcome', ['families' => $this->catalog->publicFamilies()]);
     }
 
     public function index()
@@ -97,6 +96,7 @@ class CatalogController extends Controller
         $data = $request->validate([
             'revision' => 'required|integer|min:0',
             'name' => 'required|string|max:100',
+            'visible' => 'sometimes|boolean',
             'icon' => ['nullable', Rule::in(array_keys(self::ICONS))],
             'result' => 'required|string|max:700',
             'limits' => 'array|list|max:15',

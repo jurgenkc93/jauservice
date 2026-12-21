@@ -96,6 +96,7 @@
     }
 
     function fillPackage(item, family) {
+        input('visible').checked = item.visible ?? true;
         for (const name of ['name', 'result', 'price', 'priceLabel', 'term', 'icon']) input(name).value = item[name] ?? '';
         for (const name of ['limits', 'scope', 'exclusions']) input(name).value = (item[name] ?? []).join('\n');
         input('pricing').value = item.modes ? 'modes' : item.price === 'Bajo cotización' ? 'quote' : 'price';
@@ -165,6 +166,7 @@
                 data.notes[box.dataset.group] = value('note-' + box.dataset.group);
             }
         } else {
+            data.visible = input('visible').checked;
             for (const name of ['name', 'icon', 'result', 'term', 'setup']) data[name] = value(name);
             for (const name of ['limits', 'scope', 'exclusions']) {
                 data[name] = value(name).split('\n').map(line => line.trim()).filter(Boolean);

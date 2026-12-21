@@ -35,7 +35,7 @@ class AppServiceProvider extends ServiceProvider
             request()->attributes->set('audit_actor_id',$e->user?->id);
             Audit::write('auth.session.ended',['actor_id'=>$e->user?->id]);
         });
-        $commands = ['migrate','migrate:status','db:seed','app:admin','app:superadmin','app:database-check','app:key-check','app:production-prepare','config:cache','config:clear','route:cache','route:clear','view:cache'];
+        $commands = ['mail:test','migrate','migrate:status','db:seed','app:admin','app:superadmin','app:database-check','app:key-check','app:production-prepare','config:cache','config:clear','route:cache','route:clear','view:cache'];
         Event::listen(\Illuminate\Console\Events\CommandStarting::class,function ($e) use ($commands) {
             if (in_array($e->command,$commands,true)) Audit::write('console.started',['command'=>$e->command]);
         });

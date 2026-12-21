@@ -34,7 +34,9 @@ CLIENT_LOG_ENABLED=true
 
 `AUDIT_LOG_PATH` permite cambiar la ubicación base del archivo; las pruebas de navegador lo apuntan a su directorio temporal. Se puede combinar `audit_daily,audit_stderr`. Un fallo del transporte no repite ni revierte una operación guardada: se emite un registro mínimo de respaldo a la salida de errores.
 
-En Coolify, `.env.production.example` propone `AUDIT_LOG_CHANNELS=audit_stderr`: los eventos JSON aparecen en los logs del contenedor. Su nivel `info` es independiente de `LOG_LEVEL=warning`, que se conserva para los errores generales. Configura la retención de logs del contenedor en el servidor. Si eliges guardar también archivos diarios, monta además `storage/logs` en almacenamiento persistente; el volumen de adjuntos privados no incluye esa carpeta. Esta configuración no publica ni activa un despliegue.
+Con `AUDIT_LOG_CHANNELS=audit_stderr` la aplicación escribe en la consola de Coolify y también en `/app/storage/logs/audit-AAAA-MM-DD.log`. El archivo se crea con el primer evento y puede perderse al reemplazar el contenedor. El nivel `AUDIT_LOG_LEVEL=info` es independiente del nivel general de Laravel. Si `AUDIT_LOG_ENABLED=false`, se desactivan ambos destinos de auditoría.
+
+Para localizar un fallo del formulario busca la referencia de ocho caracteres que muestra la portada al inicio de `request_id`. Usa los eventos `project.contact.sent`, `project.contact.rejected` y `project.contact.delivery_failed`. En este último, `error_code` distingue el controlador inactivo (`mailer_log` o `mailer_array`), variables ausentes (`smtp_missing_*`), resolución del servidor (`smtp_dns`), espera agotada (`smtp_timeout`), conexión rechazada (`smtp_refused`), cifrado (`smtp_tls`), autenticación (`smtp_authentication`) y rechazo del remitente (`smtp_sender_rejected`). La aceptación SMTP no garantiza la recepción final.
 
 ## Navegador
 

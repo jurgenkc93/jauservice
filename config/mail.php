@@ -10,9 +10,10 @@ $zoho = array_filter([
     'password' => env('ZOHO_PASSWORD'),
 ], 'filled');
 
-$fromAddress = env('ZOHO_FROM_ADDRESS');
-$fromName = env('ZOHO_FROM_NAME');
-$port = $zoho['port'] ?? env('MAIL_PORT', 2525);
+$fromAddress = trim((string) env('ZOHO_FROM_ADDRESS'));
+$fromName = trim((string) env('ZOHO_FROM_NAME'));
+$mailer = strtolower(trim((string) ($zoho['mailer'] ?? (env('MAIL_MAILER') ?: 'log'))));
+$port = isset($zoho['port']) ? trim((string) $zoho['port']) : env('MAIL_PORT', 2525);
 $scheme = strtolower(trim((string) ($zoho['scheme'] ?? env('MAIL_SCHEME'))));
 $scheme = match ($scheme) {
     '', 'smtp', 'tls' => (string) $port === '465' ? 'smtps' : 'smtp',
@@ -35,7 +36,14 @@ return [
     |
     */
 
-    'default' => $zoho['mailer'] ?? (env('MAIL_MAILER') ?: 'log'),
+    'default' => in_array($mailer, ['zoho', 'smtps'], true) ? 'smtp' : $mailer,
+
+    // Presence only, so the diagnostic can identify missing runtime bindings after config:cache.
+    'zoho_keys' => array_merge(
+        array_keys($zoho),
+        filled($fromAddress) ? ['from_address'] : [],
+        filled($fromName) ? ['from_name'] : [],
+    ),
 
     /*
     |--------------------------------------------------------------------------
@@ -63,9 +71,9 @@ return [
             'scheme' => $scheme,
             // A legacy DSN would override explicitly supplied Zoho credentials.
             'url' => $zoho ? null : (env('MAIL_URL') ?: null),
-            'host' => $zoho['host'] ?? env('MAIL_HOST', $zoho ? null : '127.0.0.1'),
+            'host' => isset($zoho['host']) ? trim($zoho['host']) : env('MAIL_HOST', $zoho ? null : '127.0.0.1'),
             'port' => $port,
-            'username' => $zoho['username'] ?? env('MAIL_USERNAME'),
+            'username' => isset($zoho['username']) ? trim($zoho['username']) : env('MAIL_USERNAME'),
             'password' => $zoho['password'] ?? env('MAIL_PASSWORD'),
             'require_tls' => $zoho !== [] || in_array((string) $port, ['587', '465'], true),
             'timeout' => 15,

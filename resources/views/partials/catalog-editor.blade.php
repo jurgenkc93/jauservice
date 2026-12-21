@@ -42,6 +42,10 @@
                 @endforeach
             </fieldset>
             <fieldset id="fields-package" hidden disabled>
+                <label class="check visibility-option">
+                    <input type="checkbox" name="visible" checked>
+                    <span>Mostrar en la portada <small>Si lo ocultas, seguirá disponible para editar y cotizar.</small></span>
+                </label>
                 <div class="pair">
                     <label>Nombre del paquete<input name="name" maxlength="100" required></label>
                     <label>Icono<select name="icon">

@@ -12,6 +12,7 @@ class CatalogPackage extends Model
     ];
 
     protected $casts = [
+        'is_visible' => 'boolean',
         'modes' => 'array',
         'limits' => 'array',
         'scope' => 'array',

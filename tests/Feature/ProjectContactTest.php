@@ -6,8 +6,10 @@ use App\Mail\ProjectInquiry;
 use Database\Seeders\ServiceCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Monolog\Handler\TestHandler;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Tests\TestCase;
@@ -32,6 +34,7 @@ class ProjectContactTest extends TestCase
             'mail.from' => ['address' => 'office@example.test', 'name' => 'Equipo'],
             'mail.mailers.smtp' => [
                 'transport' => 'smtp', 'host' => 'smtp.example.test', 'port' => 587,
+                'scheme' => 'smtp', 'username' => 'test-user', 'password' => 'test-only',
             ],
         ]);
     }
@@ -96,6 +99,43 @@ class ProjectContactTest extends TestCase
             ->assertSessionMissing('projectSent')->assertSessionHasErrorsIn('project', ['delivery']);
         $this->get('/')->assertOk()->assertSee('No pudimos enviar tu mensaje.')
             ->assertSee(self::INQUIRY['email'])->assertSee(self::INQUIRY['message'])->assertDontSee('test-marker');
+    }
+
+    public function test_inline_failure_can_be_matched_to_a_safe_audit_code(): void
+    {
+        config(['audit.enabled' => true]);
+        $audit = new TestHandler;
+        Log::channel('audit')->pushHandler($audit);
+        $transport = $this->mock(TransportInterface::class);
+        $transport->shouldReceive('send')->once()->andThrow(new TransportException('Failed to authenticate private-test-marker', 535));
+        Mail::mailer('smtp')->setSymfonyTransport($transport);
+        $response = $this->postJson('/contacto', self::INQUIRY)
+            ->assertStatus(503)->assertDontSee('private-test-marker')->assertDontSee('smtp_authentication');
+        $id = $response->headers->get('X-Request-ID');
+        $this->assertStringContainsString(substr($id, 0, 8), $response->json('message'));
+        $record = collect($audit->getRecords())->firstWhere('message', 'project.contact.delivery_failed');
+        $this->assertSame($id, $record->context['request_id']);
+        $this->assertSame('smtp_authentication', $record->context['error_code']);
+        $logs = json_encode($audit->getRecords(), JSON_THROW_ON_ERROR);
+        foreach (['private-test-marker', self::INQUIRY['email'], 'Necesito un'] as $private) {
+            $this->assertStringNotContainsString($private, $logs);
+        }
+    }
+
+    public function test_inline_success_validation_and_disabled_mailer_are_audited(): void
+    {
+        config(['audit.enabled' => true]);
+        $audit = new TestHandler;
+        Log::channel('audit')->pushHandler($audit);
+        Mail::fake();
+        $this->postJson('/contacto', [])->assertUnprocessable()->assertJsonValidationErrors(['email', 'name', 'message']);
+        $this->postJson('/contacto', self::INQUIRY)->assertOk()->assertExactJson(['sent' => true]);
+        config(['mail.default' => 'log']);
+        $this->postJson('/contacto', self::INQUIRY)->assertStatus(503)->assertDontSee('mailer_log');
+        Mail::assertSentCount(1);
+        $this->assertTrue($audit->hasInfo('project.contact.sent'));
+        $this->assertTrue($audit->hasInfo('project.contact.rejected'));
+        $this->assertStringContainsString('mailer_log', json_encode($audit->getRecords(), JSON_THROW_ON_ERROR));
     }
 
     public function test_log_mode_does_not_store_the_message_or_report_delivery(): void

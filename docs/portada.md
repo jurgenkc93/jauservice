@@ -8,7 +8,8 @@ Solo el superadmin ve **Administración → Catálogos y paquetes**. El permiso 
 
 1. Crea un catálogo o usa **Editar catálogo** para ajustar textos, estilo, publicación, mantenimiento y extras. Los catálogos sin paquetes solo aparecen en el editor.
 2. En cada catálogo, usa **Nuevo paquete** o **Editar paquete**. Elige precio o rango, modalidades o bajo cotización. Escribe un límite, entregable o exclusión por línea. Para vincular un plan, créalo primero en su catálogo.
-3. **Guardar cambios** actualiza la portada de esta instalación. **Ver portada** abre la vista pública. Para retirar un servicio vinculado, primero desvincúlalo de sus paquetes. Eliminar un catálogo borra también sus paquetes y servicios tras la confirmación.
+3. Activa o desactiva **Mostrar en la portada** al crear o editar un paquete y pulsa **Guardar cambios**. Los paquetes existentes y nuevos son visibles por defecto. Un paquete oculto sigue disponible en el editor y en las cotizaciones internas. La portada omite los servicios vinculados exclusivamente a paquetes ocultos y retira los catálogos sin paquetes visibles. Si escribiste sus nombres en textos personalizados, revisa también esos textos.
+4. **Ver portada** abre la vista pública. Para retirar un servicio vinculado, primero desvincúlalo de sus paquetes. Eliminar un catálogo borra también sus paquetes y servicios tras la confirmación.
 
 ## Persistencia e importación
 

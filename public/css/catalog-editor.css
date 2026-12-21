@@ -23,6 +23,12 @@ button.danger:hover{background:#fff0f0}
 .catalog-actions strong{margin-right:auto;color:var(--accent)}
 .catalog-actions .add{background:var(--accent);color:white;border-color:transparent}
 .package-controls{justify-content:space-between;gap:4px}
+.package-visibility{width:100%;font-size:.85rem;font-weight:650;color:#12604c;margin-bottom:6px}
+.package-visibility::before{content:"";display:inline-block;background:currentColor;width:8px;height:8px;border-radius:50%;margin-right:7px}
+.package-visibility.is-hidden{color:#88431b}
+.package:has(.package-visibility.is-hidden){border-style:dashed;border-color:#ae7852;background:#fffaf5}
+.visibility-option{padding:12px 14px;border-radius:12px;background:var(--tint)}
+.visibility-option small{display:block;font-size:.84rem}
 .package-controls [data-edit-package]{background:var(--tint);color:var(--accent);border:1px solid transparent}
 .package-controls [data-edit-package]:hover{border-color:var(--accent)}
 .sistemas .package-controls{grid-area:1/3/3/4;flex-direction:column}

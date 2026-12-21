@@ -7,7 +7,7 @@
     $estimate = 'Precios en pesos mexicanos (MXN). Los plazos son estimados y empiezan cuando se confirma el alcance y se recibe el material.';
 @endphp
 <!doctype html>
-<html lang="es-MX">
+<html lang="es-MX" @if (session('projectSent') || $errors->project->any()) class="contact-return" @endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -136,11 +136,12 @@
                 </div>
                 <button class="btn primary" data-new-family>＋ Nuevo catálogo</button>
             </div>
-            <p class="note">Los cambios guardados se ven en la portada. Los catálogos vacíos se mantienen privados.</p>
+            <p class="note">Edita un paquete para mostrarlo u ocultarlo. Solo aparecen en la portada los catálogos con paquetes visibles.</p>
             <p id="catalog-status" role="status" hidden></p>
         @else
         <h2 id="catalog-title">Catálogo de servicios</h2>
         @endif
+        @if ($families)
         <nav class="filters" aria-label="Filtrar paquetes">
             <a href="#paquetes" data-all aria-current="true">Ver todo</a>
             @foreach ($families as $id => $family)
@@ -148,6 +149,7 @@
             @endforeach
         </nav>
         @unless ($editing)<p class="note">{{ $estimate }}</p>@endunless
+        @endif
         @forelse ($families as $id => $family)
             <section id="{{ $id }}" class="family {{ $family['theme'] ?? $id }}" aria-labelledby="{{ $id }}-title">
                 <div class="family-title">
@@ -160,7 +162,7 @@
                 <p class="lead">{{ $family['intro'] }}</p>
                 @if ($editing)
                     <div class="catalog-actions">
-                        <strong>{{ count($family['packages']) }} {{ count($family['packages']) === 1 ? 'paquete' : 'paquetes' }}</strong>
+                        <strong>{{ count(array_filter($family['packages'], fn ($item) => $item['visible'] ?? true)) }} de {{ count($family['packages']) }} en portada</strong>
                         <button data-edit-family>Editar catálogo</button>
                         <button class="danger" data-delete-family>Eliminar</button>
                         <button class="add" data-new-package>＋ Nuevo paquete</button>
@@ -217,12 +219,6 @@
         </div>
         <form id="formulario-proyecto" class="project-form" method="post" action="{{ route('public.contact') }}" aria-labelledby="contact-title">
             @csrf
-            @if (session('projectSent'))
-                <p class="form-success" role="status">¡Mensaje enviado! Gracias por contarnos tu proyecto. Te responderemos por correo.</p>
-            @endif
-            @error('delivery', 'project')
-                <p class="form-error" role="alert">{{ $message }}</p>
-            @enderror
             <div>
                 <label for="project-name">Tu nombre</label>
                 <input id="project-name" name="name" autocomplete="name" required maxlength="100"
@@ -245,6 +241,10 @@
                 @error('message', 'project')<p class="field-error" id="project-message-error">{{ $message }}</p>@enderror
             </div>
             <button class="btn primary" type="submit"><span>Enviar mensaje</span> <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            <div class="project-feedback">
+                <p class="form-success" role="status" @unless(session('projectSent')) hidden @endunless>¡Mensaje enviado! Gracias por contarnos tu proyecto. Te responderemos por correo.</p>
+                <p class="form-error" role="alert" @unless($errors->project->has('delivery')) hidden @endunless>{{ $errors->project->first('delivery') }}</p>
+            </div>
         </form>
         <div class="business-contact">
             <p>¿Prefieres WhatsApp?</p>

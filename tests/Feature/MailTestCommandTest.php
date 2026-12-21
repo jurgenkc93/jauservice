@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Tests\TestCase;
 
@@ -30,6 +31,27 @@ class MailTestCommandTest extends TestCase
         ]);
         $this->outbox = new ArrayTransport;
         Mail::mailer('smtp')->setSymfonyTransport($this->outbox);
+    }
+
+    public function test_check_opens_and_closes_smtp_without_sending_a_message(): void
+    {
+        $transport = $this->mock(EsmtpTransport::class);
+        $transport->shouldReceive('start')->once();
+        $transport->shouldReceive('stop')->once();
+        $transport->shouldNotReceive('send');
+        Mail::mailer('smtp')->setSymfonyTransport($transport);
+        $this->assertSame(0, Artisan::call('mail:test', ['--check' => true]));
+        $this->assertStringContainsString('No se envió ningún correo', Artisan::output());
+    }
+
+    public function test_check_detects_unresolved_coolify_reference_without_printing_it(): void
+    {
+        config(['mail.mailers.smtp.password' => '{{environment.ZOHO_PASSWORD}}']);
+        $this->assertSame(2, Artisan::call('mail:test', ['--check' => true]));
+        $output = Artisan::output();
+        $this->assertStringContainsString('smtp_missing_password', $output);
+        $this->assertStringNotContainsString('{{environment.', $output);
+        $this->assertCount(0, $this->outbox->messages());
     }
 
     public function test_command_uses_the_requested_recipient_and_global_sender(): void

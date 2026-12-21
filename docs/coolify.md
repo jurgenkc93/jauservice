@@ -27,6 +27,12 @@ El arranque habitual de producción reconstruye la caché de configuración. Des
 
 ### Comprobación después del despliegue
 
+Primero ejecuta `php artisan mail:test --check` en el contenedor de la aplicación. Este comando revisa la configuración activa, indica qué variables de Zoho faltan y abre y cierra una sesión SMTP sin enviar correo. El servidor todavía puede rechazar el remitente o el destinatario durante un envío real.
+
+Si aparece `mailer_log`, Laravel está usando el controlador local. En la aplicación de Coolify vincula las [variables compartidas](https://coolify.io/docs/applications/configuration/environment-variables#shared-variables) según su ámbito y habilita su uso en ejecución. Por ejemplo, para una variable compartida del entorno, asigna `ZOHO_MAILER={{environment.ZOHO_MAILER}}` y comprueba que la variable de origen valga `smtp`. Repite el vínculo con las otras siete claves. El servidor SMTP debe coincidir con el indicado en [la configuración de tu cuenta de Zoho](https://www.zoho.com/mail/help/zoho-smtp.html).
+
+Para comprobar una entrega real después de validar la conexión, sigue estos pasos.
+
 1. Abre la terminal del contenedor en ejecución. Sustituye la dirección por una cuenta que controles. **Este comando envía un correo real** si supera las validaciones.
 
    ```sh

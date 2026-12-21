@@ -156,17 +156,31 @@ const catalog = {
         }
         assert.ok(requests.every(url => url.startsWith(base+'/') && !url.includes('/api/') && !url.includes('/login')));
         // The disposable server uses the array mailer. No message leaves this test.
-        const checkContact = async view => {
+        const checkContact = async (view, inline) => {
             await view.locator('#project-name').fill('María Cruz');
             await view.locator('#project-email').fill('maria@example.test');
             await view.locator('#project-message').fill('Quiero mostrar mis productos.');
-            await view.locator('#formulario-proyecto button').click();
-            await view.waitForURL('**/#formulario-proyecto');
-            assert.match(await view.locator('#formulario-proyecto [role=alert]').innerText(), /No pudimos enviar/);
+            const submit = view.locator('#formulario-proyecto button');
+            await submit.scrollIntoViewIfNeeded();
+            const before = view.url();
+            const top = await view.evaluate(()=>scrollY);
+            const response = view.waitForResponse(r=>r.url() === base+'/contacto' && r.request().method()==='POST');
+            await submit.click();
+            const result = await response;
+            assert.equal(result.status(),inline ? 503 : 302);
+            if (!inline) await view.waitForURL('**/#formulario-proyecto');
+            const error = view.locator('#formulario-proyecto [role=alert]');
+            await error.waitFor({state:'visible'});
+            assert.match(await error.innerText(), /No pudimos enviar.*Referencia: [a-f0-9]{8}/);
+            if (inline) {
+                assert.equal(view.url(),before);
+                assert.equal(await view.evaluate(()=>scrollY),top);
+                assert.ok((await error.innerText()).includes(result.headers()['x-request-id'].slice(0,8)));
+            }
             assert.equal(await view.locator('#project-message').inputValue(), 'Quiero mostrar mis productos.');
             assert.ok(await view.locator('#formulario-proyecto button').isEnabled());
         };
-        await checkContact(page);
+        await checkContact(page, true);
         const plain = await browser.newPage({javaScriptEnabled:false,viewport:{width:360,height:800}});
         await plain.goto(base+'/');
         assert.equal(await plain.locator('.family:visible').count(),3);
@@ -177,7 +191,7 @@ const catalog = {
         await whatsapp(plain.locator('.talk'));
         await whatsapp(plain.locator('#informacion .package-contact').first());
         assert.equal(await plain.locator('#formulario-proyecto [required]').count(),3);
-        await checkContact(plain);
+        await checkContact(plain, false);
         await plain.close();
 
         const {adminEmail} = JSON.parse(fs.readFileSync('tmp/browser-test-accounts.json','utf8'));

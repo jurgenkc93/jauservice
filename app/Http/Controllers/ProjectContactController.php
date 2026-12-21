@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Mail\ProjectInquiry;
 use App\Support\Audit;
+use App\Support\MailDiagnostics;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -12,7 +14,7 @@ use Throwable;
 
 class ProjectContactController extends Controller
 {
-    public function __invoke(Request $request): RedirectResponse
+    public function __invoke(Request $request): RedirectResponse|JsonResponse
     {
         $input = $request->only(['name', 'email', 'message']);
         $validator = validator($input, [
@@ -28,31 +30,54 @@ class ProjectContactController extends Controller
         $back = redirect(route('public.home').'#formulario-proyecto');
         $draft = array_map(fn (string $value) => mb_substr($value, 0, 3000), array_filter($input, 'is_string'));
         if ($validator->fails()) {
+            Audit::write('project.contact.rejected', ['error_code' => 'validation_failed']);
+            if ($request->expectsJson()) {
+                return response()->json(['errors' => $validator->errors()], 422);
+            }
+
             return $back->withInput($draft)->withErrors($validator, 'project');
         }
 
         $key = 'project-contact:'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, 5)) {
-            return $back->withInput($draft)->withErrors([
-                'delivery' => 'Has enviado varias consultas. Espera un minuto antes de volver a intentarlo.',
-            ], 'project');
+            Audit::write('project.contact.rejected', ['error_code' => 'rate_limited'], 'warning');
+            $message = 'Has enviado varias consultas. Espera un minuto antes de volver a intentarlo.';
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $message], 429)
+                : $back->withInput($draft)->withErrors(['delivery' => $message], 'project');
         }
         RateLimiter::hit($key, 60);
 
-        if (! in_array(config('mail.default'), ['log', 'array'], true)) {
+        $reason = MailDiagnostics::configurationError();
+        if ($reason === null) {
             try {
                 Mail::to('contacto@jauservice.com')->send(
                     new ProjectInquiry($input['name'], $input['email'], $input['message'])
                 );
-
-                return $back->with('projectSent', true);
             } catch (Throwable $exception) {
-                Audit::write('project.contact.delivery_failed', ['exception_type' => $exception::class], 'warning');
+                $reason = MailDiagnostics::failure($exception);
             }
         }
 
-        return $back->withInput($draft)->withErrors([
-            'delivery' => 'No pudimos enviar tu mensaje. Inténtalo de nuevo o escríbenos por WhatsApp.',
-        ], 'project');
+        if ($reason === null) {
+            Audit::write('project.contact.sent', ['email_sent' => true]);
+
+            return $request->expectsJson()
+                ? response()->json(['sent' => true])
+                : $back->with('projectSent', true);
+        }
+
+        Audit::write('project.contact.delivery_failed', [
+            'email_sent' => false,
+            'error_code' => $reason,
+            'exception_type' => isset($exception) ? $exception::class : null,
+        ], 'warning');
+        $reference = substr((string) $request->attributes->get('request_id'), 0, 8);
+        $message = "No pudimos enviar tu mensaje. Inténtalo de nuevo o escríbenos por WhatsApp. Referencia: $reference";
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message], 503)
+            : $back->withInput($draft)->withErrors(['delivery' => $message], 'project');
     }
 }

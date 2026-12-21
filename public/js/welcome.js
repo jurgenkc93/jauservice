@@ -3,18 +3,67 @@
     const all = selector => Array.from(document.querySelectorAll(selector));
     const families = all('.family');
     const projectForm = document.querySelector('#formulario-proyecto');
-    if (projectForm) {
+    if (projectForm && window.fetch && window.FormData) {
         const button = projectForm.querySelector('button[type="submit"]');
         const label = button.querySelector('span');
         const idleText = label.textContent;
-        projectForm.addEventListener('submit', () => {
-            button.disabled = true;
-            label.textContent = 'Enviando…';
-        });
-        window.addEventListener('pageshow', () => {
+        const success = projectForm.querySelector('.form-success');
+        const failure = projectForm.querySelector('.form-error');
+        const restore = () => {
             button.disabled = false;
             label.textContent = idleText;
+        };
+        const showError = message => {
+            failure.textContent = message;
+            failure.hidden = false;
+        };
+        projectForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (button.disabled) return;
+            button.disabled = true;
+            label.textContent = 'Enviando…';
+            success.hidden = failure.hidden = true;
+            for (const error of projectForm.querySelectorAll('.field-error')) error.remove();
+            for (const field of projectForm.querySelectorAll('[aria-invalid]')) {
+                field.removeAttribute('aria-invalid');
+                field.removeAttribute('aria-describedby');
+            }
+            try {
+                const response = await fetch(projectForm.action, {
+                    method: 'POST', body: new FormData(projectForm),
+                    headers: {Accept: 'application/json'}, redirect: 'error',
+                });
+                const data = await response.json().catch(() => ({}));
+                if (response.ok && data.sent === true) {
+                    for (const field of projectForm.querySelectorAll('[required]')) field.value = '';
+                    success.hidden = false;
+                } else if (response.status === 422 && data.errors) {
+                    for (const field of projectForm.querySelectorAll('[required]')) {
+                        const message = data.errors[field.name]?.[0];
+                        if (!message) continue;
+                        const error = document.createElement('p');
+                        error.id = field.id + '-error';
+                        error.className = 'field-error';
+                        error.textContent = message;
+                        field.after(error);
+                        field.setAttribute('aria-invalid', 'true');
+                        field.setAttribute('aria-describedby', error.id);
+                    }
+                    showError('Revisa los campos marcados.');
+                } else if (response.status === 419) {
+                    showError('La sesión venció. Copia tu mensaje y recarga la página antes de enviarlo.');
+                } else if ([429, 503].includes(response.status) && data.message) {
+                    showError(data.message);
+                } else {
+                    showError('No pudimos confirmar el envío. Inténtalo más tarde o escríbenos por WhatsApp.');
+                }
+            } catch {
+                showError('Se perdió la conexión. Conservamos tu mensaje en el formulario.');
+            } finally {
+                restore();
+            }
         });
+        window.addEventListener('pageshow', restore);
     }
 
     function filter(family) {

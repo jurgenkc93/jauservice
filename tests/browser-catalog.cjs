@@ -83,6 +83,8 @@ const {superadminEmail,adminEmail} = JSON.parse(fs.readFileSync('tmp/browser-tes
         await field('label').fill('Catálogo de diseño');
         await save();
         await click(section+' [data-new-package]');
+        assert.ok(await field('visible').isChecked());
+        await field('visible').uncheck();
         await field('name').fill('Paquete especial');
         await field('result').fill('Un resultado nuevo');
         await field('scope').fill('Punto uno\nPunto dos');
@@ -90,6 +92,14 @@ const {superadminEmail,adminEmail} = JSON.parse(fs.readFileSync('tmp/browser-tes
         await field('setup').selectOption({index:1});
         await save();
         await publicPage.goto(base+'/');
+        assert.equal(await publicPage.locator('.family').count(),3);
+        assert.equal(await publicPage.getByText('Paquete especial').count(),0);
+        assert.equal((await find(section+' .package-visibility').innerText()).trim(),'Oculto en portada');
+        await click(section+' [data-edit-package]');
+        assert.equal(await field('visible').isChecked(),false);
+        await field('visible').check();
+        await save();
+        await publicPage.reload();
         assert.equal(await publicPage.locator('.family').count(),4);
         assert.ok((await publicPage.locator('body').textContent()).includes('Paquete especial'));
         await click(section+' [data-edit-package]');

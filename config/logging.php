@@ -5,6 +5,12 @@ use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
 use Monolog\Processor\PsrLogMessageProcessor;
 
+$auditChannels = array_map('trim', explode(',', (string) env('AUDIT_LOG_CHANNELS', 'audit_daily')));
+// The production image selects stderr. Keep a rotating copy for inspection inside the container.
+if (in_array('audit_stderr', $auditChannels, true) && !in_array('audit_daily', $auditChannels, true)) {
+    $auditChannels[] = 'audit_daily';
+}
+
 return [
 
     /*
@@ -54,7 +60,7 @@ return [
 
         'audit' => [
             'driver'=>'stack',
-            'channels'=>explode(',', (string) env('AUDIT_LOG_CHANNELS','audit_daily')),
+            'channels'=>$auditChannels,
             'ignore_exceptions'=>false,
         ],
         'audit_daily' => [

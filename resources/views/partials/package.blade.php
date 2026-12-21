@@ -57,10 +57,7 @@
         </dl>
     </details>
     @if ($editing)
-        <div class="package-controls">
-            <button data-edit-package aria-label="Editar {{ $package['name'] }}">Editar paquete</button>
-            <button class="danger" data-delete-package aria-label="Eliminar {{ $package['name'] }}">Eliminar</button>
-        </div>
+        @include('partials.package-controls')
     @elseif (!isset($package['modes']))
         <a class="btn package-contact" href="{{ $contactUrl($message) }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp sobre {{ $package['name'] }}">WhatsApp <svg aria-hidden="true"><use href="#out"/></svg></a>
     @endif
