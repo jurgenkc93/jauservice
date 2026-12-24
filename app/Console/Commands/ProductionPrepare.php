@@ -93,7 +93,11 @@ class ProductionPrepare extends Command
             $this->info('Producción preparada: esquema y catálogo actualizados; clave y datos existentes conservados.');
             return self::SUCCESS;
         } catch (\Throwable $exception) {
-            Audit::write('deployment.prepare.failed',['command'=>$step,'exception_type'=>$exception::class],'error');
+            $driverCode = $exception instanceof \PDOException ? ($exception->errorInfo[1] ?? null) : null;
+            Audit::write('deployment.prepare.failed',['command'=>$step,'exception_type'=>$exception::class,'error_code'=>$driverCode],'error');
+            if ((int)$driverCode === 1419) {
+                $this->error('MySQL 1419: la creación de triggers requiere log_bin_trust_function_creators=ON cuando el binlog está activo. Configúralo como administrador de MySQL; no concedas SUPER a la aplicación.');
+            }
             // Connection exceptions can contain usernames/hosts: do not print their raw message or trace.
             $this->error('Falló la preparación de producción en '.$step.'. Revisa la conexión, los permisos y los logs del contenedor.');
             return self::FAILURE;

@@ -38,6 +38,12 @@ $run=function(array $arguments,array $overrides=[]) use ($root,$environment,$tes
 };
 try {
     if ($run(['app:production-prepare','--lock-timeout=0']) !== 0) throw new RuntimeException('First production preparation failed.');
+    $triggers=$pdo->query("SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=DATABASE()")->fetchAll(PDO::FETCH_COLUMN);
+    foreach (['brand_versions','brand_ai_policies'] as $table) {
+        foreach (['update','delete'] as $action) {
+            if (!in_array($table.'_deny_'.$action,$triggers,true)) throw new RuntimeException('Immutable marketing history trigger missing.');
+        }
+    }
     if ((int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() !== 0) throw new RuntimeException('A demo user was seeded.');
     $catalogue=(int)$pdo->query('SELECT COUNT(*) FROM kinship_types')->fetchColumn();
     if ($catalogue !== 185) throw new RuntimeException('Catalogue missing or duplicated.');

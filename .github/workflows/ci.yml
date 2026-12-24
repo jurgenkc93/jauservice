@@ -56,6 +56,10 @@ jobs:
         with:
           node-version: '22'
       - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Allow immutable history triggers on disposable MySQL
+        run: >-
+          php -r '$pdo = new PDO("mysql:host=127.0.0.1;port=3306", "root", "ci-root-only");
+          $pdo->exec("SET GLOBAL log_bin_trust_function_creators = 1");'
       - name: Verify first production startup and repeatability on isolated MySQL
         run: php tests/production-prepare.php
       - name: SQLite application suite
@@ -107,7 +111,7 @@ jobs:
             -e MYSQL_ROOT_PASSWORD=ci-root-only -e MYSQL_DATABASE=jauservice_ci \
             -e MYSQL_USER=jauservice_ci -e MYSQL_PASSWORD=ci-tests-only \
             --health-cmd='mysqladmin ping -h 127.0.0.1 -u root -pci-root-only' \
-            --health-interval=2s --health-timeout=5s --health-retries=60 mysql:8.4
+            --health-interval=2s --health-timeout=5s --health-retries=60 mysql:8.4 --log-bin-trust-function-creators=1
           for attempt in $(seq 1 60); do
             if [ "$(docker inspect --format='{{.State.Health.Status}}' jauservice-ci-db)" = healthy ]; then break; fi
             sleep 2
