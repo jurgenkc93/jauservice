@@ -12,7 +12,7 @@ const listeners = {};
 const nav = ['inicio', 'familia', 'negocios', 'movimientos'].map(page => ({ dataset: { page }, getAttribute: () => page === 'inicio' ? '/' : '/' + page, classList: { toggle() {} } }));
 element('.login-link').getAttribute = () => '/login';
 const context = vm.createContext({
-    console, structuredClone, Intl, Date, Set, URL, Blob, setTimeout, clearTimeout,
+    console, structuredClone, Intl, Date, Set, URL, URLSearchParams, Blob, setTimeout, clearTimeout,
     localStorage: { getItem: () => null, setItem() {} },
     document: { querySelector: element, querySelectorAll: selector => selector === 'nav a' ? nav : [], addEventListener: (name, fn) => listeners[name] = fn },
     window: { crypto:require('node:crypto').webcrypto, addEventListener() {}, scrollTo() {} },
@@ -30,6 +30,7 @@ const evaluate = source => vm.runInContext(source, context);
 assert.match(element('#app').innerHTML, /Todo lo importante/);
 assert.match(element('#app').innerHTML, /Egresos del mes/);
 assert.match(element('#app').innerHTML, /data-action="movement"/);
+assert.equal(evaluate("ticketUrl('mov 1')"), '/movimientos/mov%201/ticket?workspace_owner=1&from=inicio');
 assert.equal(evaluate('totals().balance'), 20050);
 evaluate("navigate('familia')");
 assert.match(element('#app').innerHTML, /4 generaciones/);
@@ -37,6 +38,7 @@ evaluate("search='elena'; status='alive'");
 assert.match(evaluate('familyResults()'), /Elena Martínez/);
 assert.doesNotMatch(evaluate('familyResults()'), /Antonio García/);
 evaluate("search=''; businessFilter='2'; navigate('movimientos')");
+assert.equal(evaluate("ticketUrl(42)"), '/movimientos/42/ticket?workspace_owner=1&from=movimientos');
 assert.equal(evaluate('filteredMovements().length'), 2);
 assert.equal(evaluate('totals(filteredMovements()).balance'), 7850);
 listeners.submit({ preventDefault() {}, target: { id: 'movement-form', dataset:{}, querySelectorAll:()=>[], values: { concept: 'Prueba de ingreso', amount: '100.50', business: '2', type: 'income', date: '2026-12-03', category: 'Servicios', method: 'Efectivo', notes: '' } } });
