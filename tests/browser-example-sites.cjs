@@ -34,6 +34,9 @@ const output = 'tmp/responsive-review/example-sites';
         await page.waitForURL('**/inicio');
         await click('[data-page=ejemplos]');
         await page.waitForURL(index);
+        await page.setViewportSize({width:1120,height:800});
+        await noOverflow(page);
+        await page.setViewportSize({width:1360,height:890});
         await shot('index');
         for (const [i, title] of ['Voltio Claro', 'Cuenta en Orden', 'Luz de Estudio', 'Puente Idiomas'].entries()) {
             const button = page.locator('article').filter({hasText: title}).locator('[data-preview]');
@@ -140,6 +143,9 @@ const output = 'tmp/responsive-review/example-sites';
             }
             await click('[value=preview]');
             await frame.locator('.brand').filter({hasText: title}).waitFor();
+            // The parent wires up simulation and unsaved navigation on iframe load.
+            await page.waitForFunction(() => document.querySelector('#preview iframe').contentDocument?.readyState === 'complete');
+            assert.equal(await frame.locator('.sidebar').count(), 0);
             if (i === 2 || i === 3) {
                 await frame.locator('nav a').nth(1).click();
                 assert.equal(await frame.locator('[data-info-page]:visible').getAttribute('data-info-page'), 'inicio');

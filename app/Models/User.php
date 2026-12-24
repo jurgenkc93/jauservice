@@ -59,6 +59,11 @@ class User extends Authenticatable
 
     public function isSuperadmin(): bool { return $this->is_superadmin === true; }
     public function accessRole(): string { return $this->isSuperadmin()?'superadmin':($this->isAdmin()?'admin':($this->access_role==='trusted'?'trusted':'user')); }
-    public function isFamilyUser(): bool { return !$this->is_blocked && !$this->trashed(); }
+    public function isActive(): bool { return !$this->is_blocked && !$this->trashed(); }
+    public function isFamilyUser(): bool { return $this->isActive(); }
+    public function brandMemberships(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(BrandMember::class);
+    }
     public function canManageFinance(): bool { return $this->isAdmin() || $this->accessRole()==='trusted'; }
 }

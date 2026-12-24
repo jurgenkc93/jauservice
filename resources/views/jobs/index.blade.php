@@ -6,9 +6,11 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Clientes y trabajos · JauService</title>
     <link rel="stylesheet" href="{{ asset('css/jobs.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
     <script defer src="{{ asset('js/jobs.js') }}"></script>
 </head>
 <body>
+@include('partials.sidebar', ['activePage' => 'clientes'])
 <header><div class="wrap bar">
     @include('jobs.brand')
     <a href="{{ url('/inicio') }}">← Mi espacio</a>

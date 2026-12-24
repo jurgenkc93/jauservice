@@ -39,14 +39,15 @@ button:disabled{cursor:not-allowed;opacity:.45}
 #preview button[aria-pressed=true]{background:var(--ink);color:white}
 .screen{background:#dae2ef;flex:1;min-height:0;overflow:hidden;display:flex;justify-content:center}
 iframe{border:0;flex:none;transform-origin:top center;background:white}
-@media(max-width:990px){
+main.wrap{container-type:inline-size}
+@container (max-width:905px){
     .row{grid-template-columns:1fr auto auto}
     .row .actions{grid-column:2/-1}
     .captions{display:none}
     .mobile-label{display:inline}
     .columns{grid-template-columns:1fr 1fr;gap:14px}
 }
-@media(max-width:760px){
+@container (max-width:700px){
     .columns{display:block}
     .heading,.save-bar .bar{flex-wrap:wrap}
     .row{grid-template-columns:auto 1fr;padding:15px;gap:8px 16px}
@@ -54,6 +55,8 @@ iframe{border:0;flex:none;transform-origin:top center;background:white}
     .row .actions{gap:5px}
     .row a[target]{display:inline;margin-left:5px}
     .save-bar{padding:10px}
+}
+@media(max-width:760px){
     .save-bar button,.row .actions button,.row a.button,#preview button{padding:7px 9px;font-size:.83rem}
     #preview{width:100vw;height:100dvh;max-height:none;border-radius:0}
     #preview .bar{padding:8px;gap:5px}

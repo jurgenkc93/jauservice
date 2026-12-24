@@ -16,6 +16,36 @@ use App\Http\Controllers\ClientJobController;
 use App\Http\Controllers\ProjectContactController;
 use App\Http\Controllers\ExampleSiteController;
 use App\Http\Controllers\InteractiveQuoteController;
+use App\Http\Controllers\BrandController;
+use App\Http\Controllers\BrandControlController;
+
+Route::middleware('auth')->controller(BrandControlController::class)->prefix('/marketing/{brand}')->whereNumber('brand')->name('marketing.')->group(function () {
+    Route::get('/control/{panel}', 'page')->name('control');
+    Route::post('/versiones/{version}/restaurar', 'restore')->whereUuid('version')->name('restore');
+    Route::post('/preferencias', 'preference')->name('propose');
+    Route::put('/preferencias/{preference}', 'preference')->whereUuid('preference')->name('preference');
+    Route::post('/preferencias/{preference}/decision', 'decide')->whereUuid('preference')->name('decision');
+    Route::put('/politicas', 'policy')->name('policy');
+    Route::put('/recursos/{asset}/derechos', 'rights')->whereNumber('asset')->name('rights');
+    Route::post('/recursos/{asset}/restaurar', 'recover')->whereNumber('asset')->name('recover');
+});
+
+Route::middleware('auth')->controller(BrandController::class)->name('marketing.')->group(function () {
+    Route::get('/marketing', 'index')->name('index');
+    Route::get('/negocios/{business}/marketing', 'index')->whereNumber('business')->name('business');
+    Route::post('/marketing', 'store')->middleware('throttle:30,1,brand-create')->name('store');
+    Route::prefix('/marketing/{brand}')->whereNumber('brand')->group(function () {
+        Route::get('/', 'show')->name('show');
+        Route::get('/ficha', 'show')->name('sheet');
+        Route::put('/', 'update')->name('update');
+        Route::post('/archivar', 'archive')->name('archive');
+        Route::post('/recursos', 'asset')->middleware('throttle:30,1,brand-upload')->name('upload');
+        Route::match(['put', 'delete'], '/recursos/{asset}', 'asset')->whereNumber('asset')->name('asset');
+        Route::get('/recursos/{asset}', 'download')->whereNumber('asset')->name('download');
+        Route::post('/colaboradores', 'member')->middleware('throttle:20,1,brand-members')->name('invite');
+        Route::match(['put', 'delete'], '/colaboradores/{member}', 'member')->whereNumber('member')->name('member');
+    });
+});
 
 Route::get('/', [CatalogController::class, 'home'])->name('public.home');
 Route::post('/contacto', ProjectContactController::class)->name('public.contact');

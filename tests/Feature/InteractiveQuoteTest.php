@@ -58,6 +58,98 @@ class InteractiveQuoteTest extends TestCase
         return InteractiveQuote::findOrFail($id);
     }
 
+    public function test_only_quote_managers_can_discount_and_each_proposal_has_its_own_services(): void
+    {
+        $discount = ['id' => self::DOMAIN, 'type' => 'fixed', 'value' => '99.75'];
+        $base = $this->make('sitios/express', [self::DOMAIN], 'm-Solo%20archivos');
+        $option = $base + ['discounts' => [$discount]];
+        $selection = ['proposals' => [$option]];
+        $this->preview($option)->assertUnprocessable();
+        $this->preview($selection)->assertForbidden();
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->postJson(self::URL, compact('selection'))->assertForbidden();
+        $this->actingAs(User::factory()->create(['is_superadmin' => true]));
+        $this->get(self::ADMIN)->assertSee('Agregar propuesta')->assertDontSee('Guardar reglas');
+        $this->preview($selection)->assertOk()->assertJsonPath('proposals.0.totals.once.min', 149025);
+        foreach ([
+            [$discount, $discount], [['value' => '600.01'] + $discount], [['value' => '-2'] + $discount],
+            [['value' => '10.333'] + $discount], [['id' => self::HOST] + $discount],
+            [['type' => 'percent', 'value' => '100.01'] + $discount],
+        ] as $discounts) {
+            $this->preview(['proposals' => [$base + compact('discounts')]])->assertUnprocessable();
+        }
+        foreach ([
+            $this->make('sitios/landing', [self::DOMAIN, self::DOMAIN]),
+            $this->make('sitios/landing', [self::FORM]),
+            $this->make('sitios/express-mini', [self::DOMAIN]),
+            $this->make('sistemas/plataforma') + ['discounts' => [['id' => 'sistemas/plataforma'] + $discount]],
+            $this->make('sistemas/desarrollo') + ['diagnostic' => '4000', 'discounts' => [
+                ['id' => 'sistemas/desarrollo', 'type' => 'percent', 'value' => '90']]],
+            ['family' => 'sistemas'] + $base,
+            $base + ['price' => 1],
+        ] as $invalid) {
+            $this->preview(['proposals' => [$option, $invalid]])->assertUnprocessable();
+        }
+        $this->preview(['proposals' => []])->assertUnprocessable();
+        $this->preview(['proposals' => array_fill(0, 11, $base)])->assertUnprocessable();
+        $this->assertDatabaseCount('interactive_quotes', 0);
+    }
+
+    public function test_discounts_apply_once_after_quantity_and_preserve_ranges_and_periods(): void
+    {
+        $this->actingAs(User::factory()->create(['is_superadmin' => true]));
+        $local = $this->make('informacion/local', ['informacion/maintenance/local']);
+        $local['services'][0]['quantity'] = 3;
+        $local['discounts'] = [
+            ['id' => 'informacion/local', 'type' => 'percent', 'value' => '12.50'],
+            ['id' => 'informacion/maintenance/local', 'type' => 'fixed', 'value' => '100.25'],
+        ];
+        $web = $this->make('sitios/express', [self::HOST], 'm-'.rawurlencode('Con publicación inicial'));
+        $web['discounts'] = [['id' => self::HOST, 'type' => 'percent', 'value' => '12.50']];
+        $this->preview(['proposals' => [$local, $web]])->assertOk()
+            ->assertJsonMissingPath('totals')
+            ->assertJsonPath('proposals.0.totals.once.min', 1093750)
+            ->assertJsonPath('proposals.0.totals.once.max', 2187500)
+            ->assertJsonPath('proposals.0.totals.event.min', 259975)
+            ->assertJsonPath('proposals.0.totals.event.savings', '$100.25')
+            ->assertJsonPath('proposals.1.totals.once.min', 129000)
+            ->assertJsonPath('proposals.1.totals.monthly.min', 13037);
+        $landing = $this->make('sitios/landing');
+        $landing['discounts'] = [['id' => 'sitios/landing', 'type' => 'percent', 'value' => '100']];
+        $this->preview(['proposals' => [$landing]])->assertOk()
+            ->assertJsonPath('proposals.0.totals.once.subtotal', 'Desde $4,900.00')
+            ->assertJsonPath('proposals.0.totals.once.text', 'Sin costo');
+    }
+
+    public function test_comparison_keeps_snapshot_and_only_one_current_formal_option_can_be_accepted(): void
+    {
+        $this->actingAs(User::factory()->create(['is_superadmin' => true]));
+        $formal = $this->make('sitios/express', [self::DOMAIN], 'm-Solo%20archivos');
+        $formal['discounts'] = [['id' => self::DOMAIN, 'type' => 'percent', 'value' => '10']];
+        $estimate = $this->make('sitios/landing', [self::DOMAIN]);
+        $selection = ['proposals' => [$estimate, $formal]];
+        $draft = $this->issue($selection, ['intent' => 'draft']);
+        $this->get(self::ADMIN.'?draft='.$draft->id)->assertOk();
+        $quote = $this->issue($selection, ['draft' => $draft->id, 'revision' => 1]);
+        $snapshot = $quote->snapshot;
+        $url = self::URL.'/'.$quote->id;
+        CatalogPackage::whereCode('express')->update(['name' => 'Cambio posterior']);
+        $this->get($url)->assertOk()->assertSee('$1,530.00')->assertDontSee('Cambio posterior')->assertSee('Propuesta 2');
+        $accept = ['action' => 'accept', 'revision' => 2];
+        foreach ([null, 1, 3] as $proposal) {
+            $this->postJson($url, $accept + compact('proposal'))->assertUnprocessable();
+        }
+        $this->postJson($url, $accept + ['proposal' => 2])->assertRedirect();
+        $this->assertSame(2, $quote->refresh()->selection['acceptedProposal']);
+        $this->assertEquals($snapshot, $quote->snapshot);
+        $this->postJson($url, ['action' => 'accept', 'revision' => 3, 'proposal' => 1])->assertUnprocessable();
+        $other = $this->issue($selection);
+        $this->travel(40)->days();
+        $this->postJson(self::URL.'/'.$other->id, ['action' => 'accept', 'revision' => 1, 'proposal' => 2])->assertUnprocessable();
+        $this->get(self::ADMIN.'?from='.$other->id)->assertOk();
+        $this->actingAs(User::factory()->create(['is_superadmin' => true]))->get($url)->assertNotFound();
+    }
+
     public function test_every_public_package_and_mode_uses_catalog_prices_and_rejects_tampering(): void
     {
         $this->get(self::URL)->assertOk();
@@ -161,7 +253,7 @@ class InteractiveQuoteTest extends TestCase
         $selection = $this->make('sitios/express-mini');
         $draft = $this->issue($selection, ['intent' => 'draft']);
         $this->assertNull($draft->valid_until);
-        $this->get(self::URL.'?draft='.$draft->id)->assertOk();
+        $this->get(self::URL.'?draft='.$draft->id)->assertOk()->assertSee('Edita tu borrador');
         $fields = ['draft' => $draft->id, 'revision' => 1];
         $quote = $this->issue($selection, $fields);
         $this->assertSame($draft->id, $quote->id);
@@ -202,7 +294,7 @@ class InteractiveQuoteTest extends TestCase
         $this->actingAs(User::factory()->create(['is_admin' => true]))->get(self::ADMIN)->assertForbidden();
         $this->actingAs(User::factory()->create(['is_superadmin' => true]))->get(self::ADMIN)->assertOk();
         $this->putJson(self::ADMIN, ['revision' => 1, 'months' => 0])->assertUnprocessable();
-        $this->putJson(self::ADMIN, ['revision' => 1, 'months' => 2])->assertRedirect();
+        $this->putJson(self::ADMIN, ['revision' => 1, 'months' => 2])->assertOk()->assertJson(['months' => 2, 'revision' => 2]);
         $this->putJson(self::ADMIN, ['revision' => 1, 'months' => 3])->assertConflict();
         $package = 'sitios/catalogo';
         $services = [];

@@ -1,0 +1,49 @@
+.quote-heading,.quote-tools{flex-wrap:wrap}
+.quote-heading>div{flex:1 1 480px}
+#validity summary{background:var(--soft);padding:11px 15px;border-radius:10px}
+#validity form{margin-top:12px}
+#validity input{max-width:125px}
+.quote-tools{margin:22px 0 38px}
+.quote-lines{width:100%;border-collapse:collapse;font-size:.93rem;text-align:left;font-variant-numeric:tabular-nums}
+.quote-lines th{color:var(--muted);font-size:.79rem;background:var(--light)}
+.quote-lines th,.quote-lines td{padding:13px 9px;border-bottom:1px solid var(--line)}
+.quote-lines td:first-child{width:30%}
+.quote-lines small,.proposal-totals small,.sums small{display:block;font-weight:400;margin-top:5px;font-size:.83rem}
+.quote-lines td:nth-child(5),.quote-lines th:nth-child(5){text-align:right}
+.quote-lines td:last-child:has(button){width:85px}
+.quote-lines button{padding:7px;white-space:nowrap}
+.quote-lines input,.quote-lines select{padding:9px 7px}
+.quote-lines [data-quantity]{width:70px}
+.quote-lines .credit label{display:flex;align-items:center;flex-wrap:wrap}
+.credit input{max-width:150px}
+.discount{display:flex;gap:5px;width:175px}
+.discount input{flex:1;text-align:right}
+.discount select{width:76px}
+.quote-picker{display:flex;flex-wrap:wrap;align-items:end;gap:18px}
+.quote-picker label:first-child{flex:1 1 400px}
+.quote-picker select{color:var(--blue)}
+.proposal-totals{display:flex;gap:24px;flex-wrap:wrap;align-items:center;color:white;background:var(--ink);padding:18px 22px;border-radius:14px;font-size:.84rem;font-weight:650}
+.proposal-totals span{margin-right:auto}
+.proposal-totals div{text-align:right}
+.proposal-totals strong{display:block;margin-top:5px;font-size:1.24rem}
+.proposal-totals span,.proposal-totals small{color:#c3d3ef}
+.quote-option+.quote-option{border-top:1px solid var(--line);padding-top:25px;break-before:page}
+.quote-option tr{break-inside:avoid}
+@media screen and (max-width:930px){
+    .quote-lines,.quote-lines tbody,.quote-lines tr{display:block}
+    .quote-lines thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+    .quote-lines tr{border-top:1px solid var(--line);padding:12px 0}
+    .quote-lines td,.quote-lines td:first-child,.quote-lines td:last-child:has(button){display:block;padding:5px 0;border:0;width:100%}
+    .quote-lines td[data-label]{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:right}
+    .quote-lines td[data-label]::before{content:attr(data-label);font-size:.84rem;color:var(--muted);flex:none}
+    .quote-lines td:empty{display:none}
+    .quote-lines td:has(button){text-align:right}
+    .quote-lines td:has(button) button{min-height:32px}
+    .proposal-totals{gap:10px}
+    .proposal-totals span{width:100%}
+    .proposal-totals div{flex:1 1 190px;text-align:left}
+    .quote-tools .actions,.quote-tools button{flex:1 1 auto}
+    .quote-tools .actions{flex-wrap:wrap}
+    .quote-heading{margin:20px 0}
+    .discount{max-width:70%}
+}

@@ -10,10 +10,12 @@
     <meta name="robots" content="noindex,nofollow">
     <title>{{ $ticket['title'] }} · {{ $ticket['folio'] }}</title>
     <link rel="stylesheet" href="{{ asset('css/movement-ticket.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
     <script defer src="{{ asset('vendor/jspdf/jspdf.umd.min.js') }}"></script>
     <script defer src="{{ asset('js/business-ticket.js') }}"></script>
 </head>
 <body class="{{ $income ? 'income' : 'expense' }}">
+@include('partials.sidebar', ['activePage' => 'movimientos'])
 <main>
     <nav aria-label="Acciones del ticket">
         <a id="back" href="{{ url($back) }}">← {{ $label }}</a>

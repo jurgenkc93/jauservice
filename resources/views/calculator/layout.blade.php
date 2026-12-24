@@ -9,16 +9,25 @@
     <link rel="stylesheet" href="{{ asset('css/jobs.css') }}">
     <link rel="stylesheet" href="{{ asset('css/calculator.css') }}">
     @stack('scripts')
+    @auth
+        <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
+    @endauth
 </head>
 <body>
+@auth
+    @include('partials.sidebar', ['activePage' => 'cotizador'])
+@endauth
 <header>
     <div class="wrap bar">
         <a href="{{ route('public.home') }}">@include('jobs.brand')</a>
         <div class="actions">
-            <a href="{{ route('calculator.index') }}">Cotizador</a>
-            <a href="{{ route('calculator.index') }}#historial">Mis cotizaciones</a>
             @can('manage-quotes')
-                <a class="button soft" href="{{ route('calculator.settings') }}">Configurar reglas</a>
+                <a href="{{ url('/inicio') }}">Volver al panel</a>
+            @endcan
+            <a href="{{ route('calculator.index') }}">@can('manage-quotes') Cotizador público @else Cotizador @endcan</a>
+            <a href="{{ route(auth()->user()?->can('manage-quotes') ? 'calculator.settings' : 'calculator.index') }}#historial">Mis cotizaciones</a>
+            @can('manage-quotes')
+                <a class="button soft" href="{{ route('calculator.settings') }}">Nueva cotización</a>
             @endcan
         </div>
     </div>

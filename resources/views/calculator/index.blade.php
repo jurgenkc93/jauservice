@@ -1,19 +1,14 @@
 @extends('calculator.layout')
 @section('title', 'Cotiza tu proyecto')
 @push('scripts')
+    <script defer src="{{ asset('js/quote-services.js') }}"></script>
     <script defer src="{{ asset('js/calculator.js') }}"></script>
 @endpush
 @section('body')
-    @php
-        $origin = !$record ? [] : ($record->state() === 'draft'
-            ? ['draft' => $record->id, 'revision' => $record->revision] : ['from' => $record->id]);
-        $config = ['catalog' => $catalog, 'selection' => $record?->selection, 'origin' => $origin,
-            'calculate' => route('calculator.calculate'), 'save' => route('calculator.save')];
-    @endphp
-    <script type="application/json" id="config">{!! Illuminate\Support\Js::encode($config) !!}</script>
+    @include('calculator.config')
     <div class="heading">
         <span class="label">Cotizador de proyectos</span>
-        <h1>{{ !$record ? 'Cotiza tu proyecto' : (isset($origin['draft']) ? 'Edita tu borrador' : 'Genera una nueva versión') }}</h1>
+        <h1>{{ !$record ? 'Cotiza tu proyecto' : ($record->state() === 'draft' ? 'Edita tu borrador' : 'Genera una nueva versión') }}</h1>
         @if($record)<p>Partimos de {{ $record->folio() }} y aplicamos el catálogo vigente. Revisa los importes antes de emitir.</p>@endif
     </div>
     <nav class="steps" aria-label="Pasos del cotizador">
@@ -42,22 +37,5 @@
             <small>Vigencia de {{ $catalog['months'] }} {{ $catalog['months'] === 1 ? 'mes calendario' : 'meses calendario' }} desde la emisión.</small>
         </aside>
     </div>
-    <section id="historial" class="box">
-        <h2>Mis cotizaciones</h2>
-        @guest<p>Disponibles durante esta sesión del navegador. Descarga el PDF para conservar una copia.</p>@endguest
-        @forelse($quotes as $quote)
-            <a class="bar history" href="{{ route('calculator.show', $quote) }}">
-                <span>{{ $quote->folio() }} · {{ $quote->snapshot['title'] }}
-                    <small>{{ $quote->snapshot['kind'] }} · {{ $quote->issued_on ?? 'Sin emitir' }}</small>
-                </span>
-                <span>{{ $quote::STATES[$quote->state()] }} →</span>
-            </a>
-        @empty
-            <p>Aquí aparecerán tus borradores y documentos emitidos.</p>
-        @endforelse
-        <div class="actions">
-            @if($quotes->previousPageUrl())<a href="{{ $quotes->previousPageUrl() }}#historial">← Anteriores</a>@endif
-            @if($quotes->nextPageUrl())<a href="{{ $quotes->nextPageUrl() }}#historial">Siguientes →</a>@endif
-        </div>
-    </section>
+    @include('calculator.history')
 @endsection

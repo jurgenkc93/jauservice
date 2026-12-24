@@ -1,4 +1,7 @@
 <!doctype html>
+@php
+    $withNavigation = $private && !$unsaved && request()->header('Sec-Fetch-Dest') !== 'iframe';
+@endphp
 <html lang="es-MX">
 <head>
     <meta charset="utf-8">
@@ -11,6 +14,9 @@
     @endif
     <title>{{ $site->name }} · {{ $site->industry }}</title>
     <link rel="stylesheet" href="{{ asset('css/example-site.css') }}">
+    @if($withNavigation)
+        <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
+    @endif
     @if(!in_array($site->package, ['express', 'express-plus'], true))
         <link rel="stylesheet" href="{{ asset('css/example-packages.css') }}">
     @endif
@@ -22,6 +28,9 @@
     if ($contactIndex === false) $contactIndex = count($site->sections) - 1;
 @endphp
 <body class="{{ $design }} {{ $site->package }}" style="--base:{{ $site->primary_color }};--accent:{{ $site->accent_color }};--on-base:{{ $site->foreground($site->primary_color) }};--on-accent:{{ $site->foreground($site->accent_color) }}">
+@if($withNavigation)
+    @include('partials.sidebar', ['activePage' => 'ejemplos'])
+@endif
 <header>
     <div class="wrap">
         @if($site->package === 'informativo')

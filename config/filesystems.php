@@ -28,7 +28,15 @@ return [
     |
     */
 
+    'brand_disk' => env('BRAND_STORAGE_DISK', 'brands'),
+
     'disks' => [
+        'brands' => [
+            'driver' => 'local',
+            'root' => env('BRAND_STORAGE_PATH', storage_path('app/private/brands')),
+            'visibility' => 'private',
+            'throw' => true,
+        ],
         'examples' => [
             'driver' => 'local',
             'root' => env('EXAMPLES_STORAGE_PATH', storage_path('app/private/examples')),

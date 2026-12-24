@@ -24,6 +24,7 @@ $settings = [
     'PORTFOLIO_STORAGE_PATH'=>$directory.'/portfolio',
     'CATALOG_STORAGE_PATH'=>$directory.'/catalog',
     'EXAMPLES_STORAGE_PATH'=>$directory.'/examples',
+    'BRAND_STORAGE_DISK'=>'brands', 'BRAND_STORAGE_PATH'=>$directory.'/brands',
     'AUDIT_LOG_CHANNELS'=>'audit_daily', 'AUDIT_LOG_PATH'=>$directory.'/audit.log',
     'AUDIT_LOG_ENABLED'=>'true', 'CLIENT_LOG_ENABLED'=>'true',
 ];

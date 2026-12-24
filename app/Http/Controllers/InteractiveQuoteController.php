@@ -8,6 +8,7 @@ use App\Services\QuoteCalculator;
 use App\Services\QuoteRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -29,10 +30,21 @@ class InteractiveQuoteController extends Controller
 
     private function owned(Request $request)
     {
-        return InteractiveQuote::where('owner_key', $this->owner($request));
+        return InteractiveQuote::where('owner_key', $this->owner($request))
+            ->when(Gate::denies('manage-quotes'), fn ($query) => $query->whereNull('selection->proposals'));
     }
 
     public function index(Request $request)
+    {
+        return $this->editor($request, false);
+    }
+
+    public function settings(Request $request)
+    {
+        return $this->editor($request, true);
+    }
+
+    private function editor(Request $request, bool $admin)
     {
         $params = $request->validate([
             'draft' => 'sometimes|integer|min:1|prohibits:from',
@@ -42,30 +54,50 @@ class InteractiveQuoteController extends Controller
         if ($record) {
             $states = isset($params['draft']) ? ['draft'] : ['expired', 'cancelled'];
             abort_unless(in_array($record->state(), $states, true), 409, 'Esta versión ya no admite cambios.');
+            if (isset($record->selection['proposals']) !== $admin) {
+                return redirect()->route($admin ? 'calculator.index' : 'calculator.settings', $params);
+            }
         }
         $quotes = $this->owned($request)->latest('id')->paginate(10);
         $catalog = $this->rules->read();
 
-        return response()->view('calculator.index', compact('record', 'catalog', 'quotes'))->header('Cache-Control', 'private, no-store');
+        return response()->view($admin ? 'calculator.settings' : 'calculator.index', compact('record', 'catalog', 'quotes'))->header('Cache-Control', 'private, no-store');
     }
 
     private function selection(Request $request): array
     {
-        return $request->validate([
-            'selection' => 'required|array:family,package,mode,services,external,diagnostic',
-            'selection.family' => 'required|string|max:64',
-            'selection.package' => 'required|string|max:130',
-            'selection.mode' => 'required|string|max:1200',
-            'selection.external' => 'sometimes|boolean',
-            'selection.diagnostic' => ['nullable', 'string', 'regex:/^\d{1,9}(?:\.\d{1,2})?$/D'],
-            'selection.services' => 'present|array|list|max:120',
-            'selection.services.*' => 'array:id,quantity',
-            'selection.services.*.id' => 'required|string|distinct:strict|max:180',
-            'selection.services.*.quantity' => 'required|integer|min:1|max:999',
+        $admin = $request->has('selection.proposals');
+        $rules = [];
+        $key = 'selection';
+        if ($admin) {
+            Gate::authorize('manage-quotes');
+            $key = 'selection.proposals.*';
+            $rules = [
+                'selection' => 'required|array:proposals',
+                'selection.proposals' => 'required|array|list|min:1|max:'.QuoteCalculator::MAX_PROPOSALS,
+                "$key.discounts" => 'sometimes|array|list|max:121',
+                "$key.discounts.*" => 'array:id,type,value',
+                "$key.discounts.*.id" => 'required|string|max:180',
+                "$key.discounts.*.type" => 'required|in:percent,fixed',
+                "$key.discounts.*.value" => ['required', 'string', 'regex:/^\d{1,12}(?:\.\d{1,2})?$/D'],
+            ];
+        }
+
+        return $request->validate($rules + [
+            $key => 'required|array:family,package,mode,services,external,diagnostic'.($admin ? ',discounts' : ''),
+            "$key.family" => 'required|string|max:64',
+            "$key.package" => 'required|string|max:130',
+            "$key.mode" => 'required|string|max:1200',
+            "$key.external" => 'sometimes|boolean',
+            "$key.diagnostic" => ['nullable', 'string', 'regex:/^\d{1,9}(?:\.\d{1,2})?$/D'],
+            "$key.services" => 'present|array|list|max:120',
+            "$key.services.*" => 'array:id,quantity',
+            "$key.services.*.id" => 'required|string|max:180',
+            "$key.services.*.quantity" => 'required|integer|min:1|max:999',
         ], [
-            'selection.services.*.id.distinct' => 'Un servicio no puede repetirse.',
-            'selection.services.*.quantity.*' => 'Usa una cantidad entera entre 1 y 999.',
-            'selection.diagnostic.*' => 'Escribe el diagnóstico pagado en pesos, con hasta dos decimales.',
+            "$key.services.*.quantity.*" => 'Usa una cantidad entera entre 1 y 999.',
+            "$key.diagnostic.*" => 'Escribe el diagnóstico pagado en pesos, con hasta dos decimales.',
+            "$key.discounts.*.value.*" => 'Usa un descuento positivo con hasta dos decimales.',
         ])['selection'];
     }
 
@@ -101,6 +133,8 @@ class InteractiveQuoteController extends Controller
                 $quote->previous_id = $source->id;
                 $quote->version = $source->version + 1;
             }
+            $prior = $source ?? $quote;
+            abort_if($prior->exists && isset($prior->selection['proposals']) !== isset($input['proposals']), 409, 'Conserva el tipo de cotización original.');
             $result = $this->calculator->calculate($this->rules->read(), $input);
             abort_if($result['fingerprint'] !== $data['fingerprint'], 409, 'Los importes o las condiciones cambiaron. Actualiza y revisa el resumen.');
             $quote->selection = $input;
@@ -129,7 +163,10 @@ class InteractiveQuoteController extends Controller
 
     public function transition(Request $request, int $id)
     {
-        $data = $request->validate(['action' => 'required|in:accept,cancel', 'revision' => 'required|integer|min:1']);
+        $data = $request->validate([
+            'action' => 'required|in:accept,cancel', 'revision' => 'required|integer|min:1',
+            'proposal' => 'nullable|integer|min:1',
+        ]);
 
         return DB::transaction(function () use ($request, $id, $data) {
             $quote = $this->owned($request)->lockForUpdate()->findOrFail($id);
@@ -138,7 +175,16 @@ class InteractiveQuoteController extends Controller
                 QuoteRules::fail('La cotización venció. Genera una nueva versión con los precios actuales.');
             }
             if ($data['action'] === 'accept') {
-                if ($quote->state() !== 'issued' || $quote->snapshot['estimate']) {
+                $option = $quote->snapshot;
+                if (isset($option['proposals'])) {
+                    $number = (int) ($data['proposal'] ?? 0);
+                    $option = $option['proposals'][$number - 1] ?? null;
+                    if (! $option) {
+                        QuoteRules::fail('Elige la propuesta que se va a aceptar.');
+                    }
+                    $quote->selection = $quote->selection + ['acceptedProposal' => $number];
+                }
+                if ($quote->state() !== 'issued' || $option['estimate']) {
                     QuoteRules::fail('Solo puedes aceptar una cotización formal vigente.');
                 }
                 $quote->status = 'accepted';
@@ -153,16 +199,6 @@ class InteractiveQuoteController extends Controller
 
             return redirect()->route('calculator.show', $id);
         }, 3);
-    }
-
-    public function settings(Request $request)
-    {
-        $catalog = $this->rules->read(true);
-        $package = $request->query('package', array_key_first($catalog['packages']));
-        abort_if($package !== null && (! is_string($package) || ! isset($catalog['packages'][$package])), 404);
-        $periods = QuoteAmount::PERIODS;
-
-        return view('calculator.settings', compact('catalog', 'package', 'periods'));
     }
 
     public function configure(Request $request)
@@ -187,6 +223,10 @@ class InteractiveQuoteController extends Controller
             'services.*.excludes.*' => 'string',
         ], ['months.*' => 'La vigencia debe ser de 1 a 36 meses calendario.']);
         $this->rules->save($data);
+
+        if ($request->expectsJson() && ! isset($data['package'])) {
+            return response()->json(['months' => (int) $data['months'], 'revision' => (int) $data['revision'] + 1]);
+        }
 
         return back()->with('message', 'Configuración guardada. Las cotizaciones emitidas conservan sus condiciones.');
     }

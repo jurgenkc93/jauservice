@@ -54,7 +54,8 @@ final class QuoteRules
                         $mode = $key === '' ? 'base' : 'm-'.rawurlencode((string) $key);
                         $published = $policy['publication'][$mode] ??
                             (in_array($id, ['sitios/express', 'sitios/express-plus'], true) && $key === 'Con publicación inicial');
-                        $modes[$mode] = ['name' => (string) $key, 'price' => $price, 'published' => $published];
+                        $modes[$mode] = ['name' => (string) $key, 'price' => $price, 'published' => $published,
+                            'discountable' => QuoteAmount::parse($price)['min'] > 0];
                     }
                     $stage = in_array($id, ['sistemas/brief', 'sistemas/diagnostico'], true);
                     foreach ($data['services'] as $group => $rows) {
@@ -84,6 +85,7 @@ final class QuoteRules
                                 'label' => $group === 'setup' ? ($data['setupLabel'] ?: config('catalog.groups.setup')) : config('catalog.groups.'.$group),
                                 'state' => $state, 'locked' => $included, 'period' => $period,
                                 'unit' => QuoteAmount::format($amount['min'], $amount['max']),
+                                'discountable' => $amount['min'] > 0,
                                 'periodLabel' => QuoteAmount::PERIODS[$amount['period']],
                                 'multiple' => $rule['multiple'] ?? ($sid === 'informacion/maintenance/local'),
                                 'hosting' => $hosting,

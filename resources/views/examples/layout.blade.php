@@ -6,10 +6,12 @@
     <title>@yield('title') · JauService</title>
     <link rel="stylesheet" href="{{ asset('css/jobs.css') }}">
     <link rel="stylesheet" href="{{ asset('css/example-admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
     <script defer src="{{ asset('js/example-contact.js') }}"></script>
     <script defer src="{{ asset('js/example-sites.js') }}"></script>
 </head>
 <body>
+@include('partials.sidebar', ['activePage' => 'ejemplos'])
 <header><div class="wrap bar">
     @include('jobs.brand')
     <a href="{{ url('/inicio') }}">← Mi espacio</a>

@@ -2,9 +2,40 @@
 
 namespace App\Services;
 
+use Illuminate\Validation\ValidationException;
+
 final class QuoteCalculator
 {
+    public const MAX_PROPOSALS = 10;
+
     public function calculate(array $catalog, array $input): array
+    {
+        if (! isset($input['proposals'])) {
+            return $this->proposal($catalog, $input);
+        }
+
+        $proposals = [];
+        foreach ($input['proposals'] as $index => $selection) {
+            try {
+                $proposals[] = $this->proposal($catalog, $selection);
+            } catch (ValidationException $e) {
+                QuoteRules::fail('Propuesta '.($index + 1).' · '.$e->getMessage());
+            }
+        }
+        $count = count($proposals);
+        $estimate = in_array(true, array_column($proposals, 'estimate'), true);
+        $result = [
+            'title' => $count === 1 ? $proposals[0]['title'] : $count.' propuestas alternativas',
+            'kind' => $count === 1 ? $proposals[0]['kind'] : 'Comparativo de propuestas',
+            'estimate' => $estimate, 'proposals' => $proposals,
+            'months' => $catalog['months'], 'contact' => config('catalog.whatsapp'),
+        ];
+        $result['fingerprint'] = hash('sha256', json_encode($result, JSON_THROW_ON_ERROR));
+
+        return $result;
+    }
+
+    private function proposal(array $catalog, array $input): array
     {
         $id = $input['package'];
         $package = $catalog['packages'][$id] ?? null;
@@ -117,6 +148,10 @@ final class QuoteCalculator
             $label = $service['group'] === 'extras' ? '' : $service['label'].' · ';
             $lines[] = $this->line($key, $label.$service['name'], $service['price'], $price, $active[$key], $service['detail']);
         }
+        if (! empty($input['discounts'])) {
+            $lines = $this->discount($lines, $input['discounts']);
+            $terms[] = 'Los descuentos se aplican al importe del renglón completo. En cargos recurrentes se aplican en cada periodo indicado.';
+        }
         $totals = [];
         foreach (QuoteAmount::PERIODS as $period => $label) {
             $items = array_filter($lines, fn ($line) => $line['period'] === $period);
@@ -129,6 +164,14 @@ final class QuoteCalculator
             $max = ! $known || in_array(null, array_column($known, 'max'), true) ? null : array_sum(array_column($known, 'max'));
             $text = QuoteAmount::format($min, $max, $pending);
             $totals[$period] = compact('label', 'min', 'max', 'pending', 'text');
+            $discounted = array_filter($items, fn ($line) => isset($line['discount']));
+            if ($discounted) {
+                $low = array_sum(array_column($discounted, 'discountMin'));
+                $high = in_array(null, array_column($discounted, 'discountMax'), true) ? null
+                    : array_sum(array_column($discounted, 'discountMax'));
+                $totals[$period]['subtotal'] = QuoteAmount::format($min + $low, $max === null || $high === null ? null : $max + $high, $pending);
+                $totals[$period]['savings'] = QuoteAmount::format($low, $high);
+            }
         }
         $terms[] = $estimate ? 'Estimación automática en MXN. Los importes pendientes requieren confirmación y quedan fuera de las sumas. No implica contratación.'
             : 'Cotización formal en MXN. La aceptación corresponde al alcance y a los importes indicados.';
@@ -142,6 +185,42 @@ final class QuoteCalculator
         $result['fingerprint'] = hash('sha256', json_encode([$input, $result, $catalog['revision']], JSON_THROW_ON_ERROR));
 
         return $result;
+    }
+
+    private function discount(array $lines, array $discounts): array
+    {
+        $positions = array_flip(array_column($lines, 'id'));
+        foreach ($discounts as $discount) {
+            $position = $positions[$discount['id']] ?? null;
+            $line = $lines[$position] ?? null;
+            if (! $line || isset($line['discount']) || $line['min'] <= 0) {
+                QuoteRules::fail('Solo se admite un descuento por concepto con precio positivo y definido.');
+            }
+            $value = QuoteAmount::cents($discount['value']);
+            $percent = $discount['type'] === 'percent';
+            if ($value <= 0 || $value > ($percent ? 10000 : $line['min'])) {
+                QuoteRules::fail('Revisa el descuento de '.$line['name'].'. El máximo es '.($percent ? '100 %' : QuoteAmount::money($line['min'])).'.');
+            }
+            // Basis points, rounded once per line after multiplying the quantity.
+            $saving = static fn ($amount) => ! $percent ? $value :
+                ($amount === null ? null : intdiv($amount * $value + 5000, 10000));
+            $line['discount'] = $percent ? ($value / 100).' %' : QuoteAmount::money($value);
+            $line['discountMin'] = $saving($line['min']);
+            $line['discountMax'] = $saving($line['max']);
+            $line['min'] -= $line['discountMin'];
+            if ($line['max'] !== null) {
+                $line['max'] -= $line['discountMax'];
+            } elseif ($percent && $value === 10000) {
+                $line['max'] = 0;
+            }
+            $line['text'] = QuoteAmount::format($line['min'], $line['max']);
+            $lines[$position] = $line;
+        }
+        if (isset($positions['credit']) && $lines[0]['min'] + $lines[$positions['credit']]['min'] < 0) {
+            QuoteRules::fail('El descuento y el abono del diagnóstico superan el importe mínimo del desarrollo.');
+        }
+
+        return $lines;
     }
 
     private function line(string $id, string $name, ?string $price, array $amount, int $quantity, ?string $detail): array

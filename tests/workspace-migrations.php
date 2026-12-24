@@ -72,6 +72,28 @@ try{
     check(DB::table('catalog_packages')->count()===14,'Missing initial packages.');
     check((int)DB::table('catalog_state')->value('seed_version')===1,'Catalog update was not recorded.');
     check(Schema::hasTable('interactive_quotes') && DB::table('quote_settings')->value('months') == 1,'Missing quote tables.');
+    foreach (['brands','brand_members','brand_audiences','brand_assets'] as $table) {
+        check(Schema::hasTable($table) && !DB::table($table)->exists(), 'Missing or prepopulated marketing table.');
+    }
+    check(Schema::hasTable('brand_preferences') && Schema::hasTable('brand_ai_policies') && Schema::hasTable('brand_changes'),'Missing marketing controls.');
+    runMigration('migrate:rollback',['--step'=>1]);
+    check(!Schema::hasColumn('brands','uuid') && !Schema::hasTable('brand_versions'),'Marketing 1.1 rollback failed.');
+    $brand=DB::table('brands')->insertGetId(['project_id'=>$project,'name'=>'Prueba de actualización','profile'=>'{}','guidelines'=>'{}','revision'=>9]);
+    DB::table('brand_members')->insert(['brand_id'=>$brand,'user_id'=>$reader->id,'permissions'=>'["update"]']);
+    DB::table('brand_audiences')->insert(['brand_id'=>$brand,'name'=>'Previo','profile'=>'{}']);
+    DB::table('brand_assets')->insert(['brand_id'=>$brand,'type'=>'logo','disk'=>'brands','path'=>'original.png','format'=>'png','mime'=>'image/png','size'=>35]);
+    runMigration('migrate');
+    foreach (['brands','brand_assets','brand_audiences'] as $table) {
+        check(Illuminate\Support\Str::isUuid(DB::table($table)->value('uuid')??''),'Missing UUID after upgrade in '.$table);
+    }
+    check(DB::table('brand_versions')->count()===1 && DB::table('brands')->value('revision')==9,'Baseline changed revision.');
+    check(json_decode(DB::table('brand_members')->value('permissions'),true)===['update'],'Migration changed membership.');
+    runMigration('migrate:rollback',['--step'=>1]);
+    check(DB::table('brand_assets')->value('path')==='original.png' && DB::table('brand_audiences')->count()===1,'Lost original data.');
+    runMigration('migrate:rollback',['--step'=>1]);
+    foreach (['brands','brand_members','brand_audiences','brand_assets'] as $table) {
+        check(!Schema::hasTable($table), 'Marketing rollback failed.');
+    }
     runMigration('migrate:rollback',['--step'=>1]);
     check(!Schema::hasTable('interactive_quotes') && !Schema::hasTable('quote_settings'),'Quote rollback failed.');
     check(Schema::hasTable('example_sites') && !DB::table('example_sites')->exists(),'Demo migration must not load samples.');

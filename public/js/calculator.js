@@ -16,11 +16,11 @@
     const product = () => packages[pkg];
     const variant = () => product()?.modes[mode];
     const services = () => product()?.services || {};
-    const included = s => s.state === 'included' || (s.publication && variant()?.published);
-    const optional = s => s?.state === 'optional' && !included(s);
-    const active = id => selected.has(id) || (services()[id] && !optional(services()[id]));
-    const hasPublication = () => variant()?.published || entries(services()).some(([id, s]) => s.publication && active(id));
-    const allowExternal = () => !hasPublication() && Object.values(services()).some(s => s.needsSite);
+    const rules = () => window.quoteServices(product(), variant(), selected, external);
+    const included = s => rules().included(s);
+    const optional = s => rules().optional(s);
+    const allowExternal = () => rules().allowExternal();
+    const blocked = (id, s) => rules().blocked(id, s);
     const selection = () => ({family, package: pkg, mode, external, diagnostic: diagnostic || null,
         services: Array.from(selected, ([id, quantity]) => ({id, quantity}))});
     const price = v => escape(v || 'Pendiente de cotización');
@@ -28,22 +28,6 @@
         el.textContent = message;
         el.hidden = !message;
     };
-
-    function blocked(id, s) {
-        if (external && s.publication) return 'Ya indicaste que publicarás por tu cuenta.';
-        if (s.needsSite && !hasPublication() && !external) return 'Requiere un sitio publicado o por publicar.';
-        for (const need of s.requires) {
-            if (!active(need)) return 'Requiere ' + (services()[need]?.name || 'un servicio no disponible') + '.';
-        }
-        for (const [key, other] of entries(services())) {
-            if (key === id || !active(key)) continue;
-            if (s.excludes.includes(key) || other.excludes.includes(id) ||
-                (s.group === 'maintenance' && other.group === 'maintenance')) {
-                return 'Incompatible con ' + other.name + '.';
-            }
-        }
-        return '';
-    }
 
     function prune() {
         const removed = [];

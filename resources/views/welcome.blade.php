@@ -20,10 +20,14 @@
     @if ($editing)
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <link rel="stylesheet" href="{{ asset('css/catalog-editor.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
         <script src="{{ asset('js/catalog-editor.js') }}" defer></script>
     @endif
 </head>
 <body @if ($editing) class="editing" @endif>
+@if ($editing)
+    @include('partials.sidebar', ['activePage' => 'catalogos'])
+@endif
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="brand" viewBox="0 0 44 44">
         <path d="M3 21 22 5l19 16M8 18v19h28V18M22 36V21m0 8-7-6m7 4 7-7" stroke-width="3.2"/>

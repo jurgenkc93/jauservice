@@ -10,10 +10,16 @@
     <meta name="robots" content="noindex,nofollow">
     <title>Cotización {{ $quote['folio'] }} · JauService</title>
     <link rel="stylesheet" href="{{ asset('css/jobs.css') }}">
+    @if($private)
+        <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
+    @endif
     <script defer src="{{ asset('vendor/jspdf/jspdf.umd.min.js') }}"></script>
     <script defer src="{{ asset('js/quote.js') }}"></script>
 </head>
 <body>
+@if($private)
+    @include('partials.sidebar', ['activePage' => 'clientes'])
+@endif
 <header><div class="wrap bar">
     @include('jobs.brand')
     <button class="primary" id="download">Descargar PDF ↓</button>
