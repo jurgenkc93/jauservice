@@ -111,6 +111,7 @@
                 <h1 id="headline">¿Qué necesitas<br> que haga tu <em>sitio o sistema?</em></h1>
                 <div class="actions">
                     <a class="btn primary" href="#paquetes" data-all>Explorar paquetes <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
+                    <a class="btn" href="{{ route('calculator.index') }}">Cotizar proyecto <svg aria-hidden="true"><use href="#arrow"/></svg></a>
                     <a class="text-link" href="#contacto">Cuéntame tu proyecto <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
                 </div>
             </div>

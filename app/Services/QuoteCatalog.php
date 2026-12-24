@@ -17,13 +17,9 @@ final class QuoteCatalog
                 $extras = [];
                 foreach ($data['services'] as $group => $services) {
                     foreach ($services as $code => $service) {
-                        if ($group === 'setup' && ($code !== ($package['setup'] ?? null) || empty($service['price']))) {
-                            continue;
-                        }
-                        if ($group === 'maintenance' && !in_array($code, $package['maintenance'] ?? [], true)) {
-                            continue;
-                        }
-                        if ($base === 'sitios/landing' && $code === 'formulario') {
+                        if (!QuoteRules::linked($package, $group, $code)
+                            || ($group === 'setup' && empty($service['price']))
+                            || QuoteRules::included($base, "$family/$group/$code")) {
                             continue;
                         }
                         $prefix = match ($group) {
@@ -43,10 +39,7 @@ final class QuoteCatalog
                     $options[$id] = [
                         'family' => $data['label'], 'name' => $package['name'].($mode === '' ? '' : ' · '.$mode),
                         'price' => $price, 'services' => $extras,
-                        'scope' => implode("\n", array_filter([
-                            $package['result'], ...$package['limits'], ...$package['scope'],
-                            empty($package['exclusions']) ? null : "Exclusiones\n".implode("\n", $package['exclusions']),
-                        ])),
+                        'scope' => QuoteRules::scope($package),
                     ];
                 }
             }

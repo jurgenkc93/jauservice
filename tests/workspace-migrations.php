@@ -71,6 +71,9 @@ try{
     runMigration('db:seed',['--class'=>'ServiceCatalogSeeder']);
     check(DB::table('catalog_packages')->count()===14,'Missing initial packages.');
     check((int)DB::table('catalog_state')->value('seed_version')===1,'Catalog update was not recorded.');
+    check(Schema::hasTable('interactive_quotes') && DB::table('quote_settings')->value('months') == 1,'Missing quote tables.');
+    runMigration('migrate:rollback',['--step'=>1]);
+    check(!Schema::hasTable('interactive_quotes') && !Schema::hasTable('quote_settings'),'Quote rollback failed.');
     check(Schema::hasTable('example_sites') && !DB::table('example_sites')->exists(),'Demo migration must not load samples.');
     check(Schema::hasColumn('example_sites','options'),'Missing example options.');
     runMigration('migrate:rollback',['--step'=>1]);

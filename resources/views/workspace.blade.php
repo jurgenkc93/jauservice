@@ -22,6 +22,7 @@
 <a href="{{ route('examples.index') }}" data-page="ejemplos"><span>▧</span> Sitios de ejemplo</a>
 @can('manage-quotes')
 <a href="{{ route('jobs.index') }}" data-page="clientes"><span>◩</span> Clientes y trabajos</a>
+<a href="{{ route('calculator.settings') }}" data-page="cotizador"><span>≡</span> Reglas del cotizador</a>
 @endcan
 @can('manage-catalog')
 <a href="{{ route('catalog.index') }}" data-page="catalogos"><span>▥</span> Catálogos y paquetes</a>

@@ -15,9 +15,22 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ClientJobController;
 use App\Http\Controllers\ProjectContactController;
 use App\Http\Controllers\ExampleSiteController;
+use App\Http\Controllers\InteractiveQuoteController;
 
 Route::get('/', [CatalogController::class, 'home'])->name('public.home');
 Route::post('/contacto', ProjectContactController::class)->name('public.contact');
+
+Route::controller(InteractiveQuoteController::class)->name('calculator.')->group(function () {
+    Route::get('/cotizador', 'index')->name('index');
+    Route::post('/cotizador/calcular', 'calculate')->middleware('throttle:120,1,calculator-preview')->name('calculate');
+    Route::post('/cotizador', 'save')->middleware('throttle:15,1,calculator-save')->name('save');
+    Route::get('/cotizador/{id}', 'show')->whereNumber('id')->name('show');
+    Route::post('/cotizador/{id}', 'transition')->whereNumber('id')->name('transition');
+    Route::middleware(['auth', 'can:manage-quotes'])->group(function () {
+        Route::get('/administracion/cotizador', 'settings')->name('settings');
+        Route::put('/administracion/cotizador', 'configure')->name('configure');
+    });
+});
 
 Route::controller(ExampleSiteController::class)->name('examples.')->group(function () {
     Route::get('/ejemplos/{slug}/portada', 'cover')->name('cover');

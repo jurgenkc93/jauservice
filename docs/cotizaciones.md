@@ -13,3 +13,15 @@ Cada trabajo conserva una cotización con folio propio. Al modificar sus datos p
 La migración crea `quote_clients` y `client_jobs` en la conexión de Laravel. Las cantidades se almacenan en centavos. Se usa el catálogo existente y no se crean clientes de ejemplo. Las cotizaciones no registran ventas ni movimientos de efectivo.
 
 Para validar, ejecuta `php vendor/bin/phpunit --filter ClientJobTest`. Para la prueba de navegador inicia `php tests/serve-browser-tests.php` y ejecuta `node tests/browser-jobs.cjs` en otra terminal. El servidor aislado utiliza el puerto 18080.
+
+## Cotizador de proyectos
+
+Desde **Cotizar proyecto** en la portada o en `/cotizador`, elige categoría, paquete y modalidad, revisa los adicionales y abre el resumen. Puedes guardar un borrador o emitir el documento y descargar su PDF. **Mis cotizaciones** pertenece a la cuenta activa. Para visitantes, el acceso dura lo que dure la sesión del navegador. Iniciar sesión cambia al historial de la cuenta.
+
+Solo se aceptan cotizaciones formales vigentes. Si hay importes pendientes, rangos, un alcance abierto o un diagnóstico pagado por comprobar, se emite una estimación. El diagnóstico declarado debe estar en el rango del catálogo y reduce una sola vez el saldo del desarrollo. El sistema no procesa pagos. La gestión y la compra o renovación del dominio quedan fuera del cargo de conexión.
+
+Cada emisión conserva sus partidas y condiciones en `interactive_quotes`. La vigencia incluye el último día en Ciudad de México. Si el mes de destino es más corto se usa su último día. Al vencer o cancelar, **Generar nueva versión** recupera las selecciones compatibles y consulta las tarifas actuales. Editar un borrador también recalcula la propuesta.
+
+Como superadmin, abre **Administración → Reglas del cotizador** en `/administracion/cotizador`. Configura la vigencia global y, por paquete, la publicación incluida por modalidad, las dependencias, exclusiones, cantidades y periodicidades. El modo automático lee la periodicidad del precio. Los ajustes se guardan en `quote_settings` por códigos del catálogo. Si renombras una modalidad en el editor, revisa su publicación incluida porque el catálogo identifica cada modalidad por la clave del mapa de precios.
+
+La migración se instala con `php artisan migrate`. En una instalación que ya tenga catálogo no se necesita recargar datos. Ejecuta `php artisan test --filter=InteractiveQuoteTest` y, con el servidor aislado descrito arriba, `node tests/browser-calculator.cjs`.
