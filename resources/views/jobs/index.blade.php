@@ -62,11 +62,11 @@
         <div class="body">
             <fieldset id="project" class="grid">
                 <label>Trabajo<input name="title" required maxlength="140" placeholder="Ej. Sitio web para restaurante"></label>
-                <label>Estado<select name="status">
+                <label>Estado<select name="status" data-search="Buscar estado">
                     @foreach($statuses as $code => $label)<option value="{{ $code }}">{{ $label }}</option>@endforeach
                 </select></label>
-                <label class="wide">Cliente<select name="client_id"><option value="">＋ Registrar nuevo cliente</option>
-                    @foreach($clients as $client)<option value="{{ $client->id }}">{{ $client->name }} {{ $client->email ? '· '.$client->email : $client->phone }}</option>@endforeach
+                <label class="wide">Cliente<select name="client_id" data-search="Buscar cliente por nombre, correo o teléfono"><option value="">＋ Registrar nuevo cliente</option>
+                    @foreach($clients as $client)<option value="{{ $client->id }}">{{ implode(' · ', array_filter([$client->name, $client->email, $client->phone])) }}</option>@endforeach
                 </select></label>
             </fieldset>
             <fieldset id="contact" class="grid">
@@ -76,20 +76,22 @@
             </fieldset>
             <fieldset id="pricing">
                 <h3>Cotización <small>MXN</small></h3>
-                <label>Origen de la cotización<select id="quote-mode">
+                <label>Origen de la cotización<select id="quote-mode" data-search="Buscar origen de la cotización">
                     <option value="existing">Ligar una cotización existente</option>
                     <option value="new">Generar una nueva cotización</option>
                     <option value="manual">Captura manual / prospecto sin cotización</option>
                 </select></label>
                 <div id="quote-link">
-                    <a class="button" href="{{ route('calculator.settings') }}" target="_blank" rel="noopener" id="new-quote">Generar cotización en una pestaña nueva ↗</a>
-                    <button type="button" id="refresh-quotes">Actualizar cotizaciones</button>
-                    <label>Cotización y propuesta<select id="linked-quote"><option value="">Selecciona una cotización emitida</option></select></label>
+                    <div class="actions quote-actions">
+                        <a class="button" href="{{ route('calculator.settings') }}" target="_blank" rel="noopener" id="new-quote">Generar cotización en una pestaña nueva ↗</a>
+                        <button type="button" id="refresh-quotes">Actualizar cotizaciones</button>
+                    </div>
+                    <label>Cotización y propuesta<select id="linked-quote" data-search="Buscar cotización por folio, título o propuesta"><option value="">Selecciona una cotización emitida</option></select></label>
                     <p class="hint">Emite la cotización en la otra pestaña y vuelve aquí. Sus importes y descuentos se conservan; no se suman propuestas alternativas.</p>
                     <p id="linked-summary"></p>
                 </div>
                 <fieldset id="manual-pricing">
-                <label>Paquete y modalidad<select id="package">
+                <label>Paquete y modalidad<select id="package" data-search="Buscar paquete o modalidad">
                     <option value="">Sin paquete · Solo servicios o prospecto</option>
                     @foreach(collect($options)->groupBy('family', true) as $family => $packages)
                         <optgroup label="{{ $family }}">
@@ -101,7 +103,7 @@
                 </select></label>
                 <div id="lines"></div>
                 <div class="actions add">
-                    <select id="service" aria-label="Añadir servicio"></select>
+                    <select id="service" aria-label="Añadir servicio" data-search="Buscar servicio del catálogo"></select>
                     <button type="button" id="custom">＋ Concepto libre</button>
                 </div>
                 <p class="hint">Puedes ajustar los importes. Para guardar un prospecto sin precio, deja la cotización vacía.</p>
@@ -123,9 +125,9 @@
 <template id="line">
     <div class="line">
         <label>Concepto<input class="concept" required maxlength="300"><small></small></label>
-        <label>Cobro<select class="period">@foreach($periods as $code => $label)<option value="{{ $code }}">{{ $label }}</option>@endforeach</select></label>
+        <label>Cobro<select class="period" data-search="Buscar cobro">@foreach($periods as $code => $label)<option value="{{ $code }}">{{ $label }}</option>@endforeach</select></label>
         <label>Importe MXN<input class="amount" inputmode="decimal" placeholder="0.00" pattern="[0-9]{1,9}([.,][0-9]{1,2})?" title="Importe en pesos con hasta dos decimales" maxlength="12" required></label>
-        <label>Descuento<select class="discount-type"><option value="fixed">Importe MXN</option><option value="percent">Porcentaje</option></select><input class="discount-value" aria-label="Valor del descuento" inputmode="decimal" value="0" pattern="[0-9]{1,9}([.,][0-9]{1,2})?" required><small class="line-total"></small></label>
+        <label>Descuento<select class="discount-type" data-search="Buscar descuento"><option value="fixed">Importe MXN</option><option value="percent">Porcentaje</option></select><input class="discount-value" aria-label="Valor del descuento" inputmode="decimal" value="0" pattern="[0-9]{1,9}([.,][0-9]{1,2})?" required><small class="line-total"></small></label>
         <button type="button" aria-label="Quitar concepto">×</button>
     </div>
 </template>

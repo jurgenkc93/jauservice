@@ -137,6 +137,31 @@ textarea{resize:vertical}
     .paper h1{font-size:1.75rem}
     .details>div:first-child{flex-basis:100%}
 }
-#manual-pricing{padding:0;border:0;min-width:0}.line{grid-template-columns:minmax(150px,2fr) minmax(95px,1fr) minmax(95px,1fr) minmax(115px,1fr) 32px}.job .actions{flex-wrap:wrap}.prices small{color:var(--muted)}#linked-summary span{display:inline-block;margin:4px 0}#quote-link{margin-bottom:16px}
-@media(max-width:700px){.line{grid-template-columns:1fr 1fr}.line>label:first-child{grid-column:1/-1}}
+#manual-pricing,#quote-link{margin-top:16px}
+#quote-link{display:grid;gap:14px;margin-bottom:16px}
+#quote-link .hint{margin:0}
+#linked-summary:empty{display:none}
+#linked-summary{background:var(--light);border-radius:12px;padding:12px 16px;overflow-wrap:anywhere}
+#linked-summary span{display:inline-block;margin:4px 0}
+#pricing .actions{gap:12px}
+.quote-actions .button{text-align:center}
+.prices small{color:var(--muted)}
+.line{grid-template-columns:minmax(150px,2fr) minmax(115px,1fr) minmax(105px,1fr) minmax(140px,1fr) 38px}
+.job-picker{display:block;position:relative}
+.job-picker select{position:absolute;inset:0;opacity:0;pointer-events:none;width:100%;height:100%}
+.job-picker input{width:100%;padding-right:32px;font-size:1rem;font-weight:400;text-overflow:ellipsis}
+.job-picker::after{content:'';position:absolute;top:calc(50% - 6px);right:14px;width:7px;height:7px;transform:rotate(45deg);border:solid var(--muted);border-width:0 2px 2px 0;pointer-events:none}
+.job-picker:has([aria-expanded=true])::after{transform:rotate(225deg);top:calc(50% - 2px)}
+.job-options{position:absolute;z-index:3;margin:0;list-style:none;padding:5px;overflow-y:auto;overscroll-behavior:contain;background:white;border:1px solid #c8d3e4;border-radius:12px;box-shadow:0 8px 24px #13234124;font-size:.94rem;overflow-wrap:anywhere}
+.job-options li{padding:10px 12px;border-radius:8px;cursor:pointer}
+.job-options [aria-selected=true]{font-weight:700;color:var(--blue)}
+.job-options .highlight,.job-options [role=option]:hover{background:var(--soft)}
+.job-options .no-match{color:var(--muted);cursor:default}
+.add .job-picker{flex:1}
+@media(max-width:760px){
+    .line{grid-template-columns:1fr 1fr}
+    .line>label:has(.discount-type){grid-column:1/-1}
+    .line details{grid-row:auto}
+    .quote-actions>*,.add .job-picker,#custom{flex:1 1 100%;width:100%}
+}
 @media print{header,.private{display:none}body,.paper{background:white;border:0;box-shadow:none;margin:0;padding:0}.concept-row,.summary{break-inside:avoid}}

@@ -17,6 +17,13 @@ const {superadminEmail} = JSON.parse(fs.readFileSync('tmp/browser-test-accounts.
         await page.route('https://fonts.googleapis.com/**', route=>route.abort());
         const find = selector => page.locator(selector);
         const click = selector => find(selector).click();
+        const search = async (selector, query) => {
+            const input = find(selector).locator('..').getByRole('combobox');
+            await input.click();
+            await input.fill(query);
+            await find('#job-options:visible').waitFor();
+            return input;
+        };
         const fill = (name,text) => find('[name="'+name+'"]').fill(text);
         const submit = async (button = '#record button[type=submit]') => {
             const response = page.waitForResponse(r=>r.url().includes('/administracion/clientes') && r.request().method() !== 'GET');
@@ -41,11 +48,24 @@ const {superadminEmail} = JSON.parse(fs.readFileSync('tmp/browser-test-accounts.
         await page.waitForURL('**/administracion/clientes');
         for (const w of [1440,768,360]) await check(page,'desk',w);
         await click('[data-job]');
-        await find('#quote-mode').selectOption('manual');
+        const mode = await search('#quote-mode', 'nueva cotizacion');
+        await mode.press('Enter');
+        assert.equal(await find('#quote-mode').inputValue(),'new');
+        for (const w of [360,768,1440]) {
+            await page.setViewportSize({width:w,height:900});
+            await find('#refresh-quotes').scrollIntoViewIfNeeded();
+            const a = await find('#new-quote').boundingBox(), b = await find('#refresh-quotes').boundingBox();
+            assert.ok(b.x >= a.x + a.width + 11 || b.y >= a.y + a.height + 11, 'Quote buttons need space at '+w);
+            await check(page,'new-quote',w);
+        }
+        await search('#quote-mode','manual');
+        await click('#job-options [role=option]');
         await fill('title','Renovación del sitio web');
         await find('#contact [name=name]').fill('Café Jardín');
         await fill('email','privado@example.com');
-        await find('#package').selectOption('sitios/express-mini');
+        await fill('phone','5550101010');
+        await search('#package','express mini');
+        await find('#job-options [role=option]').first().click();
         assert.equal(await find('.amount').inputValue(),'600');
         await find('#package').selectOption('sitios/express/modo/Solo%20archivos');
         assert.equal(await find('.amount').inputValue(),'990');
@@ -58,11 +78,32 @@ const {superadminEmail} = JSON.parse(fs.readFileSync('tmp/browser-test-accounts.
         assert.equal(await find('.amount').last().inputValue(),'590');
         assert.equal(await find('#service option[value$="/hospedaje"]').count(),0);
         await find('#service').selectOption('sitios/express/extras/dominio');
+        await search('.line:last-child .discount-type','porcentaje');
+        await click('#job-options [role=option]');
+        assert.equal(await find('.discount-type').last().inputValue(),'percent');
+        await search('.line:last-child .period','inicial');
+        await click('#job-options [role=option]');
         await find('.amount').last().fill('500.25');
         await fill('internal_notes','Solo en administración');
         for (const w of [360,768,1440]) await check(page,'editor',w);
         await submit();
         for (const w of [1440,768,360]) await check(page,'list',w);
+        await click('[data-job]');
+        const client = await search('[name=client_id]', 'jardin CAFE');
+        await check(page,'client-search',360);
+        await client.press('Enter');
+        assert.ok(await find('#contact').isHidden());
+        const chosen = await find('[name=client_id]').inputValue();
+        for (const query of ['privado@', '50101']) {
+            await search('[name=client_id]', query);
+            assert.equal(await find('#job-options [role=option]').count(),1);
+        }
+        await client.fill('inexistente');
+        await page.getByText('Sin coincidencias',{exact:true}).waitFor();
+        await client.press('Escape');
+        assert.equal(await find('[name=client_id]').inputValue(),chosen);
+        assert.ok(await find('#editor').isVisible());
+        await click('#editor [data-close]');
         const directDownload = page.waitForEvent('download');
         await page.getByRole('button', {name:'Descargar PDF', exact:true}).click();
         await (await directDownload).saveAs(output+'/direct-quote.pdf');
@@ -123,7 +164,10 @@ const {superadminEmail} = JSON.parse(fs.readFileSync('tmp/browser-test-accounts.
         await find('#contact [name=name]').fill('Cliente vinculado');
         await click('#refresh-quotes');
         await find('#linked-quote option[value="'+issued.id+':1"]').waitFor({state:'attached'});
-        await find('#linked-quote').selectOption(issued.id+':1');
+        const folio = (await find('#linked-quote option[value="'+issued.id+':1"]').innerText()).split(' · ')[0];
+        const quote = await search('#linked-quote',folio.toLowerCase()+' propuesta');
+        await quote.press('Enter');
+        assert.equal(await find('#linked-quote').inputValue(),issued.id+':1');
         assert.match(await find('#linked-summary').innerText(), /Descuento/);
         for (const width of [360,1440]) await check(page, 'linked-editor', width);
         await submit();

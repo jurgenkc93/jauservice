@@ -64,6 +64,21 @@ async function importData(page){
         await page.locator('[data-register-movement]').first().click();await page.locator('#movement-form [name=amount]').fill('1');await page.locator('#movement-form [name=concept]').fill('Bloqueado por corte');
         await page.locator('#movement-form button').click();await page.waitForFunction(()=>document.querySelector('#toast')?.textContent.includes('corte existente'));
         assert.equal((await snapshot(page)).movements.length,2);await page.locator('#modal .icon-button').click();
+        const beforeEdit=await snapshot(page);
+        await page.setViewportSize({width:360,height:800});
+        await page.locator('.business-detail-heading [data-edit-business]').click();
+        assert.equal(await page.inputValue('#business-form [name=name]'),'Negocio en servidor');
+        assert.equal(await page.inputValue('#business-form [name=description]'),'Prueba de persistencia');
+        await page.fill('#business-form [name=name]','Proyecto renovado');
+        await page.selectOption('#business-form [name=type]','Trabajo independiente');
+        await page.fill('#business-form [name=description]','Descripción actualizada');
+        await submit(page,'#business-form');
+        await page.reload();
+        await page.getByRole('heading',{name:'Proyecto renovado',exact:true}).waitFor();
+        const afterEdit=await snapshot(page);
+        assert.deepEqual(afterEdit.businesses,[{...beforeEdit.businesses[0],name:'Proyecto renovado',type:'Trabajo independiente',description:'Descripción actualizada'}]);
+        for(const key of ['products','sales','movements','closings'])assert.deepEqual(afterEdit[key],beforeEdit[key]);
+        await page.setViewportSize({width:1440,height:900});
         await page.goto(base+'/negocios');
         await page.locator('[data-edit-business]').click();await page.locator('#business-form [name=name]').fill('Negocio actualizado');await submit(page,'#business-form');
         const original=await page.evaluate(()=>{

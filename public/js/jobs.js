@@ -121,6 +121,162 @@
     $('[data-job]').onclick = () => edit('jobs');
     document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
+    // Keep the original selects as the form values and share one popup across dynamic rows.
+    const results = element('ul', '', 'job-options');
+    results.id = 'job-options';
+    results.hidden = true;
+    results.setAttribute('role', 'listbox');
+    editor.append(results);
+    const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+    let picker = null, active = -1;
+    function syncPicker(select) {
+        const input = select.previousElementSibling;
+        if (!input || !input.matches('[role=combobox]')) return;
+        select.parentElement.hidden = select.hidden;
+        if (picker === select) {
+            showMatches(input.value);
+            return;
+        }
+        input.value = !select.value && (select.name === 'client_id' || ['linked-quote', 'service'].includes(select.id))
+            ? '' : select.selectedOptions[0]?.text || '';
+        input.title = input.value;
+        input.setCustomValidity('');
+    }
+    function closePicker() {
+        if (!picker) return;
+        const select = picker, input = select.previousElementSibling;
+        picker = null;
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
+        results.hidden = true;
+        results.replaceChildren();
+        syncPicker(select);
+    }
+    function positionOptions() {
+        if (!picker) return;
+        const box = editor.getBoundingClientRect();
+        const rect = picker.parentElement.getBoundingClientRect();
+        const body = $('.body', editor).getBoundingClientRect();
+        if (rect.bottom <= body.top || rect.top >= body.bottom) return closePicker();
+        const above = rect.top - box.top, below = box.bottom - rect.bottom;
+        const up = below < 220 && above > below;
+        const width = Math.min(Math.max(rect.width, 245), box.width - 24);
+        Object.assign(results.style, {
+            width: width + 'px', left: Math.min(rect.left - box.left, box.width - width - 12) + 'px',
+            maxHeight: Math.min(255, (up ? above : below) - 14) + 'px',
+            top: up ? 'auto' : rect.bottom - box.top + 5 + 'px',
+            bottom: up ? box.bottom - rect.top + 5 + 'px' : 'auto'
+        });
+    }
+    function highlight(index) {
+        results.children[active]?.classList.remove('highlight');
+        active = index;
+        const item = results.children[index], input = picker.previousElementSibling;
+        if (!item) return input.removeAttribute('aria-activedescendant');
+        item.classList.add('highlight');
+        input.setAttribute('aria-activedescendant', item.id);
+        item.scrollIntoView({block:'nearest'});
+    }
+    function showMatches(query) {
+        const words = normalize(query).split(/\s+/);
+        results.replaceChildren();
+        let selected = -1;
+        for (const option of picker.options) {
+            if (option.disabled || (!option.value && ['linked-quote', 'service'].includes(picker.id))) continue;
+            const group = option.closest('optgroup')?.label;
+            const label = group ? group + ' · ' + option.text : option.text;
+            const text = normalize(label);
+            if (!words.every(word => text.includes(word))) continue;
+            const item = element('li', label);
+            item.id = 'job-option-' + option.index;
+            item.dataset.index = option.index;
+            item.setAttribute('role', 'option');
+            item.setAttribute('aria-selected', option.selected);
+            if (option.selected) selected = results.childElementCount;
+            results.append(item);
+        }
+        const count = results.childElementCount;
+        if (!count) results.append(element('li', 'Sin coincidencias', 'no-match'));
+        results.hidden = false;
+        results.scrollTop = 0;
+        positionOptions();
+        if (picker) highlight(query && count ? 0 : selected);
+    }
+    function choose(item) {
+        if (!picker || !item?.hasAttribute('data-index')) return;
+        const select = picker;
+        select.selectedIndex = Number(item.dataset.index);
+        closePicker();
+        select.dispatchEvent(new Event('change', {bubbles:true}));
+        syncPicker(select);
+        select.previousElementSibling.blur();
+    }
+    results.onmousedown = e => e.preventDefault();
+    results.onclick = e => choose(e.target.closest('[role=option]'));
+    $('.body', editor).addEventListener('scroll', positionOptions);
+    window.addEventListener('resize', positionOptions);
+    editor.addEventListener('close', closePicker);
+    function searchable(select) {
+        if (select.disabled) return;
+        const wrap = element('span', '', 'job-picker');
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.autocomplete = 'off';
+        input.placeholder = select.dataset.search;
+        input.setAttribute('aria-label', input.placeholder);
+        input.setAttribute('role', 'combobox');
+        input.setAttribute('aria-expanded', 'false');
+        input.setAttribute('aria-autocomplete', 'list');
+        input.setAttribute('aria-controls', results.id);
+        select.before(wrap);
+        wrap.append(input, select);
+        select.tabIndex = -1;
+        select.setAttribute('aria-hidden', 'true');
+        select.addEventListener('change', () => syncPicker(select));
+        select.addEventListener('invalid', e => {
+            e.preventDefault();
+            input.focus();
+            input.setCustomValidity('Elige una cotización de la lista.');
+            input.reportValidity();
+        });
+        function open(query = '') {
+            if (picker === select) return;
+            closePicker();
+            picker = select;
+            input.value = query;
+            input.setAttribute('aria-expanded', 'true');
+            results.setAttribute('aria-label', input.placeholder);
+            wrap.scrollIntoView({block:'nearest'});
+            showMatches(query);
+        }
+        input.onfocus = input.onclick = () => open();
+        input.onblur = closePicker;
+        input.oninput = e => {
+            e.stopPropagation();
+            input.setCustomValidity('');
+            if (picker === select) showMatches(input.value);
+            else open(input.value);
+        };
+        input.onkeydown = e => {
+            if (e.isComposing) return;
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                open();
+                const count = results.querySelectorAll('[role=option]').length;
+                if (count) highlight(e.key === 'ArrowDown' ? (active + 1) % count : (active <= 0 ? count : active) - 1);
+            } else if (picker && e.key === 'Enter') {
+                e.preventDefault();
+                choose(results.children[active]);
+            } else if (picker && e.key === 'Escape') {
+                e.preventDefault();
+                closePicker();
+                input.select();
+            }
+        };
+        syncPicker(select);
+    }
+    form.querySelectorAll('select[data-search]').forEach(searchable);
+
     function toggle(id, show) {
         $(id).hidden = $(id).disabled = !show;
     }
@@ -156,6 +312,7 @@
         fillQuotes(record?.interactive_quote_id ? record.interactive_quote_id + ':' + record.quote_proposal : '');
         updateQuoteMode();
         recalc();
+        form.querySelectorAll('select[data-search]').forEach(syncPicker);
         editor.showModal();
         $('.body', editor).scrollTop = 0;
         field(project ? 'title' : 'name').focus();
@@ -189,6 +346,7 @@
             $('button', row).onclick = () => { row.remove(); recalc(); };
             lines.append(row);
         }
+        row.querySelectorAll('select[data-search]').forEach(searchable);
         recalc();
         return row;
     }
@@ -216,6 +374,7 @@
             service.add(new Option(item.name + ' · ' + item.price, source));
         }
         service.hidden = service.options.length < 2;
+        syncPicker(service);
     }
     $('#package').onchange = () => {
         const previous = $('.line[data-source]:not([data-source=""])', lines);
@@ -280,6 +439,7 @@
         toggle('#manual-pricing', !linked);
         $('#quote-link').hidden = !linked;
         $('#linked-quote').required = linked;
+        syncPicker($('#linked-quote'));
         $('#new-quote').hidden = $('#quote-mode').value !== 'new';
         field('terms').readOnly = field('valid_until').readOnly = linked;
         $('#totals').hidden = linked || kind !== 'jobs';
@@ -288,18 +448,18 @@
     $('#quote-mode').onchange = updateQuoteMode;
     $('#linked-quote').onchange = updateLinkedSummary;
     async function refreshQuotes() {
-        const selected = $('#linked-quote').value;
         const priorIds = new Set(quotes.map(quote => quote.id));
         try {
             const response = await fetch(base + '/cotizaciones-disponibles', {headers:{Accept:'application/json'}});
             if (!response.ok) throw Error('No se pudieron actualizar las cotizaciones. Revisa tu sesión.');
             quotes = await response.json();
-            fillQuotes(selected);
+            fillQuotes();
             const fresh = quotes.find(quote => !priorIds.has(quote.id));
             if ($('#quote-mode').value === 'new' && fresh) {
                 const option = [...$('#linked-quote').options].find(option => option.value.startsWith(fresh.id + ':'));
                 if (option) $('#linked-quote').value = option.value;
             }
+            syncPicker($('#linked-quote'));
             updateLinkedSummary();
         } catch (error) { notify(error.message); }
     }
