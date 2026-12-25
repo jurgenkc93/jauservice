@@ -5,6 +5,7 @@
         <a class="bar history" href="{{ route('calculator.show', $quote) }}">
             <span>{{ $quote->folio() }} · {{ $quote->snapshot['title'] }}
                 <small>{{ $quote->snapshot['kind'] }} · {{ $quote->issued_on ?? 'Sin emitir' }}</small>
+                @foreach($linkedJobs->get($quote->id, collect()) as $job)<small>Trabajo vinculado: {{ $job->title }}</small>@endforeach
             </span>
             <span>{{ $quote::STATES[$quote->state()] }} →</span>
         </a>

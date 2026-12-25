@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\ClientJob;
+use App\Models\InteractiveQuote;
 use App\Models\QuoteClient;
 use App\Models\User;
 use App\Services\QuoteCatalog;
@@ -46,6 +47,71 @@ class ClientJobTest extends TestCase
         $id = $this->actingAs($this->owner)->postJson(self::JOBS, $this->payload())->assertOk()->json('id');
 
         return self::JOBS.'/'.$id;
+    }
+
+    private function issuedQuote(User $owner): InteractiveQuote
+    {
+        $quote = new InteractiveQuote;
+        $quote->owner_key = 'user:'.$owner->id;
+        $quote->selection = [];
+        $quote->status = 'issued';
+        $quote->issued_on = now()->toDateString();
+        $quote->valid_until = now()->addMonth()->toDateString();
+        $quote->snapshot = ['title' => 'Propuesta con descuento', 'kind' => 'Cotización formal', 'estimate' => false,
+            'lines' => [['name' => 'Desarrollo', 'period' => 'once', 'min' => 90000, 'max' => 90000, 'discountMin' => 10000, 'discount' => '10 %']],
+            'terms' => ['Dos entregas'], 'totals' => []];
+        $quote->save();
+
+        return $quote;
+    }
+
+    public function test_linked_quote_uses_owned_frozen_amounts_and_preserves_quote_after_job_deletion(): void
+    {
+        $quote = $this->issuedQuote($this->owner);
+        $data = ['interactive_quote_id' => $quote->id, 'quote_proposal' => 1, 'items' => []] + $this->payload();
+        $id = $this->actingAs($this->owner)->postJson(self::JOBS, $data)->assertOk()->json('id');
+        $job = ClientJob::findOrFail($id);
+        $this->assertSame($quote->id, $job->interactive_quote_id);
+        $this->assertSame(90000, $job->quote()['totals']['once']);
+        $this->assertSame(100000, $job->quote()['subtotals']['once']);
+        $this->assertSame(10000, $job->quote()['discounts']['once']);
+        $this->get(self::JOBS.'/'.$id.'/cotizacion')->assertOk()->assertSee('10 %')->assertSee('$900.00')->assertSee('$100.00');
+        $this->get('/administracion/cotizador')->assertOk()->assertSee('Trabajo vinculado:')->assertSee($job->title);
+        $other = User::factory()->create(['is_superadmin' => true]);
+        $this->actingAs($other)->getJson(self::BASE.'/cotizaciones-disponibles')->assertExactJson([]);
+        $this->postJson(self::JOBS, $data)->assertNotFound();
+        $this->actingAs($this->owner)->deleteJson(self::JOBS.'/'.$id, ['revision' => 0])->assertNoContent();
+        $this->assertDatabaseHas('interactive_quotes', ['id' => $quote->id]);
+        $this->deleteJson(self::BASE.'/'.$job->client_id, ['revision' => 0])->assertNoContent();
+    }
+
+    public function test_manual_discounts_are_calculated_on_server_and_invalid_discounts_are_atomic(): void
+    {
+        $data = $this->payload();
+        $data['items'] = [['name' => 'Servicio', 'amount' => '1000.05', 'period' => 'monthly', 'discount_type' => 'percent', 'discount_value' => '10']];
+        $id = $this->actingAs($this->owner)->postJson(self::JOBS, $data)->assertOk()->json('id');
+        $job = ClientJob::findOrFail($id);
+        $this->assertSame(90004, $job->quote()['totals']['monthly']);
+        $this->assertSame(10001, $job->quote()['discounts']['monthly']);
+        $data['items'][0]['discount_value'] = '100.01';
+        $this->postJson(self::JOBS, $data)->assertUnprocessable();
+        $this->assertDatabaseCount('client_jobs', 1);
+        $this->assertDatabaseCount('quote_clients', 1);
+    }
+
+    public function test_unissued_and_non_formal_quotes_cannot_be_linked(): void
+    {
+        $quote = $this->issuedQuote($this->owner);
+        $quote->status = 'draft';
+        $quote->save();
+        $data = ['interactive_quote_id' => $quote->id, 'items' => []] + $this->payload();
+        $this->actingAs($this->owner)->postJson(self::JOBS, $data)->assertUnprocessable();
+        $quote->status = 'issued';
+        $quote->snapshot = array_replace($quote->snapshot, ['estimate' => true]);
+        $quote->save();
+        $this->postJson(self::JOBS, $data)->assertUnprocessable();
+        $this->assertDatabaseCount('client_jobs', 0);
+        $this->assertDatabaseCount('quote_clients', 0);
     }
 
     public function test_only_the_owning_superadmin_manages_records_and_clients(): void

@@ -38,12 +38,15 @@
         </div>
         <div class="bar label"><span>Concepto</span><span>Importe MXN</span></div>
         @foreach($quote['items'] as $item)
-            <div class="concept-row"><span>{{ $item['name'] }}<small>{{ $item['period'] === 'once' ? 'Pago único' : 'Mensual' }}</small></span><strong>{{ $money($item['cents']) }}</strong></div>
+            <div class="concept-row"><span>{{ $item['name'] }}<small>{{ $quote['periods'][$item['period']] }}</small>
+                @if($item['discount_cents'] ?? 0)<small>Antes {{ $money($item['original_cents']) }} · Descuento {{ $item['discount_label'] }}: −{{ $money($item['discount_cents']) }}</small>@endif
+            </span><strong>{{ $money($item['cents']) }}</strong></div>
         @endforeach
         <div class="summary">
-            @foreach(['once' => 'Total de pago único', 'monthly' => 'Total mensual'] as $key => $label)
+            @foreach($quote['periods'] as $key => $label)
                 @if(in_array($key, array_column($quote['items'], 'period')))
-                    <div class="bar"><span>{{ $label }}</span><strong>{{ $money($quote['totals'][$key]) }} MXN</strong></div>
+                    @if($quote['discounts'][$key] ?? 0)<div class="bar"><span>Subtotal {{ $label }}</span><span>{{ $money($quote['subtotals'][$key]) }}</span></div><div class="bar"><span>Descuento</span><span>−{{ $money($quote['discounts'][$key]) }}</span></div>@endif
+                    <div class="bar"><span>Total {{ $label }}</span><strong>{{ $money($quote['totals'][$key]) }} MXN</strong></div>
                 @endif
             @endforeach
         </div>

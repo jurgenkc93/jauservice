@@ -1,10 +1,9 @@
 (() => {
     'use strict';
-    const quote = JSON.parse(document.getElementById('document-data').textContent);
     const money = cents => '$' + (cents / 100).toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2});
     const date = value => value.split('-').reverse().join('/');
     const ink = '#132341', blue = '#214FEB', muted = '#526481';
-    function createPdf() {
+    function createPdf(quote) {
         const doc = new window.jspdf.jsPDF({unit:'mm', format:'a4'});
         const left = 18, right = 192;
         let y;
@@ -55,26 +54,28 @@
         tableHeader();
         for (const item of quote.items) {
             font(10);
-            const lines = doc.splitTextToSize(item.name,102);
+            const discount = item.discount_cents ? '\nDescuento ' + item.discount_label + ': -' + money(item.discount_cents) + ' (antes ' + money(item.original_cents) + ')' : '';
+            const lines = doc.splitTextToSize(item.name + discount,102);
             const height = lines.length * 5 + 6;
             if (y + height > 273) { doc.addPage(); header(); tableHeader(); }
             font(10);
             doc.text(lines,left,y,{lineHeightFactor:1.4});
             font(9,muted);
-            doc.text(item.period === 'monthly' ? 'Mensual' : 'Único',128,y);
+            doc.text(quote.periods?.[item.period] || item.period,128,y);
             font(10,ink,true);
             doc.text(money(item.cents),right,y,{align:'right'});
             y += height;
             doc.line(left,y-7,right,y-7);
         }
-        const periods = ['once','monthly'].filter(period => quote.items.some(i => i.period === period));
-        room(9 + periods.length * 10);
-        doc.setFillColor('#EBF1FF');
-        doc.roundedRect(left,y-2,174,6 + periods.length * 10,2,2,'F');
+        const periods = Object.keys(quote.totals).filter(period => quote.items.some(i => i.period === period));
         y += 8;
         for (const period of periods) {
+            room(32);
+            if (quote.discounts?.[period]) {
+                paragraph('Subtotal ' + money(quote.subtotals[period]) + '  ·  Descuento -' + money(quote.discounts[period]), 10, 6, muted);
+            }
             font(11,blue,true);
-            doc.text(period === 'once' ? 'Total de pago único' : 'Total mensual',left+5,y);
+            doc.text('Total · ' + (quote.periods?.[period] || period),left+5,y);
             doc.text(money(quote.totals[period]) + ' MXN',right-5,y,{align:'right'});
             y += 10;
         }
@@ -95,8 +96,12 @@
         doc.setProperties({title:'Cotización ' + quote.folio, author:'JauService'});
         return doc;
     }
+    window.JauJobPdf = {save: quote => createPdf(quote).save('JauService-' + quote.folio + '.pdf')};
+    const data = document.getElementById('document-data');
+    if (!data) return;
+    const quote = JSON.parse(data.textContent);
     document.getElementById('download').onclick = () => {
-        try { createPdf().save('JauService-' + quote.folio + '.pdf'); }
+        try { window.JauJobPdf.save(quote); }
         catch { window.print(); }
     };
 })();

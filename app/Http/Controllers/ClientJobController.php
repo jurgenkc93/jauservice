@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\ClientJob;
+use App\Models\InteractiveQuote;
 use App\Models\QuoteClient;
+use App\Services\QuoteAmount;
 use App\Services\QuoteCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +30,25 @@ class ClientJobController extends Controller
             'jobs' => $this->jobs()->latest('updated_at')->orderByDesc('id')->get(),
             'statuses' => ClientJob::STATUSES,
             'options' => $catalog->options(),
+            'quotes' => $this->quoteOptions(),
+            'periods' => QuoteAmount::PERIODS,
         ]);
+    }
+
+    public function availableQuotes()
+    {
+        return response()->json($this->quoteOptions())->header('Cache-Control', 'private, no-store');
+    }
+
+    private function quoteOptions(): array
+    {
+        return InteractiveQuote::where('owner_key', 'user:'.auth()->id())->whereIn('status', ['issued', 'accepted'])
+            ->latest('id')->get()->filter(fn ($quote) => in_array($quote->state(), ['issued', 'accepted'], true))
+            ->map(fn ($quote) => [
+                'id' => $quote->id, 'folio' => $quote->folio(), 'snapshot' => $quote->snapshot,
+                'url' => route('calculator.show', $quote), 'issued_on' => $quote->issued_on, 'valid_until' => $quote->valid_until,
+                'acceptedProposal' => $quote->selection['acceptedProposal'] ?? null,
+            ])->values()->all();
     }
 
     private function checkRevision(Request $request, $record): void
@@ -80,10 +100,13 @@ class ClientJobController extends Controller
             'status' => ['required', Rule::in(array_keys(ClientJob::STATUSES))],
             'terms' => 'nullable|string|max:5000', 'internal_notes' => 'nullable|string|max:3000',
             'valid_until' => 'nullable|date_format:Y-m-d',
-            'items' => 'present|array|list|max:50', 'items.*' => 'array:source,name,amount,period',
+            'interactive_quote_id' => 'nullable|integer|min:1', 'quote_proposal' => 'nullable|integer|min:1|max:10',
+            'items' => 'present|array|list|max:50', 'items.*' => 'array:source,name,amount,period,discount_type,discount_value',
             'items.*.source' => 'nullable|string|max:1200',
-            'items.*.name' => 'required|string|max:300', 'items.*.period' => 'required|in:once,monthly',
+            'items.*.name' => 'required|string|max:300', 'items.*.period' => ['required', Rule::in(array_keys(QuoteAmount::PERIODS))],
             'items.*.amount' => ['required', 'regex:/^\d{1,9}(\.\d{1,2})?$/D'],
+            'items.*.discount_type' => 'sometimes|in:fixed,percent',
+            'items.*.discount_value' => ['nullable', 'regex:/^\d{1,9}(\.\d{1,2})?$/D'],
         ], [
             'items.*.amount.*' => 'Revisa los importes en pesos y usa hasta dos decimales.',
             'items.*.name.required' => 'Completa el nombre de cada concepto.',
@@ -113,6 +136,44 @@ class ClientJobController extends Controller
             $record->terms = $data['terms'] ?? null;
             $record->valid_until = $data['valid_until'] ?? null;
             $record->items = $catalog->lines($data['items'], $record->items ?? []);
+            $quoteId = $data['interactive_quote_id'] ?? null;
+            if ($quoteId) {
+                $quote = InteractiveQuote::where('owner_key', 'user:'.auth()->id())->lockForUpdate()->findOrFail($quoteId);
+                $same = $record->interactive_quote_id === $quote->id && $record->quote_proposal === ($data['quote_proposal'] ?? 1);
+                abort_unless($same || in_array($quote->state(), ['issued', 'accepted'], true), 422, 'Selecciona una cotización emitida y vigente o aceptada.');
+                $proposal = $data['quote_proposal'] ?? 1;
+                abort_if(isset($quote->selection['acceptedProposal']) && $quote->selection['acceptedProposal'] !== $proposal, 422, 'Selecciona la propuesta aceptada de esta cotización.');
+                $snapshot = isset($quote->snapshot['proposals']) ? ($quote->snapshot['proposals'][$proposal - 1] ?? null) : ($proposal === 1 ? $quote->snapshot : null);
+                abort_unless($snapshot && ! $snapshot['estimate'], 422, 'Selecciona una propuesta formal con importes definidos.');
+                $record->items = array_map(function ($line) {
+                    abort_unless($line['min'] !== null && $line['min'] === $line['max'] && isset(QuoteAmount::PERIODS[$line['period']]), 422, 'La propuesta contiene importes pendientes o rangos.');
+
+                    return ['name' => $line['name'], 'source' => '', 'package' => false, 'period' => $line['period'], 'cents' => $line['min'],
+                        'original_cents' => $line['min'] + ($line['discountMin'] ?? 0), 'discount_cents' => $line['discountMin'] ?? 0, 'discount_label' => $line['discount'] ?? null];
+                }, $snapshot['lines']);
+                $record->terms = implode("\n", $snapshot['terms']);
+                $record->valid_until = $quote->valid_until;
+                $record->interactive_quote_id = $quote->id;
+                $record->quote_proposal = $proposal;
+            } else {
+                $record->interactive_quote_id = null;
+                $record->quote_proposal = null;
+                $items = $record->items;
+                foreach ($items as $index => &$item) {
+                    $input = $data['items'][$index];
+                    $value = QuoteAmount::cents((string) ($input['discount_value'] ?? '0'));
+                    $percent = ($input['discount_type'] ?? 'fixed') === 'percent';
+                    abort_if(($percent && $value > 10000) || (! $percent && $value > $item['cents']), 422, 'El descuento no puede superar el importe del concepto ni el 100 %.');
+                    $item['original_cents'] = $item['cents'];
+                    $item['discount_cents'] = $percent ? (int) round($item['cents'] * $value / 10000) : $value;
+                    $item['discount_type'] = $input['discount_type'] ?? 'fixed';
+                    $item['discount_value'] = $input['discount_value'] ?? '0';
+                    $item['discount_label'] = $value ? ($percent ? ($value / 100).' %' : QuoteAmount::money($value)) : null;
+                    $item['cents'] -= $item['discount_cents'];
+                }
+                unset($item);
+                $record->items = $items;
+            }
             $revoked = false;
             if ($changedClient || $old !== $record->quote()) {
                 $record->issued_on = now('America/Mexico_City')->toDateString();

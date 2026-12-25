@@ -86,6 +86,7 @@ Route::get('/cotizacion/{token}', [ClientJobController::class, 'published'])
 Route::prefix('administracion/clientes')->middleware(['auth', 'can:manage-quotes'])
     ->controller(ClientJobController::class)->group(function () {
         Route::get('/', 'index')->name('jobs.index');
+        Route::get('/cotizaciones-disponibles', 'availableQuotes')->name('jobs.quotes');
         Route::post('/', 'saveClient');
         Route::put('/{client}', 'saveClient')->whereNumber('client');
         Route::delete('/{client}', 'deleteClient')->whereNumber('client');

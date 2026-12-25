@@ -1,7 +1,8 @@
 (() => {
     'use strict';
     const $ = (selector, parent = document) => parent.querySelector(selector);
-    const {clients, jobs, options, statuses, base} = JSON.parse($('#state').textContent);
+    const {clients, jobs, options, statuses, base, periods} = JSON.parse($('#state').textContent);
+    let {quotes} = JSON.parse($('#state').textContent);
     const currency = new Intl.NumberFormat('es-MX', {style: 'currency', currency: 'MXN'});
     const money = cents => currency.format(cents / 100);
     const editor = $('#editor'), form = $('#record'), share = $('#share'), lines = $('#lines');
@@ -58,9 +59,11 @@
                 const prices = element('div', '', 'prices');
                 if (!record.items.length) prices.append(element('small', 'Sin cotizar'));
                 else {
-                    const once = record.items.some(i => i.period === 'once');
-                    if (once) prices.append(element('strong', money(totals.once)));
-                    if (record.items.some(i => i.period === 'monthly')) prices.append(element(once ? 'small' : 'strong', money(totals.monthly) + '/mes'));
+                    for (const period of Object.keys(periods)) {
+                        if (!record.items.some(item => item.period === period)) continue;
+                        prices.append(element('strong', money(totals[period]) + ' · ' + periods[period]));
+                        if (record.quote.discounts[period]) prices.append(element('small', 'Descuento −' + money(record.quote.discounts[period])));
+                    }
                 }
                 const pkg = record.items.find(i => i.package);
                 if (pkg) info.append(element('small', pkg.name));
@@ -72,14 +75,25 @@
                     link.target = '_blank';
                     link.rel = 'noopener';
                     actions.append(link);
+                    actions.append(button('Descargar PDF', () => {
+                        try { window.JauJobPdf.save(record.quote); }
+                        catch { notify('No se pudo generar el PDF. Intenta desde Ver PDF.'); }
+                    }));
                     if (!record.expired || record.url) actions.append(button(record.url ? 'Ver liga' : 'Compartir', () => openShare(record), 'soft'));
                 }
+                if (record.interactive_quote_id) {
+                    const source = element('a', 'Cotización vinculada ↗');
+                    source.href = quotes.find(quote => quote.id === record.interactive_quote_id)?.url || '';
+                    if (source.href && quotes.some(quote => quote.id === record.interactive_quote_id)) info.append(source);
+                }
+                actions.append(button('Eliminar trabajo', () => removeRecord('jobs', record), 'danger'));
             } else {
                 const count = clientJobs(client.id).length;
                 const countLabel = count + (count === 1 ? ' trabajo' : ' trabajos');
                 row.append(count ? button(countLabel + ' →', () => selectTab('jobs', client)) : element('span', countLabel));
                 actions.append(button('Editar', () => edit('clients', client)),
-                    button('Nuevo trabajo', () => edit('jobs', null, client.id), 'soft'));
+                    button('Nuevo trabajo', () => edit('jobs', null, client.id), 'soft'),
+                    button('Eliminar cliente', () => removeRecord('clients', client), 'danger'));
             }
             row.append(actions);
             root.append(row);
@@ -138,6 +152,9 @@
         $('#package').value = selected?.source || '';
         lines.replaceChildren();
         for (const item of record?.items || []) addLine(item);
+        $('#quote-mode').value = record ? (record.interactive_quote_id ? 'existing' : 'manual') : 'existing';
+        fillQuotes(record?.interactive_quote_id ? record.interactive_quote_id + ':' + record.quote_proposal : '');
+        updateQuoteMode();
         recalc();
         editor.showModal();
         $('.body', editor).scrollTop = 0;
@@ -153,9 +170,11 @@
         concept.value = item.name || '';
         concept.readOnly = !!source;
         const fixed = meta?.price.match(/^\$([\d,]+(?:\.\d{1,2})?)(?:\/mes| por intervención| MXN)?$/i);
-        $('.amount', row).value = item.cents != null ? (item.cents/100).toFixed(2) :
+        $('.amount', row).value = item.cents != null ? ((item.original_cents ?? item.cents)/100).toFixed(2) :
             fixed ? fixed[1].replaceAll(',', '') : meta?.price === 'Gratis' ? '0' : '';
         $('.period', row).value = item.period || (/\/mes/i.test(meta?.price) ? 'monthly' : 'once');
+        $('.discount-type', row).value = item.discount_type || 'fixed';
+        $('.discount-value', row).value = item.discount_value ?? ((item.discount_cents || 0) / 100).toFixed(2);
         $('small', row).textContent = meta ? 'Catálogo · ' + meta.price : '';
         if (meta?.detail) {
             const info = element('details', '');
@@ -174,13 +193,21 @@
         return row;
     }
     function recalc() {
-        const totals = {once:0, monthly:0}, chosen = new Set();
+        const totals = {}, savings = {}, chosen = new Set();
         for (const row of lines.children) {
             const price = Number($('.amount', row).value.replace(',', '.'));
-            if (Number.isFinite(price)) totals[$('.period', row).value] += Math.round(price * 100);
+            const cents = Number.isFinite(price) ? Math.round(price * 100) : 0;
+            const value = Number($('.discount-value', row).value.replace(',', '.'));
+            const percent = $('.discount-type', row).value === 'percent';
+            const discount = percent ? Math.round(cents * value / 100) : Math.round(value * 100);
+            $('.discount-value', row).setCustomValidity(discount < 0 || discount > cents || (percent && value > 100) ? 'El descuento supera el importe o el 100 %.' : '');
+            $('.line-total', row).textContent = 'Descuento −' + money(discount) + ' · Total ' + money(cents - discount);
+            const period = $('.period', row).value;
+            totals[period] = (totals[period] || 0) + cents - discount;
+            savings[period] = (savings[period] || 0) + discount;
             chosen.add(row.dataset.source);
         }
-        $('#totals').textContent = 'Único ' + money(totals.once) + '  ·  Mensual ' + money(totals.monthly);
+        $('#totals').textContent = Object.keys(totals).map(period => periods[period] + ' ' + money(totals[period]) + (savings[period] ? ' (descuento −' + money(savings[period]) + ')' : '')).join(' · ');
         const service = $('#service');
         service.replaceChildren(new Option('＋ Añadir servicio del catálogo', ''));
         for (const [source,item] of Object.entries(selectedPackage()?.services || {})) {
@@ -209,6 +236,75 @@
     };
     $('#custom').onclick = () => $('.concept', addLine({})).focus();
     lines.oninput = recalc;
+    lines.onchange = recalc;
+
+    function fillQuotes(selected = $('#linked-quote').value) {
+        const select = $('#linked-quote');
+        select.replaceChildren(new Option('Selecciona una cotización emitida', ''));
+        for (const quote of quotes) {
+            const proposals = quote.snapshot.proposals || [quote.snapshot];
+            proposals.forEach((proposal, index) => {
+                if (proposal.estimate || (quote.acceptedProposal && quote.acceptedProposal !== index + 1)) return;
+                select.add(new Option(quote.folio + ' · Propuesta ' + (index + 1) + ' · ' + proposal.title, quote.id + ':' + (index + 1)));
+            });
+        }
+        if (selected && ![...select.options].some(option => option.value === selected) && editing?.interactive_quote_id) {
+            select.add(new Option('Conservar cotización vinculada', selected));
+        }
+        select.value = selected;
+    }
+    function linkedSelection() {
+        const [id, proposal] = $('#linked-quote').value.split(':').map(Number);
+        const quote = quotes.find(quote => quote.id === id);
+        return {id, proposal, quote, snapshot: quote && (quote.snapshot.proposals?.[proposal - 1] || quote.snapshot)};
+    }
+    function updateLinkedSummary() {
+        const {snapshot} = linkedSelection();
+        const root = $('#linked-summary');
+        root.replaceChildren();
+        if (snapshot) {
+            for (const line of snapshot.lines) {
+                root.append(element('span', line.name + ' · ' + periods[line.period] + ' · ' + money(line.min) + (line.discount ? ' · Descuento ' + line.discount + ': −' + money(line.discountMin) : '')), document.createElement('br'));
+            }
+            for (const total of Object.values(snapshot.totals)) {
+                if (total.savings) root.append(element('span', 'Subtotal ' + total.subtotal + ' · Descuento −' + total.savings), document.createElement('br'));
+                root.append(element('strong', total.label + ' · Total ' + total.text), document.createElement('br'));
+            }
+            if (!field('title').value) field('title').value = snapshot.title;
+        } else if (editing?.interactive_quote_id && $('#linked-quote').value) {
+            root.textContent = 'Se conservarán los importes y descuentos de la cotización vinculada.';
+        }
+    }
+    function updateQuoteMode() {
+        const linked = $('#quote-mode').value !== 'manual';
+        toggle('#manual-pricing', !linked);
+        $('#quote-link').hidden = !linked;
+        $('#linked-quote').required = linked;
+        $('#new-quote').hidden = $('#quote-mode').value !== 'new';
+        field('terms').readOnly = field('valid_until').readOnly = linked;
+        $('#totals').hidden = linked || kind !== 'jobs';
+        updateLinkedSummary();
+    }
+    $('#quote-mode').onchange = updateQuoteMode;
+    $('#linked-quote').onchange = updateLinkedSummary;
+    async function refreshQuotes() {
+        const selected = $('#linked-quote').value;
+        const priorIds = new Set(quotes.map(quote => quote.id));
+        try {
+            const response = await fetch(base + '/cotizaciones-disponibles', {headers:{Accept:'application/json'}});
+            if (!response.ok) throw Error('No se pudieron actualizar las cotizaciones. Revisa tu sesión.');
+            quotes = await response.json();
+            fillQuotes(selected);
+            const fresh = quotes.find(quote => !priorIds.has(quote.id));
+            if ($('#quote-mode').value === 'new' && fresh) {
+                const option = [...$('#linked-quote').options].find(option => option.value.startsWith(fresh.id + ':'));
+                if (option) $('#linked-quote').value = option.value;
+            }
+            updateLinkedSummary();
+        } catch (error) { notify(error.message); }
+    }
+    $('#refresh-quotes').onclick = refreshQuotes;
+    window.addEventListener('focus', () => { if (editor.open && kind === 'jobs') refreshQuotes(); });
 
     async function request(path, method, data) {
         const res = await fetch(base + path, {method, headers:{
@@ -225,10 +321,18 @@
         const path = (project ? '/trabajos' : '') + (editing ? '/' + editing.id : '');
         const data = Object.fromEntries(new FormData(form));
         if (editing) data.revision = editing.revision;
-        if (project) data.items = [...lines.children].map(row => ({
+        if (project) data.items = $('#quote-mode').value === 'manual' ? [...lines.children].map(row => ({
             source:row.dataset.source, name:$('.concept', row).value,
             amount:$('.amount', row).value.replace(',', '.'), period:$('.period', row).value,
-        }));
+            discount_type:$('.discount-type', row).value, discount_value:$('.discount-value', row).value.replace(',', '.'),
+        })) : [];
+        if (project && $('#quote-mode').value !== 'manual') {
+            const {id, proposal} = linkedSelection();
+            data.interactive_quote_id = id;
+            data.quote_proposal = proposal;
+            delete data.terms;
+            delete data.valid_until;
+        }
         const submit = $('button[type=submit]', form);
         submit.disabled = $('#remove').disabled = true;
         try {
@@ -246,8 +350,24 @@
     }
     form.onsubmit = e => { e.preventDefault(); save(false); };
     $('#remove').onclick = () => {
-        if (confirm(kind === 'jobs' ? '¿Eliminar el trabajo, la cotización y su liga? Esta acción es permanente.' : '¿Eliminar este cliente? Esta acción es permanente.')) save(true);
+        if (confirm(kind === 'jobs' ? '¿Eliminar el trabajo y su liga? La cotización vinculada se conservará. Esta acción es permanente.' : '¿Eliminar este cliente? Esta acción es permanente.')) save(true);
     };
+    async function removeRecord(type, record) {
+        const hasJobs = type === 'clients' && clientJobs(record.id).length;
+        if (hasJobs) {
+            notify('Este cliente tiene trabajos. Reasígnalos o elimínalos primero.');
+            return;
+        }
+        if (!confirm(type === 'jobs' ? '¿Eliminar este trabajo y desactivar su liga? La cotización vinculada se conservará.' : '¿Eliminar este cliente? Esta acción es permanente.')) return;
+        try {
+            await request((type === 'jobs' ? '/trabajos' : '') + '/' + record.id, 'DELETE', {revision:record.revision});
+            const records = type === 'jobs' ? jobs : clients;
+            records.splice(records.indexOf(record), 1);
+            sessionStorage.setItem('jobs-notice', 'Registro eliminado.');
+            selectTab(type);
+            location.reload();
+        } catch (error) { notify(error.message); }
+    }
 
     const feedback = $('#share [role=status]');
     function openShare(job) {

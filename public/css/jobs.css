@@ -137,4 +137,6 @@ textarea{resize:vertical}
     .paper h1{font-size:1.75rem}
     .details>div:first-child{flex-basis:100%}
 }
+#manual-pricing{padding:0;border:0;min-width:0}.line{grid-template-columns:minmax(150px,2fr) minmax(95px,1fr) minmax(95px,1fr) minmax(115px,1fr) 32px}.job .actions{flex-wrap:wrap}.prices small{color:var(--muted)}#linked-summary span{display:inline-block;margin:4px 0}#quote-link{margin-bottom:16px}
+@media(max-width:700px){.line{grid-template-columns:1fr 1fr}.line>label:first-child{grid-column:1/-1}}
 @media print{header,.private{display:none}body,.paper{background:white;border:0;box-shadow:none;margin:0;padding:0}.concept-row,.summary{break-inside:avoid}}

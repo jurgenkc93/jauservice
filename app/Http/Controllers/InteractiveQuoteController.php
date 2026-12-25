@@ -59,9 +59,12 @@ class InteractiveQuoteController extends Controller
             }
         }
         $quotes = $this->owned($request)->latest('id')->paginate(10);
+        $linkedJobs = \App\Models\ClientJob::whereIn('interactive_quote_id', $quotes->pluck('id'))
+            ->whereHas('client', fn ($query) => $query->where('user_id', $request->user()?->id))
+            ->get(['id', 'title', 'interactive_quote_id'])->groupBy('interactive_quote_id');
         $catalog = $this->rules->read();
 
-        return response()->view($admin ? 'calculator.settings' : 'calculator.index', compact('record', 'catalog', 'quotes'))->header('Cache-Control', 'private, no-store');
+        return response()->view($admin ? 'calculator.settings' : 'calculator.index', compact('record', 'catalog', 'quotes', 'linkedJobs'))->header('Cache-Control', 'private, no-store');
     }
 
     private function selection(Request $request): array

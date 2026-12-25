@@ -41,6 +41,7 @@ const {superadminEmail} = JSON.parse(fs.readFileSync('tmp/browser-test-accounts.
         await page.waitForURL('**/administracion/clientes');
         for (const w of [1440,768,360]) await check(page,'desk',w);
         await click('[data-job]');
+        await find('#quote-mode').selectOption('manual');
         await fill('title','Renovación del sitio web');
         await find('#contact [name=name]').fill('Café Jardín');
         await fill('email','privado@example.com');
@@ -62,6 +63,9 @@ const {superadminEmail} = JSON.parse(fs.readFileSync('tmp/browser-test-accounts.
         for (const w of [360,768,1440]) await check(page,'editor',w);
         await submit();
         for (const w of [1440,768,360]) await check(page,'list',w);
+        const directDownload = page.waitForEvent('download');
+        await page.getByRole('button', {name:'Descargar PDF', exact:true}).click();
+        await (await directDownload).saveAs(output+'/direct-quote.pdf');
         await click('[data-tab=clients]');
         await click('article.client > button');
         assert.equal(await find('article.job').count(),1);
@@ -104,6 +108,33 @@ const {superadminEmail} = JSON.parse(fs.readFileSync('tmp/browser-test-accounts.
         await click('[data-tab=clients]');
         await click('article button:first-child');
         await submit('#remove');
+        const issued = await page.evaluate(async () => {
+            const send = async (url, data) => {
+                const response = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json', 'X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content}, body:JSON.stringify(data)});
+                if (!response.ok) throw Error(await response.text());
+                return response.json();
+            };
+            const selection = {proposals:[{family:'sitios', package:'sitios/express', mode:'m-Solo%20archivos', services:[{id:'sitios/extras/dominio', quantity:1}], discounts:[{id:'sitios/extras/dominio', type:'fixed', value:'100'}]}]};
+            const calculated = await send('/cotizador/calcular', {selection});
+            return send('/cotizador', {selection, fingerprint:calculated.fingerprint, intent:'issue'});
+        });
+        await click('[data-job]');
+        await fill('title', 'Trabajo vinculado de prueba');
+        await find('#contact [name=name]').fill('Cliente vinculado');
+        await click('#refresh-quotes');
+        await find('#linked-quote option[value="'+issued.id+':1"]').waitFor({state:'attached'});
+        await find('#linked-quote').selectOption(issued.id+':1');
+        assert.match(await find('#linked-summary').innerText(), /Descuento/);
+        for (const width of [360,1440]) await check(page, 'linked-editor', width);
+        await submit();
+        assert.match(await find('article.job').innerText(), /Descuento/);
+        const history = await page.request.get(base+'/administracion/cotizador');
+        assert.match(await history.text(), /Trabajo vinculado: Trabajo vinculado de prueba/);
+        await page.getByRole('button', {name:'Eliminar trabajo', exact:true}).click();
+        await find('article.job').waitFor({state:'hidden'});
+        await click('[data-tab=clients]');
+        await page.getByRole('button', {name:'Eliminar cliente', exact:true}).click();
+        await find('article.client').waitFor({state:'hidden'});
         assert.deepEqual(errors,[]);
         console.log('Jobs, client, prices, private and shared PDF, revocation and 360/768/1440 passed.');
     } finally { await browser.close(); }

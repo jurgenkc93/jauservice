@@ -12,7 +12,7 @@ class ClientJob extends Model
         'active' => 'En curso', 'done' => 'Terminado', 'lost' => 'Descartado',
     ];
 
-    protected $casts = ['items' => 'array'];
+    protected $casts = ['items' => 'array', 'interactive_quote_id' => 'integer', 'quote_proposal' => 'integer'];
     protected $hidden = ['share_token'];
 
     public function client(): BelongsTo
@@ -30,9 +30,13 @@ class ClientJob extends Model
         // Only these fields may reach the client or the PDF.
         $items = [];
         $totals = ['once' => 0, 'monthly' => 0];
+        $subtotals = $discounts = [];
         foreach ($this->items as $item) {
-            $items[] = ['name' => $item['name'], 'period' => $item['period'], 'cents' => $item['cents']];
-            $totals[$item['period']] += $item['cents'];
+            $items[] = array_intersect_key($item, array_flip(['name', 'period', 'cents', 'original_cents', 'discount_cents', 'discount_label']));
+            $period = $item['period'];
+            $totals[$period] = ($totals[$period] ?? 0) + $item['cents'];
+            $subtotals[$period] = ($subtotals[$period] ?? 0) + ($item['original_cents'] ?? $item['cents']);
+            $discounts[$period] = ($discounts[$period] ?? 0) + ($item['discount_cents'] ?? 0);
         }
 
         return [
@@ -40,6 +44,8 @@ class ClientJob extends Model
             'recipient' => $this->recipient, 'title' => $this->title,
             'date' => $this->issued_on, 'until' => $this->valid_until,
             'items' => $items, 'totals' => $totals, 'terms' => $this->terms,
+            'subtotals' => $subtotals, 'discounts' => $discounts, 'periods' => \App\Services\QuoteAmount::PERIODS,
+            'contact' => config('catalog.whatsapp'),
         ];
     }
 }
