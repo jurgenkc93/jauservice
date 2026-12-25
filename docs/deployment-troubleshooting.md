@@ -45,4 +45,14 @@ CI configura esta opción únicamente en sus instancias desechables: mediante el
 
 **Si la migración ya falló contra una base persistente**, no la repitas a ciegas: MySQL puede haber conservado columnas y tablas aunque la migración no figure aplicada. Haz respaldo, consulta `php artisan migrate:status` e inspecciona el esquema con un administrador para preparar una recuperación que conserve los datos. No uses `migrate:fresh`, `db:wipe` ni marques manualmente la migración como completada. El runner `tests/production-prepare.php` exige una base de prueba nueva y vacía; no debe apuntarse a producción.
 
+## Recuperación del error 1060 después de un fallo parcial
+
+La versión corregida de `2027_01_03_000000_extend_marketing_identity` permite reanudar la migración pendiente: conserva UUID y metadatos existentes, rellena solo UUID nulos, reconoce tablas e índices existentes y crea los triggers ausentes. Comprueba las columnas e índices únicos de las tablas históricas y la definición de los triggers ya existentes; si no coinciden, se detiene para revisión. El historial inicial se completa por marca dentro de una transacción, sin duplicar versiones ni cambios de la misma revisión.
+
+Antes de usarla, confirma que el respaldo terminó y conserva otra copia fuera del VPS. No restaures el respaldo encima de producción ni registres manualmente la migración. Publica la corrección, espera las pruebas de CI y despliega ese commit desde Coolify. El arranque ejecuta las migraciones pendientes automáticamente; no hace falta ejecutar otro `migrate` simultáneo. Mantén el healthcheck activo.
+
+Después del despliegue, revisa que `php artisan migrate:status` marque la migración como aplicada, que `SHOW TRIGGERS` incluya los cuatro triggers `brand_versions_deny_update`, `brand_versions_deny_delete`, `brand_ai_policies_deny_update` y `brand_ai_policies_deny_delete`, y que `/up` responda correctamente. Si aparece otro error, detén los reintentos y revisa ese error; no borres datos.
+
+La regresión aislada se ejecuta con `php tests/marketing-migration-recovery.php` (SQLite en memoria), o con `php tests/marketing-migration-recovery.php --mysql` y variables `TEST_DB_*` sobre una base nueva y vacía terminada en `_test` o `_testing`. Nunca apuntes este runner a producción.
+
 Referencias: [restricciones de MySQL para binlog y triggers](https://dev.mysql.com/doc/refman/8.0/en/stored-programs-logging.html), [comprobación del reloj en Coolify](https://github.com/coollabsio/coolify/blob/main/bootstrap/helpers/github.php).

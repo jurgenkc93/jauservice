@@ -59,13 +59,21 @@ jobs:
       - name: Allow immutable history triggers on disposable MySQL
         run: >-
           php -r '$pdo = new PDO("mysql:host=127.0.0.1;port=3306", "root", "ci-root-only");
-          $pdo->exec("SET GLOBAL log_bin_trust_function_creators = 1");'
+          $pdo->exec("SET GLOBAL log_bin_trust_function_creators = 1");
+          $pdo->exec("CREATE DATABASE jauservice_recovery_test");
+          $pdo->exec("GRANT ALL ON jauservice_recovery_test.* TO ". $pdo->quote("jauservice_test") ."@". $pdo->quote("%"));'
       - name: Verify first production startup and repeatability on isolated MySQL
         run: php tests/production-prepare.php
       - name: SQLite application suite
         run: php artisan test
       - name: Workspace migration upgrade and rollback with existing records
         run: php tests/workspace-migrations.php
+      - name: Recover interrupted marketing migration without changing existing data
+        env:
+          TEST_DB_DATABASE: jauservice_recovery_test
+        run: |
+          php tests/marketing-migration-recovery.php
+          php tests/marketing-migration-recovery.php --mysql
       - name: MySQL application suite
         run: php tests/run-mysql.php
       - name: Install test tools outside the application
