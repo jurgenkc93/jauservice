@@ -8,8 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-class Brand extends Model
-{
+class Brand extends Model{
     use Concerns\HasMarketingUuid;
 
     public const STATES = ['draft' => 'Borrador', 'active' => 'Activa', 'archived' => 'Archivada'];
