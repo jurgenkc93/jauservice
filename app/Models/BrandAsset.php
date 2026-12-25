@@ -26,26 +26,49 @@ class BrandAsset extends Model
 
     protected $hidden = ['disk', 'path'];
 
-    public function available(bool $verify = false): bool
+    public function available(bool $verify = false, bool $strictLocal = false): bool
     {
         try {
+            if ($strictLocal && config('filesystems.disks.'.$this->disk.'.driver') !== 'local') {
+                throw new \RuntimeException('Disco local requerido.');
+            }
             $disk = Storage::disk($this->disk);
+            if ($strictLocal && ! $disk->exists($this->path)) {
+                // Missing volume or unreadable parent is not evidence of removal.
+                $parent = dirname($disk->path($this->path));
+                if (! is_dir($parent) || ! is_readable($parent)) {
+                    throw new \RuntimeException('Almacenamiento no disponible.');
+                }
+
+                return false;
+            }
             if (! $verify || ! $this->sha256) {
                 return $disk->exists($this->path);
             }
             $stream = $disk->readStream($this->path);
             if (! is_resource($stream)) {
+                if ($strictLocal) {
+                    throw new \RuntimeException('Lectura incompleta.');
+                }
+
                 return false;
             }
             try {
                 $hash = hash_init('sha256');
-                hash_update_stream($hash, $stream);
+                $read = hash_update_stream($hash, $stream);
+                if ($strictLocal && (! feof($stream) || $read !== $disk->size($this->path))) {
+                    throw new \RuntimeException('Lectura incompleta.');
+                }
 
                 return hash_equals($this->sha256, hash_final($hash));
             } finally {
                 fclose($stream);
             }
         } catch (\Throwable) {
+            if ($strictLocal) {
+                throw new \RuntimeException('No se pudo verificar el original.');
+            }
+
             return false;
         }
     }

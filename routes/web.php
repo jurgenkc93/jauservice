@@ -21,6 +21,8 @@ use App\Http\Controllers\BrandControlController;
 
 Route::middleware('auth')->controller(BrandControlController::class)->prefix('/marketing/{brand}')->whereNumber('brand')->name('marketing.')->group(function () {
     Route::get('/control/{panel}', 'page')->name('control');
+    Route::post('/memoria/{operation}', 'memory')->whereIn('operation', ['sync', 'rebuild'])
+        ->middleware('throttle:20,1,brand-memory')->name('memory');
     Route::post('/versiones/{version}/restaurar', 'restore')->whereUuid('version')->name('restore');
     Route::post('/preferencias', 'preference')->name('propose');
     Route::put('/preferencias/{preference}', 'preference')->whereUuid('preference')->name('preference');

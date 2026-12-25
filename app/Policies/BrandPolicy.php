@@ -95,6 +95,17 @@ class BrandPolicy
         return $brand->status !== 'archived' && $this->allows($user, $brand, 'contexts');
     }
 
+    public function memory(User $user, Brand $brand): bool
+    {
+        return $this->allows($user, $brand, 'memory');
+    }
+
+    public function syncMemory(User $user, Brand $brand): bool
+    {
+        return $this->memory($user, $brand) && $this->contexts($user, $brand)
+            && $this->allows($user, $brand, 'syncMemory');
+    }
+
     // A delegated manager cannot promote themselves, modify peers or grant powers they lack.
     public function grant(User $user, Brand $brand, int $target, array $requested): bool
     {

@@ -16,6 +16,8 @@ class BrandMember extends Model
         'policies' => 'Administrar políticas de IA y autorizaciones de originales',
         'restoreAsset' => 'Restaurar recursos', 'storage' => 'Consultar almacenamiento',
         'contexts' => 'Previsualizar contextos de IA',
+        'memory' => 'Consultar el panel de memoria',
+        'syncMemory' => 'Confirmar y sincronizar memoria (requiere panel y contextos de IA)',
     ];
 
     protected $fillable = ['permissions'];

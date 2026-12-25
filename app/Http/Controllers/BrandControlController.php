@@ -8,6 +8,7 @@ use App\Models\BrandPreference;
 use App\Services\BrandAiContext;
 use App\Services\BrandHistory;
 use App\Services\BrandStorage;
+use App\Services\Memory\BrandMemory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -20,6 +21,7 @@ class BrandControlController extends Controller
     public const PAGES = [
         'versions' => 'Historial de versiones', 'preferences' => 'Preferencias', 'policies' => 'Políticas de IA',
         'contexts' => 'Contextos de IA', 'restoreAsset' => 'Papelera', 'storage' => 'Almacenamiento',
+        'memory' => 'Memoria',
     ];
 
     public function page(Request $request, Brand $brand, string $panel, BrandAiContext $ai, BrandStorage $storage)
@@ -31,7 +33,12 @@ class BrandControlController extends Controller
             Gate::authorize($panel, $brand);
         }
         $props = ['brand' => $brand, 'panel' => $panel, 'today' => $brand->today(), 'editable' => $brand->status !== 'archived'];
-        if ($panel === 'versions') {
+        if ($panel === 'memory') {
+            $memory = app(BrandMemory::class)->preview($brand, $request->user());
+            $rows = collect($memory['rows'] ?? []);
+            $page = min(max(1, $request->integer('page')), max(1, (int) ceil($rows->count() / 12)));
+            $props += compact('memory', 'page') + ['sources' => $rows->forPage($page, 12), 'total' => $rows->count()];
+        } elseif ($panel === 'versions') {
             $query = $request->validate(['version' => 'sometimes|uuid', 'compare' => 'sometimes|uuid']);
             $versions = $brand->versions()->with('author')->get(['id', 'uuid', 'number', 'description', 'author_id', 'created_at', 'brand_id']);
             $load = fn ($key) => $brand->versions()->where('uuid', $query[$key] ?? $versions->first()?->uuid)->firstOrFail();
@@ -61,6 +68,26 @@ class BrandControlController extends Controller
         }
 
         return response()->view('marketing.control', $props)->header('Cache-Control', 'private, no-store');
+    }
+
+    public function memory(Request $request, Brand $brand, string $operation, BrandMemory $memory)
+    {
+        Gate::authorize('syncMemory', $brand);
+        $data = $request->validate([
+            'revision' => 'required|integer|min:1', 'confirm' => 'accepted',
+            'brand_uuid' => 'required|uuid', 'token' => 'required|string|size:64',
+            'actor_id' => 'prohibited', 'purpose' => 'prohibited', 'destination' => 'prohibited',
+        ]);
+        abort_unless($data['brand_uuid'] === $brand->uuid, 403);
+        abort_unless((int) $data['revision'] === $brand->revision, 409, 'Recarga la vista previa.');
+        $result = $memory->run($brand->uuid, $request->user()->id, $operation, $data['token']);
+        abort_if($result['status'] === 'denied', 403);
+        abort_if($result['status'] === 'stale', 409, 'La vista previa cambió. Recarga antes de confirmar.');
+        if ($result['status'] === 'failed') {
+            return response()->json(['message' => 'Verificación pendiente. Vuelve a intentarlo.'], 503);
+        }
+
+        return response()->json($result)->header('Cache-Control', 'private, no-store');
     }
 
     public function restore(Request $request, Brand $brand, string $version)

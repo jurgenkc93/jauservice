@@ -115,13 +115,32 @@ fs.mkdirSync(out, {recursive:true});
         await save('form[action$="/preferencias"] button');
         await save('form:has(input[value=approved]) button');
         await page.getByText('Aprobada · Vigente').waitFor();
+        await panel('memory');
+        await page.getByText('Bloqueado', {exact:true}).waitFor();
         await panel('policies');
         await page.check('input[type=checkbox][name="settings[local]"]');
+        await page.check('input[type=checkbox][name="settings[semantic]"]');
         await page.check('input[type=checkbox][name="settings[images]"]');
         await save('form[action$="/politicas"] button');
         await click('details:has(input[name=allow_local]) summary');
         await page.check('input[type=checkbox][name=allow_local]');
         await save('form[action$="/derechos"] button');
+        await panel('memory');
+        await page.getByText('Autorizado', {exact:true}).waitFor();
+        for (const operation of ['sync','rebuild']) {
+            const form = page.locator('form[action$="/memoria/'+operation+'"]');
+            await form.locator('[name=confirm]').check();
+            const [res] = await Promise.all([
+                page.waitForResponse(r => r.url().endsWith('/memoria/'+operation)),
+                page.waitForNavigation(),
+                form.locator('button').click()
+            ]);
+            assert.ok(res.ok());
+            await page.getByText('0 altas · 0 cambios · 0 bajas',{exact:true}).waitFor();
+            await page.setViewportSize({width:1280,height:850});
+            await width('memory-desktop');
+        }
+        await page.setViewportSize({width:360,height:800});
         await panel('contexts');
         assert.match(await page.innerText('pre'), /Frases breves/);
         assert.match(await page.innerText('pre'), /sha256/);
@@ -157,7 +176,7 @@ fs.mkdirSync(out, {recursive:true});
         await page.setViewportSize({width:1280,height:850});
         await width('cards');
         assert.deepEqual(errors,[]);
-        console.log('Marketing passed: editor, controls, policies, preferences, context, history, trash, storage, permissions and mobile.');
+        console.log('Marketing passed: editor, controls, policies, preferences, context, memory, history, trash, storage, permissions and mobile.');
     } catch (e) {
         console.error(page.url(), errors, (await page.locator('body').innerText()).slice(-550));
         throw e;

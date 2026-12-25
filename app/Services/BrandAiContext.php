@@ -40,11 +40,11 @@ final class BrandAiContext
         }];
     }
 
-    public function forUser(User $actor, Brand $brand, string $purpose, string $destination): array
+    public function forUser(User $actor, Brand $brand, string $purpose, string $destination, bool $strictLocal = false): array
     {
         $required = self::required($purpose, $destination);
 
-        return DB::transaction(function () use ($actor, $brand, $purpose, $destination, $required) {
+        return DB::transaction(function () use ($actor, $brand, $purpose, $destination, $required, $strictLocal) {
             $current = Brand::whereKey($brand->getKey())->sharedLock()->firstOrFail();
             $user = User::findOrFail($actor->getKey());
             Gate::forUser($user)->authorize('contexts', $current);
@@ -74,7 +74,7 @@ final class BrandAiContext
                 $result['assets'] = $current->assets()->where('in_identity', true)->get()
                     ->filter(fn ($a) => $a->permits($destination, $controls, $today)
                         && ($purpose === 'memory' || $a->mime !== 'application/pdf')
-                        && $a->sha256 && $a->available(true))
+                        && $a->sha256 && $a->available(true, $strictLocal))
                     ->map(fn ($a) => $a->only(['uuid', 'type', 'format', 'classification', 'width', 'height', 'sha256', 'description', 'license', 'restrictions', 'rights_until']))
                     ->values()->all();
             }
@@ -89,7 +89,7 @@ final class BrandAiContext
                     $result['audiences'] = array_map(fn ($row) => Arr::except($row, 'id'), $data['audiences']);
                 }
             }
-            $result['source_hash'] = hash('sha256',json_encode(BrandHistory::canonical($result),JSON_THROW_ON_ERROR));
+            $result['source_hash'] = hash('sha256', json_encode(BrandHistory::canonical($result), JSON_THROW_ON_ERROR));
 
             return $result;
         });

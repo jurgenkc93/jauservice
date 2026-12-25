@@ -76,6 +76,16 @@ try{
         check(Schema::hasTable($table) && !DB::table($table)->exists(), 'Missing or prepopulated marketing table.');
     }
     check(Schema::hasTable('brand_preferences') && Schema::hasTable('brand_ai_policies') && Schema::hasTable('brand_changes'),'Missing marketing controls.');
+    function rollbackMemoryAndQuoteLink(): void {
+        $tables=['brand_memory_scopes','brand_memory_sources','brand_memory_runs'];
+        foreach ($tables as $table) check(Schema::hasTable($table) && !DB::table($table)->exists(),'Missing or populated memory table.');
+        runMigration('migrate:rollback',['--step'=>1]);
+        foreach ($tables as $table) check(!Schema::hasTable($table),'Memory rollback failed.');
+        check(Schema::hasColumn('client_jobs','interactive_quote_id') && Schema::hasTable('brand_versions'),'Memory rollback affected prior phases.');
+        runMigration('migrate:rollback',['--step'=>1]);
+        check(!Schema::hasColumn('client_jobs','interactive_quote_id'),'Quote link rollback failed.');
+    }
+    rollbackMemoryAndQuoteLink();
     runMigration('migrate:rollback',['--step'=>1]);
     check(!Schema::hasColumn('brands','uuid') && !Schema::hasTable('brand_versions'),'Marketing 1.1 rollback failed.');
     $brand=DB::table('brands')->insertGetId(['project_id'=>$project,'name'=>'Prueba de actualización','profile'=>'{}','guidelines'=>'{}','revision'=>9]);
@@ -88,6 +98,7 @@ try{
     }
     check(DB::table('brand_versions')->count()===1 && DB::table('brands')->value('revision')==9,'Baseline changed revision.');
     check(json_decode(DB::table('brand_members')->value('permissions'),true)===['update'],'Migration changed membership.');
+    rollbackMemoryAndQuoteLink();
     runMigration('migrate:rollback',['--step'=>1]);
     check(DB::table('brand_assets')->value('path')==='original.png' && DB::table('brand_audiences')->count()===1,'Lost original data.');
     runMigration('migrate:rollback',['--step'=>1]);
@@ -134,6 +145,7 @@ try{
     check(DB::table('users')->count()===2&&DB::table('business_projects')->count()===3,'Task rollback removed users or projects.');
     runMigration('migrate');
     check(Schema::hasTable('workspace_tasks')&&Schema::hasTable('business_collaborators'),'Reapplication failed.');
+    check(Schema::hasTable('brand_memory_runs') && Schema::hasTable('brand_memory_sources') && Schema::hasTable('brand_memory_scopes'),'Memory reapplication failed.');
     runMigration('db:seed',['--class'=>'ServiceCatalogSeeder']);
     check(DB::table('catalog_packages')->count()===14,'Catalog reapplication failed.');
     check(DB::table('portfolios')->whereNull('published')->whereNull('password_hash')->count()===1,'Portfolio must start private.');

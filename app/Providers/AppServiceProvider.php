@@ -14,7 +14,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(\App\Services\Memory\MemoryIndex::class, \App\Services\Memory\SimulatedIndex::class);
     }
 
     /**
