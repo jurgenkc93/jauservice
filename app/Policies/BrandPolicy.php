@@ -9,6 +9,17 @@ use App\Models\User;
 
 class BrandPolicy
 {
+    public function integrations(User $user): bool
+    {
+        return $user->isActive() && Brand::whereHas('project', fn ($query) => $query->where('user_id', $user->id))->exists();
+    }
+
+    public function integrate(User $user, Brand $brand): bool
+    {
+        return $user->isActive() && $brand->status === 'active'
+            && $brand->project()->sharedLock()->value('user_id') === $user->id;
+    }
+
     public function view(User $user, Brand $brand): bool
     {
         return $user->isActive() && Brand::visibleTo($user)->whereKey($brand->id)->exists();

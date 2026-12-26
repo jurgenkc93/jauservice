@@ -1,5 +1,5 @@
 @php($flags=\App\Models\BrandAiPolicy::FLAGS)
-<p>Las opciones habilitan usos futuros. En esta fase no se envían datos ni se ejecutan procesos. Los originales requieren también autorización individual.</p>
+<p>El procesamiento externo y la indexación semántica permiten que una integración con acceso vigente lea el contexto filtrado. Si desactivas la aprobación humana, la lectura puede habilitarse sin revisión. Los originales quedan fuera de la integración.</p>
 <form data-save method="post" class="stack" data-confirm="¿Confirmas estos permisos de IA para esta marca?" action="{{ route('marketing.policy',$brand) }}">
     @method('PUT')
     <div class="grid">

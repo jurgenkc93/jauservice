@@ -18,6 +18,20 @@ use App\Http\Controllers\ExampleSiteController;
 use App\Http\Controllers\InteractiveQuoteController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\BrandControlController;
+use App\Http\Controllers\IntegrationController;
+
+Route::middleware('auth')->prefix('marketing/integraciones')->controller(IntegrationController::class)
+    ->name('integrations.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'create')->middleware('throttle:10,1,integration-create')->name('create');
+        Route::get('/{identity}', 'show')->whereUuid('identity')->name('show');
+        Route::post('/{identity}/credencial/{action}', 'credential')->whereUuid('identity')
+            ->whereIn('action', ['rotate', 'revoke', 'disable'])->middleware('throttle:20,1,integration-key')->name('credential');
+        Route::post('/{identity}/accesos', 'grant')->whereUuid('identity')->name('grant');
+        Route::get('/{identity}/accesos/{grant}', 'preview')->whereUuid(['identity','grant'])->name('preview');
+        Route::post('/{identity}/accesos/{grant}/{decision}', 'decide')->whereUuid(['identity','grant'])
+            ->whereIn('decision', ['approve','revoke'])->name('decide');
+    });
 
 Route::middleware('auth')->controller(BrandControlController::class)->prefix('/marketing/{brand}')->whereNumber('brand')->name('marketing.')->group(function () {
     Route::get('/control/{panel}', 'page')->name('control');

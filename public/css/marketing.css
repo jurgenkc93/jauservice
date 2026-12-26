@@ -1,4 +1,10 @@
 main.wrap{padding-bottom:70px;overflow-wrap:anywhere}
+.integration-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:20px;align-items:start}
+.integration-grid .box{align-content:start}
+.integration-grid input,.integration-grid select{width:100%}
+.integration-grid .actions form{overflow:visible}
+#integration-secret{width:min(540px,94vw)}
+#integration-secret textarea{font-family:monospace;overflow-wrap:anywhere}
 .control-links{background:white;border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:18px}
 main>.control-links{flex-flow:row wrap;justify-content:space-between}
 .control .bar{flex-wrap:wrap}

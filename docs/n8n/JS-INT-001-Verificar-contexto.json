@@ -1,0 +1,215 @@
+{
+  "name": "JS-INT-001 · Verificar contexto",
+  "active": false,
+  "nodes": [
+    {
+      "id": "bdc20329-9802-42ce-924c-c86a74b51ed0",
+      "position": [
+        0,
+        300
+      ],
+      "name": "Verificar manualmente",
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1
+    },
+    {
+      "id": "bdc20329-9802-42ce-924c-c86a74b51ed1",
+      "position": [
+        235,
+        300
+      ],
+      "name": "Configurar piloto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Edita únicamente estas dos constantes. Usa el dominio HTTPS de confianza, sin ruta ni barra final.\nconst origin = 'https://jauservice.invalid';\nconst brand_uuid = '00000000-0000-0000-0000-000000000000';\nif (!/^https:\\/\\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i.test(origin) || origin.endsWith('.invalid')) throw new Error('Configura el origen HTTPS de JauService.');\nif (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(brand_uuid) || /^0{8}-0{4}-0{4}-0{4}-0{12}$/.test(brand_uuid)) throw new Error('Configura el UUID de la marca autorizada.');\nreturn [{json:{origin,brand_uuid:brand_uuid.toLowerCase()}}];"
+      }
+    },
+    {
+      "id": "bdc20329-9802-42ce-924c-c86a74b51ed2",
+      "position": [
+        470,
+        300
+      ],
+      "name": "Consultar identidad",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configurar piloto').first().json.origin + '/api/v1/integrations/me' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "allowUnauthorizedCerts": false,
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": null,
+          "name": "JauService piloto Hostinger"
+        }
+      }
+    },
+    {
+      "id": "bdc20329-9802-42ce-924c-c86a74b51ed3",
+      "position": [
+        705,
+        300
+      ],
+      "name": "Validar identidad",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const me = $input.first().json;\nif (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(me.uuid) || me.destination !== 'external' || me.instance !== 'hostinger') throw new Error('Identidad de n8n Hostinger no válida.');\nreturn [{json:{verified:true}}];"
+      }
+    },
+    {
+      "id": "bdc20329-9802-42ce-924c-c86a74b51ed4",
+      "position": [
+        940,
+        300
+      ],
+      "name": "Consultar contexto",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configurar piloto').first().json.origin + '/api/v1/brands/' + $('Configurar piloto').first().json.brand_uuid + '/context?purpose=memory' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "allowUnauthorizedCerts": false,
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": null,
+          "name": "JauService piloto Hostinger"
+        }
+      }
+    },
+    {
+      "id": "bdc20329-9802-42ce-924c-c86a74b51ed5",
+      "position": [
+        1175,
+        300
+      ],
+      "name": "Validar y resumir",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const data = $input.first().json;\nconst config = $('Configurar piloto').first().json;\nif (data.brand_uuid !== config.brand_uuid || data.schema_version !== '1.0' ||\n    !Number.isSafeInteger(data.revision) || data.revision < 1 ||\n    !Number.isSafeInteger(data.identity_version) || data.identity_version < 1 ||\n    !/^[a-f0-9]{64}$/.test(data.source_hash) ||\n    !Array.isArray(data.preferences) || !Array.isArray(data.audiences) ||\n    !['identity', 'voice', 'restrictions'].every(key => data[key] && typeof data[key] === 'object'))\n  throw new Error('Marca o esquema de contexto incorrecto.');\nreturn [{json:{estado:'verificado',uuid:data.brand_uuid,revision:data.revision,\n  preferencias:data.preferences.length,publicos:data.audiences.length,\n  restricciones:Object.keys(data.restrictions).length}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Verificar manualmente": {
+      "main": [
+        [
+          {
+            "node": "Configurar piloto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configurar piloto": {
+      "main": [
+        [
+          {
+            "node": "Consultar identidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar identidad": {
+      "main": [
+        [
+          {
+            "node": "Validar identidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar identidad": {
+      "main": [
+        [
+          {
+            "node": "Consultar contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar contexto": {
+      "main": [
+        [
+          {
+            "node": "Validar y resumir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

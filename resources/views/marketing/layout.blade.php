@@ -18,6 +18,9 @@
         <a href="{{ url('/inicio') }}">@include('jobs.brand')</a>
         <div class="actions">
             <a href="{{ route('marketing.index') }}">Todas las marcas</a>
+            @can('integrations', \App\Models\Brand::class)
+                <a href="{{ route('integrations.index') }}">Integraciones</a>
+            @endcan
             <a class="button soft" href="{{ url('/inicio') }}">Mi espacio</a>
         </div>
     </div>

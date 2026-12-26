@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Brand;
-use App\Models\BrandPreference;
 use App\Models\User;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -16,14 +15,6 @@ final class BrandAiContext
     public const PURPOSES = [
         'visual' => 'Identidad visual', 'copy' => 'Redacción publicitaria', 'strategy' => 'Estrategia comercial',
         'images' => 'Generación de imágenes', 'memory' => 'Memoria semántica',
-    ];
-
-    private const CATEGORIES = [
-        'visual' => ['visual', 'composition', 'typography', 'color'],
-        'images' => ['visual', 'composition', 'typography', 'color', 'photography', 'illustration'],
-        'copy' => ['communication', 'writing', 'social'],
-        'strategy' => ['strategy', 'communication', 'social'],
-        'memory' => ['visual', 'composition', 'typography', 'color', 'photography', 'illustration', 'communication', 'writing', 'social', 'strategy'],
     ];
 
     public function __construct(private BrandContext $business) {}
@@ -60,14 +51,7 @@ final class BrandAiContext
                 'purpose' => $purpose, 'destination' => $destination, 'human_approval_required' => $controls['human'],
                 'guidelines' => Arr::only($data['guidelines'], ['usage', 'avoid', 'ai_instructions']),
             ];
-            $categories = [...self::CATEGORIES[$purpose], 'restrictions', 'general'];
-            if (! $controls['commercial']) {
-                $categories = array_diff($categories, ['strategy']);
-            }
-            $result['preferences'] = $current->preferences()->where('status', 'approved')->whereIn('category', $categories)
-                ->get()->filter(fn ($p) => $p->effective($today))
-                ->sortByDesc(fn ($p) => array_search($p->priority, array_keys(BrandPreference::PRIORITIES), true))
-                ->map(fn ($p) => $p->only(['uuid', 'category', 'name', 'description', 'priority', 'starts_on', 'ends_on']))->values()->all();
+            $result['preferences'] = BrandProjection::preferences($current, $purpose, $controls, $today);
 
             if (in_array($purpose, ['visual', 'images', 'memory'], true)) {
                 $result['visual'] = $data['visual'];

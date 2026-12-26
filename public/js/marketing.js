@@ -164,6 +164,19 @@
                         Object.values(json?.errors || {})[0]?.[0] || json?.message || 'Recarga la página para continuar.');
                 }
                 dirty.clear();
+                if (json.token && $('#integration-secret')) {
+                    const dialog = $('#integration-secret');
+                    const value = $('textarea', dialog);
+                    const clear = () => { value.value = ''; };
+                    value.value = 'Bearer ' + json.token;
+                    json.token = null;
+                    window.addEventListener('pagehide', clear, {once:true});
+                    $('button', dialog).onclick = () => dialog.close();
+                    dialog.onclose = () => { clear(); location.replace(json.url); };
+                    dialog.showModal();
+                    value.select();
+                    return;
+                }
                 if (json.restored) {
                     const warnings = Object.entries(json.warnings || {}).map(([id, reason]) => id + ' · ' + reason);
                     if (warnings.length) window.alert('Referencias que no pudieron restaurarse\n' + warnings.join('\n'));
