@@ -15,6 +15,7 @@ class BrandAiPolicy extends Model
 
     public const FLAGS = [
         'local' => 'Procesamiento local', 'external' => 'Procesamiento externo',
+        'visual' => 'Consulta de identidad visual',
         'text' => 'Generación de texto', 'images' => 'Generación de imágenes',
         'audio' => 'Generación de audio', 'video' => 'Generación de video',
         'feedback' => 'Análisis de retroalimentación', 'semantic' => 'Indexación semántica',

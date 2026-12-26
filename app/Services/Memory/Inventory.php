@@ -25,7 +25,7 @@ final class Inventory
                 'short_name', 'slogan', 'language', 'country', 'region',
             ]);
             foreach (['visual', 'voice', 'guidelines'] as $section) {
-                $values = array_filter(Arr::except($context[$section], ['messages', 'ai_instructions']), 'filled');
+                $values = array_filter(Arr::except($context[$section] ?? [], ['messages', 'ai_instructions']), 'filled');
                 if ($values) {
                     $sources[$section] = $values;
                 }

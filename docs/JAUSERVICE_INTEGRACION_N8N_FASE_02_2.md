@@ -43,6 +43,12 @@ En cada lectura se comprueba la huella bajo el mismo bloqueo que usa la rotació
 
 `BrandProjection` comparte el filtrado de preferencias con `BrandAiContext`. Se exige aprobación propia de cada preferencia y vigencia según la fecha de la marca, incluso si la revisión de la proyección está desactivada. Un vencimiento puede cambiar la huella aunque la revisión numérica siga igual.
 
+### Actualización del 26 de diciembre de 2026 · Identidad visual
+
+En **Políticas de IA**, activar **Consulta de identidad visual** (`visual`) para incluir la paleta, tipografías y reglas visuales en los destinos autorizados. La opción empieza desactivada incluso en marcas que ya permitían generar imágenes. Cada destino conserva su propio permiso de procesamiento. La generación de imágenes (`images`) y los derechos de uso de originales son independientes.
+
+En las integraciones con acceso a la marca se mantienen los requisitos de memoria externa. Si la marca exige aprobación humana, revisar el nuevo JSON en **Integraciones → Accesos por marca → Vista previa** y aprobarlo para cada servicio. Si la revisión está desactivada, el cambio afecta a las lecturas autorizadas desde la siguiente consulta. El workflow existente acepta el bloque opcional y conserva su resumen sin textos visuales. No hay migración de datos.
+
 ## Panel y operación
 
 En **Marketing y Automatización → Integraciones**, con sesión activa y CSRF en los formularios, las rutas son las siguientes. `{identity}` y `{grant}` representan UUID.
@@ -109,6 +115,7 @@ La huella cubre el JSON canónico filtrado antes de agregar `source_hash`. Los b
 |---|---|
 | `identity` | `name, short_name, slogan, language, country, region`. Con permiso comercial se añaden `sector, industry, value_proposition`. |
 | `voice` | `tone, formality, personality, writing, address, emojis` |
+| `visual` | Solo con permiso y datos publicables. Admite `style, composition, visual_restrictions`, colores con `group, hex, name, purpose` y tipografías con `family, weights, usage`. Se excluyen referencias creativas, archivos y rutas. |
 | `restrictions` | `avoid, forbidden_words, commercial_restrictions` |
 | `audiences` | Solo con permiso comercial, `name, age_min, age_max, interests, needs, channels` |
 | `preferences` | `category, priority, name, description` para comunicación, escritura, redes, generales y restricciones |

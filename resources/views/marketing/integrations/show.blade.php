@@ -41,7 +41,7 @@
                 @if($grants->total())
                     <p>Si ya diste acceso, abre <strong>Vista previa</strong> en <a href="#accesos">Accesos por marca</a> para revisar los permisos o continuar la aprobación.</p>
                 @endif
-                <p>{{ $service::INSTANCES[$service->instance] }} podrá consultar identidad, tono, restricciones y preferencias aprobadas. Con permiso comercial también podrá consultar públicos y propuesta de valor. Se excluyen archivos, precios y notas privadas.</p>
+                <p>{{ $service::INSTANCES[$service->instance] }} podrá consultar identidad, tono, restricciones y preferencias aprobadas. El permiso comercial añade públicos y propuesta de valor. La consulta de identidad visual añade colores, tipografías y reglas visuales. Se excluyen archivos, precios y notas privadas.</p>
                 <p>Se requiere procesamiento externo e indexación semántica. Si la marca exige aprobación, revisa el JSON antes de autorizarlo. En otro caso la lectura se habilita al conceder acceso si la política lo permite.</p>
                 @if($service->valid() && $brands->isNotEmpty())
                     <form data-save class="stack" method="post" action="{{ route('integrations.grant',$service->uuid) }}">

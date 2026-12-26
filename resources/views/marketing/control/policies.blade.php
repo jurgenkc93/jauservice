@@ -1,5 +1,6 @@
 @php($flags=\App\Models\BrandAiPolicy::FLAGS)
 <p>El procesamiento externo y la indexación semántica permiten que una integración con acceso vigente lea el contexto filtrado. Si desactivas la aprobación humana, la lectura puede habilitarse sin revisión. Los originales quedan fuera de la integración.</p>
+<p><strong>Consulta de identidad visual</strong> permite leer la paleta, las tipografías y las reglas visuales en los destinos autorizados. También las incluye en la memoria y en las integraciones de esta marca que tengan acceso. El permiso para generar imágenes se configura por separado.</p>
 <form data-save method="post" class="stack" data-confirm="¿Confirmas estos permisos de IA para esta marca?" action="{{ route('marketing.policy',$brand) }}">
     @method('PUT')
     <div class="grid">
@@ -35,7 +36,7 @@
 @forelse($history as $entry)
     <details class="fold">
         <summary>Revisión {{ $entry->revision }} · {{ $entry->author?->name }} · {{ $entry->created_at }}</summary>
-        @foreach($flags as $key=>$label)<p>{{ $label }} · {{ $entry->settings[$key] ? 'Sí' : 'No' }}</p>@endforeach
+        @foreach($flags as $key=>$label)<p>{{ $label }} · {{ isset($entry->settings[$key]) ? ($entry->settings[$key] ? 'Sí' : 'No') : 'Sin configurar' }}</p>@endforeach
     </details>
 @empty
     <p>Sin cambios. Solo está activa la aprobación humana.</p>

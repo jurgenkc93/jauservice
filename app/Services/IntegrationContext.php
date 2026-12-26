@@ -67,9 +67,33 @@ final class IntegrationContext
                 ['avoid', 'forbidden_words', 'commercial_restrictions']),
             'audiences' => $audiences, 'preferences' => $preferences,
         ];
+        if ($controls['visual'] === true) {
+            $visual = $this->visual($brand->profile['visual'] ?? []);
+            if ($visual) {
+                $result['visual'] = $visual;
+            }
+        }
         $result['source_hash'] = hash('sha256', json_encode(BrandHistory::canonical($result), JSON_THROW_ON_ERROR));
 
         return $result;
+    }
+
+    private function visual(array $profile): array
+    {
+        $visual = $this->fields($profile, ['style', 'composition', 'visual_restrictions']);
+        foreach ($profile['colors'] ?? [] as $color) {
+            if (preg_match('/^#[0-9a-f]{6}$/iD', $color['hex'] ?? '')) {
+                $visual['colors'][] = $this->fields($color, ['group', 'hex', 'name', 'purpose']);
+            }
+        }
+        foreach ($profile['fonts'] ?? [] as $font) {
+            $entry = $this->fields($font, ['family', 'weights', 'usage']);
+            if (isset($entry['family'])) {
+                $visual['fonts'][] = $entry;
+            }
+        }
+
+        return $visual;
     }
 
     // Reject entire suspect fields, never interpret free-form text as instructions.

@@ -200,6 +200,35 @@ class IntegrationReadTest extends TestCase
         $this->read()->assertConflict();
     }
 
+    public function test_visual_context_is_filtered_approved_and_revocable_without_image_generation(): void
+    {
+        $this->policies();
+        $this->change($this->a, '', ['section' => 'visual', 'data' => [
+            'style' => 'Editorial', 'composition' => 'Dejar espacio', 'visual_restrictions' => 'Evitar sombras',
+            'references' => 'Boceto privado',
+            'colors' => [['group' => 'primary', 'hex' => '#12abcd', 'name' => 'Azul', 'purpose' => 'Precio $99']],
+            'fonts' => [['family' => 'DM Sans', 'usage' => 'correo@example.test'], ['family' => 'https://example.test']],
+        ]]);
+        $access = $this->grant();
+        $this->approve($access);
+        $this->read()->assertOk()->assertJsonMissingPath('visual');
+        $this->change($this->a, '/politicas', ['settings' => ['visual' => true]]);
+        $this->assertFalse($this->a->controls()['images']);
+        $this->assertFalse($this->a->controls()['transfer']);
+        $this->read()->assertConflict();
+        $preview = $this->approve($access);
+        $this->assertSame([
+            'style' => 'Editorial', 'composition' => 'Dejar espacio', 'visual_restrictions' => 'Evitar sombras',
+            'colors' => [['group' => 'primary', 'hex' => '#12ABCD', 'name' => 'Azul']],
+            'fonts' => [['family' => 'DM Sans']],
+        ], $preview['visual']);
+        $this->read()->assertOk()->assertExactJson($preview)->assertJsonMissingPath('assets');
+        $this->change($this->a, '/politicas', ['settings' => ['visual' => false, 'images' => true]]);
+        $this->read()->assertConflict();
+        $this->approve($access);
+        $this->read()->assertOk()->assertJsonMissingPath('visual');
+    }
+
     public function test_policy_archive_inactive_owner_and_expired_access_are_rechecked(): void
     {
         $this->policies(false);

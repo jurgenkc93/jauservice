@@ -417,7 +417,7 @@ class MarketingTest extends TestCase
         $this->get($url)->assertOk()->assertSee('Falta autorización')->assertDontSee('Activar todos');
         $this->policy($a, ['transfer' => true])->assertUnprocessable();
         $this->policy($a, ['publish' => true])->assertUnprocessable();
-        $this->policy($a, ['local' => true, 'text' => true, 'semantic' => true, 'images' => true])->assertOk();
+        $this->policy($a, ['local' => true, 'text' => true, 'semantic' => true, 'visual' => true])->assertOk();
         $this->assertEquals($this->owner->id, $a->policies()->first()->author_id);
         $ai = app(BrandAiContext::class);
         $copy = $ai->forUser($this->owner, $a, 'copy', 'local');
@@ -440,6 +440,33 @@ class MarketingTest extends TestCase
         $this->policy($a, ['external' => true])->assertForbidden();
         $this->expectException(AuthorizationException::class);
         $ai->forUser($this->owner, $a, 'memory', 'local');
+    }
+
+    public function test_visual_read_is_independent_of_image_generation_and_legacy_policies(): void
+    {
+        $a = $this->brand();
+        $this->edit($a, 'visual', ['style' => 'Estilo propio', 'colors' => [['group' => 'primary', 'hex' => '#00ab12']],
+            'fonts' => [['family' => 'DM Sans']]])->assertOk();
+        $a->policies()->create(['settings' => ['local' => true, 'images' => true, 'semantic' => true],
+            'author_id' => $this->owner->id, 'revision' => $a->fresh()->revision]);
+        $this->get("/marketing/$a->id/control/policies")->assertOk()->assertSee('Sin configurar');
+        $url = "/marketing/$a->id/control/contexts?purpose=";
+        $this->get($url.'visual')->assertOk()->assertViewHas('preview', null)->assertDontSee('Estilo propio');
+        $this->assertFalse($a->controls()['visual']);
+        $ai = app(BrandAiContext::class);
+        foreach (['images', 'memory'] as $purpose) {
+            $this->assertArrayNotHasKey('visual', $ai->forUser($this->owner, $a, $purpose, 'local'));
+        }
+        $this->policy($a, ['visual' => true, 'images' => false])->assertOk();
+        $this->get($url.'visual')->assertSee('Estilo propio')->assertSee('#00AB12')->assertSee('DM Sans');
+        $this->get($url.'visual&destination=external')->assertSee('Falta autorización')->assertDontSee('Estilo propio');
+        $this->policy($a, ['external' => true])->assertOk();
+        foreach (['local', 'external'] as $destination) {
+            $this->get($url.'visual&destination='.$destination)->assertSee('Estilo propio');
+            $this->get($url.'images&destination='.$destination)->assertSee('Falta autorización')->assertDontSee('Estilo propio');
+        }
+        $this->policy($a, ['visual' => false])->assertOk();
+        $this->get($url.'visual')->assertSee('Falta autorización')->assertDontSee('Estilo propio');
     }
 
     public function test_revoking_preview_immediately_blocks_the_same_actor_and_loaded_brand(): void

@@ -18,6 +18,9 @@ final class BrandProjection
     public static function preferences(Brand $current, string $purpose, array $controls, string $today): array
     {
         $categories = [...self::CATEGORIES[$purpose], 'restrictions', 'general'];
+        if ($controls['visual'] !== true) {
+            $categories = array_diff($categories, self::CATEGORIES['visual']);
+        }
         if (! $controls['commercial']) {
             $categories = array_diff($categories, ['strategy']);
         }

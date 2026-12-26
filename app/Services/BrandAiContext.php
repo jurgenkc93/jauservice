@@ -24,7 +24,8 @@ final class BrandAiContext
         abort_unless(in_array($destination, ['local', 'external'], true) && isset(self::PURPOSES[$purpose]), 422);
 
         return [$destination, ...match ($purpose) {
-            'visual','images' => ['images'],
+            'visual' => ['visual'],
+            'images' => ['images'],
             'copy' => ['text'],
             'strategy' => ['text', 'commercial'],
             'memory' => ['semantic'],
@@ -54,7 +55,9 @@ final class BrandAiContext
             $result['preferences'] = BrandProjection::preferences($current, $purpose, $controls, $today);
 
             if (in_array($purpose, ['visual', 'images', 'memory'], true)) {
-                $result['visual'] = $data['visual'];
+                if ($controls['visual'] === true) {
+                    $result['visual'] = $data['visual'];
+                }
                 $result['assets'] = $current->assets()->where('in_identity', true)->get()
                     ->filter(fn ($a) => $a->permits($destination, $controls, $today)
                         && ($purpose === 'memory' || $a->mime !== 'application/pdf')

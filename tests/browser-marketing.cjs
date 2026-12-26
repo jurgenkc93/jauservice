@@ -120,7 +120,8 @@ fs.mkdirSync(out, {recursive:true});
         await panel('policies');
         await page.check('input[type=checkbox][name="settings[local]"]');
         await page.check('input[type=checkbox][name="settings[semantic]"]');
-        await page.check('input[type=checkbox][name="settings[images]"]');
+        await page.check('input[type=checkbox][name="settings[visual]"]');
+        assert.equal(await page.isChecked('input[type=checkbox][name="settings[images]"]'),false);
         await save('form[action$="/politicas"] button');
         await click('details:has(input[name=allow_local]) summary');
         await page.check('input[type=checkbox][name=allow_local]');
@@ -142,6 +143,8 @@ fs.mkdirSync(out, {recursive:true});
         }
         await page.setViewportSize({width:360,height:800});
         await panel('contexts');
+        assert.match(await page.innerText('pre'), /#C44218/);
+        assert.match(await page.innerText('pre'), /DM Sans/);
         assert.match(await page.innerText('pre'), /Frases breves/);
         assert.match(await page.innerText('pre'), /sha256/);
         await page.selectOption('select[name=destination]', 'external');

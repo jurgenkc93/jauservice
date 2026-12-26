@@ -112,6 +112,18 @@ class BrandMemoryTest extends TestCase
         $this->assertDatabaseCount('brand_memory_scopes', 0);
     }
 
+    public function test_visual_fingerprint_follows_read_permission_independently_of_image_generation(): void
+    {
+        $a = $this->a;
+        $this->enable($a, false);
+        $this->change($a, '', ['section' => 'visual', 'data' => ['style' => 'Moderno', 'colors' => [], 'fonts' => []]]);
+        $this->sync($a)->assertJson(['added' => 1]);
+        $this->change($a, '/politicas', ['settings' => ['visual' => true]]);
+        $this->sync($a)->assertJson(['added' => 1, 'removed' => 0]);
+        $this->change($a, '/politicas', ['settings' => ['visual' => false, 'images' => true]]);
+        $this->sync($a)->assertJson(['added' => 0, 'removed' => 1]);
+    }
+
     public function test_preview_and_incremental_sync_only_change_eligible_differences(): void
     {
         $a = $this->a;
