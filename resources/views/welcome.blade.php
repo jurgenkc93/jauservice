@@ -16,6 +16,21 @@
     @include('partials.social-meta', ['description' => 'Explora el catálogo de JauService. Páginas estáticas, sitios editables y software a la medida.'])
     <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ asset('fonts/dm-sans-latin-wght-normal.woff2') }}">
     <link rel="stylesheet" href="{{ asset('css/welcome.css') }}">
+    @if (request()->routeIs('public.home') && !$editing)
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+        </script>
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TG6XCXHT"></script>
+        <script type="text/javascript">
+            (function(c,l,a,r,i,t,y){
+                c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+                t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+                y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+            })(window, document, "clarity", "script", "o2wje31jjl");
+        </script>
+    @endif
     <script src="{{ asset('js/welcome.js') }}" defer></script>
     @if ($editing)
         <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -227,7 +242,7 @@
             @endif
         </div>
         @if ($showProjectForm)
-        <form id="formulario-proyecto" class="project-form" method="post" action="{{ route('public.contact') }}" aria-labelledby="contact-title">
+        <form id="formulario-proyecto" class="project-form" method="post" action="{{ route('public.contact') }}" aria-labelledby="contact-title" data-clarity-mask="true">
             @csrf
             <div>
                 <label for="project-name">Tu nombre</label>

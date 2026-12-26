@@ -30,6 +30,31 @@ class PublicHomeTest extends TestCase
         $this->get('/inicio')->assertOk()->assertViewIs('workspace');
     }
 
+    public function test_clarity_and_google_tag_manager_are_only_loaded_on_the_public_landing(): void
+    {
+        $this->seed(ServiceCatalogSeeder::class);
+        config(['catalog.project_form_enabled' => true]);
+        $html = $this->get('/?utm_source=test')->assertOk()
+            ->assertSeeInOrder([
+                '<head>', 'window.dataLayer = window.dataLayer || [];', "gtag('js', new Date());",
+                '<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TG6XCXHT"></script>',
+                'https://www.clarity.ms/tag/', 'o2wje31jjl', '</head>',
+            ], false)
+            ->assertSee('data-clarity-mask="true"', false)->getContent();
+        $this->assertSame(1, substr_count($html, 'clarity.ms/tag/'));
+        $this->assertSame(1, substr_count($html, 'googletagmanager.com/gtm.js'));
+
+        foreach (['/login', '/cotizador'] as $path) {
+            $this->get($path)->assertOk()->assertDontSee('clarity.ms')->assertDontSee('o2wje31jjl')
+                ->assertDontSee('googletagmanager.com')->assertDontSee('GTM-TG6XCXHT')->assertDontSee('window.dataLayer');
+        }
+        $this->actingAs(User::factory()->create(['is_superadmin' => true]));
+        foreach (['/administracion/catalogos', '/inicio'] as $path) {
+            $this->get($path)->assertOk()->assertDontSee('clarity.ms')->assertDontSee('o2wje31jjl')
+                ->assertDontSee('googletagmanager.com')->assertDontSee('GTM-TG6XCXHT')->assertDontSee('window.dataLayer');
+        }
+    }
+
     public function test_public_catalog_contents_are_present_without_javascript(): void
     {
         $this->seed(ServiceCatalogSeeder::class);
