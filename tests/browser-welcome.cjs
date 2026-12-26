@@ -30,7 +30,18 @@ const catalog = {
     const browser = await chromium.launch({executablePath:process.env.TEST_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
     try {
         const page = await browser.newPage({reducedMotion:'reduce'});
-        const errors = [], requests = [];
+        const errors = [], requests = [], external = [];
+        const gtm = 'https://www.googletagmanager.com/gtm.js?id=GTM-TG6XCXHT';
+        const fallback = 'https://www.googletagmanager.com/ns.html?id=GTM-TG6XCXHT';
+        const clarity = 'https://www.clarity.ms/tag/o2wje31jjl';
+        // Record browser requests without sending test visits to analytics providers.
+        const isolate = async target => target.route('**/*', route => {
+            const url = route.request().url();
+            if (url.startsWith(base+'/')) return route.continue();
+            external.push(url);
+            return route.fulfill({contentType: url === fallback ? 'text/html' : 'application/javascript', body:''});
+        });
+        await isolate(page);
         page.setDefaultTimeout(8000);
         page.on('pageerror', e => errors.push(e.message));
         page.on('request', r => requests.push(r.url()));
@@ -93,7 +104,11 @@ const catalog = {
 
         for (const [width, height] of [[360,800],[768,1024],[1440,900]]) {
             await page.setViewportSize({width,height});
+            external.length = 0;
             await page.goto(base+'/');
+            assert.deepEqual(external.slice().sort(),[gtm,clarity].sort());
+            assert.ok(await page.evaluate(() => window.dataLayer.length === 1 &&
+                window.dataLayer[0].event === 'gtm.js' && window.dataLayer[0]['gtm.start'] > 0));
             await page.evaluate(()=>document.fonts.ready);
             await checkWidth();
             assert.equal(await find('.path').count(),3);
@@ -155,9 +170,13 @@ const catalog = {
             await checkWidth();
             assert.equal(await find('a[href*="/login"]').count(),0);
         }
-        assert.ok(requests.every(url => url.startsWith(base+'/') && !url.includes('/api/') && !url.includes('/login')));
+        assert.ok(requests.every(url => url === gtm || url === clarity ||
+            (url.startsWith(base+'/') && !url.includes('/api/') && !url.includes('/login'))));
         const plain = await browser.newPage({javaScriptEnabled:false,viewport:{width:360,height:800}});
+        await isolate(plain);
+        external.length = 0;
         await plain.goto(base+'/');
+        assert.deepEqual(external,[fallback]);
         assert.equal(await plain.locator('.family:visible').count(),3);
         await checkCatalog(plain);
         assert.equal(await plain.locator('#contacto:visible').count(),1);

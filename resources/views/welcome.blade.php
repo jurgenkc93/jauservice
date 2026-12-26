@@ -1,6 +1,8 @@
 @php
     $catalog = config('catalog');
     $editing = isset($revision);
+    $trackLanding = request()->routeIs('public.home') && !$editing;
+    $gtmId = 'GTM-TG6XCXHT';
     $number = $catalog['whatsapp'];
     $phone = '+'.substr($number, 0, 2).' '.substr($number, 2, 3).' '.substr($number, 5, 3).' '.substr($number, 8);
     $showProjectForm = $catalog['project_form_enabled'];
@@ -12,17 +14,25 @@
 <html lang="es-MX" @if ($showProjectForm && (session('projectSent') || $errors->project->any())) class="contact-return" @endif>
 <head>
     <meta charset="utf-8">
+    @if ($trackLanding)
+        <!-- Google Tag Manager -->
+        <script>
+            (function(w,d,s,l,i){
+                w[l]=w[l]||[];
+                w[l].push({'gtm.start': new Date().getTime(), event:'gtm.js'});
+                var f=d.getElementsByTagName(s)[0], j=d.createElement(s), dl=l!='dataLayer'?'&l='+l:'';
+                j.async=true;
+                j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+                f.parentNode.insertBefore(j,f);
+            })(window,document,'script','dataLayer','{{ $gtmId }}');
+        </script>
+        <!-- End Google Tag Manager -->
+    @endif
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.social-meta', ['description' => 'Explora el catálogo de JauService. Páginas estáticas, sitios editables y software a la medida.'])
     <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ asset('fonts/dm-sans-latin-wght-normal.woff2') }}">
     <link rel="stylesheet" href="{{ asset('css/welcome.css') }}">
-    @if (request()->routeIs('public.home') && !$editing)
-        <script>
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-        </script>
-        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TG6XCXHT"></script>
+    @if ($trackLanding)
         <script type="text/javascript">
             (function(c,l,a,r,i,t,y){
                 c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -40,6 +50,12 @@
     @endif
 </head>
 <body @if ($editing) class="editing" @endif>
+@if ($trackLanding)
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ $gtmId }}"
+        height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+@endif
 @if ($editing)
     @include('partials.sidebar', ['activePage' => 'catalogos'])
 @endif

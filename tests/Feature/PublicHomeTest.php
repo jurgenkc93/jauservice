@@ -36,13 +36,15 @@ class PublicHomeTest extends TestCase
         config(['catalog.project_form_enabled' => true]);
         $html = $this->get('/?utm_source=test')->assertOk()
             ->assertSeeInOrder([
-                '<head>', 'window.dataLayer = window.dataLayer || [];', "gtag('js', new Date());",
-                '<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TG6XCXHT"></script>',
+                '<head>', "'gtm.start'", "event:'gtm.js'", 'https://www.googletagmanager.com/gtm.js?id=',
+                "'dataLayer','GTM-TG6XCXHT'",
                 'https://www.clarity.ms/tag/', 'o2wje31jjl', '</head>',
+                '<body', '<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TG6XCXHT"',
             ], false)
             ->assertSee('data-clarity-mask="true"', false)->getContent();
         $this->assertSame(1, substr_count($html, 'clarity.ms/tag/'));
         $this->assertSame(1, substr_count($html, 'googletagmanager.com/gtm.js'));
+        $this->assertSame(1, substr_count($html, 'googletagmanager.com/ns.html'));
 
         foreach (['/login', '/cotizador'] as $path) {
             $this->get($path)->assertOk()->assertDontSee('clarity.ms')->assertDontSee('o2wje31jjl')
