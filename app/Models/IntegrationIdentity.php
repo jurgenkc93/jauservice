@@ -20,6 +20,13 @@ final class IntegrationIdentity extends Model
         return $this->hasMany(IntegrationGrant::class, 'identity_id');
     }
 
+    public function currentGrants(): HasMany
+    {
+        return $this->grants()->whereNull('revoked_at')->where('expires_at', '>', now())
+            ->where('operation', IntegrationGrant::OPERATION)->where('purpose', IntegrationGrant::PURPOSE)
+            ->where('destination', $this->destination);
+    }
+
     public function valid(): bool
     {
         return $this->active && isset(self::INSTANCES[$this->instance]) && $this->destination === 'external'

@@ -47,6 +47,7 @@ final class IntegrationController extends Controller
     {
         $service = $this->owned()->where('uuid', $identity)->firstOrFail();
         $brands = Brand::whereHas('project', fn ($q) => $q->where('user_id', auth()->id()))
+            ->whereNotIn('uuid', $service->currentGrants()->select('brand_uuid'))
             ->where('status', 'active')->orderBy('name')->get(['name', 'uuid']);
         $grants = $service->grants()->with('brand')->latest('id')->paginate(10, ['*'], 'grants')->withQueryString();
         $events = DB::table('integration_events')->where('identity_id', $service->id)
@@ -114,8 +115,10 @@ final class IntegrationController extends Controller
             abort_unless($service->valid(), 403);
             $brand = Brand::where('uuid', $data['brand_uuid'])->lockForUpdate()->firstOrFail();
             Gate::authorize('integrate', $brand);
-            abort_if($service->grants()->where('brand_uuid', $brand->uuid)->whereNull('revoked_at')
-                ->where('expires_at', '>', now())->exists(), 409, 'Ya existe una concesión vigente para esta marca.');
+            $existing = $service->currentGrants()->where('brand_uuid', $brand->uuid)->first();
+            if ($existing) {
+                return response()->json(['uuid' => $existing->uuid, 'url' => route('integrations.preview', [$identity, $existing->uuid])]);
+            }
             $grant = $service->grants()->make();
             $grant->brand_uuid = $brand->uuid;
             $grant->purpose = IntegrationGrant::PURPOSE;

@@ -23,8 +23,9 @@ final class IntegrationContext
         }
         $controls = $brand->controls();
         $required = BrandAiContext::required($grant->purpose, $identity->destination);
-        if ($brand->status !== 'active' || collect($required)->contains(fn ($flag) => $controls[$flag] !== true)) {
-            return ['status' => 403];
+        $missing = array_filter($required, fn ($flag) => $controls[$flag] !== true);
+        if ($brand->status !== 'active' || $missing) {
+            return ['status' => 403, 'brand' => $brand, 'missing' => $missing];
         }
         $projection = $this->project($brand, $controls);
         $pending = $controls['human'] !== false && ! $grant->approved($identity, $projection);

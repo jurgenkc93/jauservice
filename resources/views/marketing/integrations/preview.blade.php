@@ -22,7 +22,28 @@
                 <p>{{ $review['human'] ? 'Aprobación vigente para esta proyección.' : 'La política actual no exige aprobación humana.' }}</p>
             @endif
         @elseif($review['status'] === 403)
-            <p>Lectura bloqueada. Verifica el estado activo de la marca y las políticas de procesamiento externo e indexación semántica.</p>
+            <h2>Lectura bloqueada</h2>
+            <p>El acceso a <strong>{{ $review['brand']->name }}</strong> ya está registrado hasta el {{ $access->expires_at }} UTC. Puedes continuar aquí con la misma credencial.</p>
+            @if($review['brand']->status !== 'active')
+                <p>La marca está en estado <strong>{{ $review['brand']::STATES[$review['brand']->status] }}</strong>. La lectura requiere una marca activa.</p>
+            @endif
+            @if($review['missing'])
+                <p>Faltan los siguientes permisos en <strong>Políticas de IA</strong> de esta marca.</p>
+                <ul>
+                    @foreach($review['missing'] as $flag)
+                        <li>{{ \App\Models\BrandAiPolicy::FLAGS[$flag] }}</li>
+                    @endforeach
+                </ul>
+                <p>Si autorizas estos usos, guarda los cambios en la otra pestaña y vuelve aquí para verificar la lectura. Los permisos se aplican a toda la marca.</p>
+            @endif
+            <div class="actions">
+                @if($review['brand']->status !== 'active')
+                    <a class="button" target="_blank" rel="noopener" href="{{ route('marketing.show',$review['brand']) }}">Ver marca</a>
+                @elseif($review['missing'])
+                    <a class="button" target="_blank" rel="noopener" href="{{ route('marketing.control',[$review['brand'],'policies']) }}">Abrir políticas de IA</a>
+                @endif
+                <a class="button primary" href="{{ route('integrations.preview',[$service->uuid,$access->uuid]) }}">Volver a verificar</a>
+            </div>
         @else
             <p>La identidad, la credencial o la concesión ya no están disponibles para esta lectura.</p>
         @endif

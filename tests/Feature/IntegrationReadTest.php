@@ -119,6 +119,31 @@ class IntegrationReadTest extends TestCase
         $this->assertDatabaseCount('brand_memory_scopes', 0);
     }
 
+    public function test_blocked_grant_can_be_resumed_without_extending_or_approving_it(): void
+    {
+        $access = $this->grant(2);
+        $this->get($access)->assertOk()->assertSee('Procesamiento externo')->assertSee('Indexación semántica')
+            ->assertSee(route('marketing.control', [$this->a, 'policies']))->assertDontSee('Aprobar esta proyección');
+        $this->get($this->service)->assertSee(url($access))->assertDontSee('Conceder y revisar');
+        $this->read()->assertForbidden()->assertExactJson(['error' => 'forbidden']);
+        $before = DB::table('integration_grants')->sole();
+        $payload = ['brand_uuid' => $this->a->uuid, 'days' => 365, 'confirm' => true];
+        $this->postJson($this->service.'/accesos', $payload)->assertOk()
+            ->assertJsonPath('uuid', $before->uuid)->assertJsonPath('url', url($access));
+        $this->assertEquals($before, DB::table('integration_grants')->sole());
+        $this->change($this->a, '/politicas', ['settings' => ['external' => true]]);
+        $this->get($access)->assertSee('Indexación semántica')->assertDontSee('Procesamiento externo');
+        $this->policies();
+        $this->read()->assertConflict();
+        $preview = $this->approve($access);
+        $this->postJson($this->service.'/accesos', $payload)->assertOk()->assertJsonPath('url', url($access));
+        $this->read()->assertOk()->assertExactJson($preview);
+        $this->postJson($access.'/revoke', ['confirm' => 1])->assertOk();
+        $this->get($this->service)->assertSee('Conceder y revisar');
+        $this->assertNotSame($access, $this->grant());
+        $this->read()->assertConflict();
+    }
+
     public function test_panel_enforces_active_ownership_and_rejects_scope_injection(): void
     {
         $reader = User::factory()->create(['access_role' => 'trusted']);

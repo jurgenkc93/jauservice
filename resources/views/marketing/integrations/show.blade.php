@@ -38,6 +38,9 @@
             </section>
             <section class="box stack">
                 <h2>Dar acceso a una marca</h2>
+                @if($grants->total())
+                    <p>Si ya diste acceso, abre <strong>Vista previa</strong> en <a href="#accesos">Accesos por marca</a> para revisar los permisos o continuar la aprobación.</p>
+                @endif
                 <p>{{ $service::INSTANCES[$service->instance] }} podrá consultar identidad, tono, restricciones y preferencias aprobadas. Con permiso comercial también podrá consultar públicos y propuesta de valor. Se excluyen archivos, precios y notas privadas.</p>
                 <p>Se requiere procesamiento externo e indexación semántica. Si la marca exige aprobación, revisa el JSON antes de autorizarlo. En otro caso la lectura se habilita al conceder acceso si la política lo permite.</p>
                 @if($service->valid() && $brands->isNotEmpty())
@@ -53,12 +56,14 @@
                         <label class="check"><input type="checkbox" name="confirm" required value="1"> Autorizo la lectura externa de memoria para esta instancia.</label>
                         <button class="primary">Conceder y revisar</button>
                     </form>
+                @elseif(!$service->valid())
+                    <p>Necesitas una credencial vigente para conceder acceso.</p>
                 @else
-                    <p>Necesitas una credencial vigente y al menos una marca activa de tu propiedad.</p>
+                    <p>No hay otras marcas activas de tu propiedad disponibles para vincular.</p>
                 @endif
             </section>
         </div>
-        <section class="box stack">
+        <section class="box stack" id="accesos">
             <h2>Accesos por marca</h2>
             @forelse($grants as $access)
                 <div class="fold bar">
@@ -67,7 +72,7 @@
                         <small>{{ $access->brand_uuid }}</small>
                         <small>memory · external · context.read · {{ $access->revoked_at ? 'Revocado' : ($access->expires_at->isPast() ? 'Vencido' : 'Vence el '.$access->expires_at.' UTC') }}</small>
                     </div>
-                    @if(!$access->revoked_at)
+                    @if(!$access->revoked_at && $access->expires_at->isFuture())
                         <div class="actions">
                             <a class="button" href="{{ route('integrations.preview',[$service->uuid,$access->uuid]) }}">Vista previa</a>
                             <form data-save method="post" action="{{ route('integrations.decide',[$service->uuid,$access->uuid,'revoke']) }}" data-confirm="¿Retirar el acceso de esta instancia a la marca?">

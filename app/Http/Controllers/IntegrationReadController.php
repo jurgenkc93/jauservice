@@ -67,9 +67,7 @@ final class IntegrationReadController extends Controller
                     } elseif ($uuid === null) {
                         $response = response()->json($identity->only(['uuid', 'instance', 'destination']));
                     } else {
-                        $grant = $identity->grants()->where('brand_uuid', $uuid)->whereNull('revoked_at')
-                            ->where('operation', IntegrationGrant::OPERATION)->where('purpose', IntegrationGrant::PURPOSE)
-                            ->where('destination', $identity->destination)->where('expires_at', '>', now())->sharedLock()->first();
+                        $grant = $identity->currentGrants()->where('brand_uuid', $uuid)->sharedLock()->first();
                         $review = $grant ? app(IntegrationContext::class)->inspect($identity, $grant) : ['status' => 404];
                         $response = $review['status'] === 200 ? response()->json($review['projection']) : self::error($review['status']);
                     }
