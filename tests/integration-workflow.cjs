@@ -48,6 +48,12 @@ assert.throws(()=>run(3,{...me,instance:'local'}));
 const data = {schema_version:'1.0',brand_uuid:uuid,identity_version:1,revision:3,source_hash:'a'.repeat(64),
     preferences:[{name:'privado'}],audiences:[],identity:{name:'oculto'},voice:[],restrictions:{avoid:'oculto'}};
 assert.deepEqual(run(5,data),{estado:'verificado',uuid,revision:3,preferencias:1,publicos:0,restricciones:1});
+const pilotData = {...data, audiences:Array.from({length:5},(_,i)=>({name:'Segmento '+i})),
+    preferences:['communication','writing','social','restrictions'].map(category=>({category,name:'Pauta',description:'Frases breves',priority:'high'})),
+    restrictions:{avoid:'No inventar precios\nConsultar el catálogo vigente antes de cotizar',
+        forbidden_words:'oferta, precio, cotización', commercial_restrictions:'Toda cotización requiere revisión humana'}};
+assert.deepEqual(run(5,pilotData),{estado:'verificado',uuid,revision:3,preferencias:4,publicos:5,restricciones:3});
+assert.equal(run(5,{...pilotData,audiences:[]}).publicos,0);
 for (const changes of [{brand_uuid:'ajeno'},{schema_version:'2.0'},{preferences:null},{revision:0}]) {
     assert.throws(()=>run(5,{...data,...changes}));
 }

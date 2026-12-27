@@ -103,6 +103,13 @@ details form{margin-top:15px}
     .row-entry,.fold,.asset{padding:12px}
     .tab-content .save-section{width:100%}
 }
+.integration-report{overflow-wrap:anywhere}
+.integration-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:10px}
+.integration-totals strong{color:var(--blue);font-size:1.45rem;margin-right:6px}
+.integration-report summary span{display:inline-block;font-weight:400;margin-inline-start:8px}
+.integration-report details[open] summary{margin-bottom:12px}
+.integration-report ul{padding-left:20px}
+.integration-report li{margin-bottom:7px}
 @media print{
     .editor-layout,.editor-layout aside,.editor-layout>.stack{display:block;position:static;max-height:none;overflow:visible}
     .box{border:0;box-shadow:none}

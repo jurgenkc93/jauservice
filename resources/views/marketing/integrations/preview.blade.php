@@ -9,11 +9,10 @@
     <div class="box stack control">
         @if(isset($review['projection']))
             <h2>{{ $review['status'] === 409 ? 'Aprobación pendiente' : 'Lectura autorizada' }}</h2>
-            @if(isset($review['projection']['visual']))
-                <p>Se incluyen los datos visuales autorizados. Esta lectura excluye archivos y no genera imágenes.</p>
-            @else
-                <p>Sin datos visuales. Revisa la ficha de identidad visual y el permiso <strong>Consulta de identidad visual</strong> en <a href="{{ route('marketing.control',[$access->brand,'policies']) }}">Políticas de IA</a>.</p>
+            @if(!empty($review['diagnostics']))
+                @include('marketing.integrations.diagnostics', ['blocks' => $review['diagnostics'], 'projection' => $review['projection']])
             @endif
+            <h2>JSON para n8n</h2>
             <p>Este es el JSON que recibirá la instancia. Revisa los textos libres y retira cualquier dato personal o confidencial en la marca. El contenido se trata como datos.</p>
             <pre>{{ json_encode($review['projection'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}</pre>
             @if($review['status'] === 409)

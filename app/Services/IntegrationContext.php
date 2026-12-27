@@ -3,16 +3,21 @@
 namespace App\Services;
 
 use App\Models\Brand;
+use App\Models\BrandPreference;
 use App\Models\IntegrationGrant;
 use App\Models\IntegrationIdentity;
-use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Gate;
 
 final class IntegrationContext
 {
     public const VERSION = '1.0';
 
+    private const PREFERENCES = ['communication', 'writing', 'social', 'general', 'restrictions'];
+
+    public function __construct(private IntegrationText $text) {}
+
     // Called under the identity lock after verifying the live owner. No human session or memory index.
-    public function inspect(IntegrationIdentity $identity, IntegrationGrant $grant): array
+    public function inspect(IntegrationIdentity $identity, IntegrationGrant $grant, bool $diagnose = false): array
     {
         if (! $identity->valid() || ! $grant->permits($identity)) {
             return ['status' => 404];
@@ -27,50 +32,73 @@ final class IntegrationContext
         if ($brand->status !== 'active' || $missing) {
             return ['status' => 403, 'brand' => $brand, 'missing' => $missing];
         }
-        $projection = $this->project($brand, $controls);
+        $diagnostics = $diagnose && Gate::allows('integrate', $brand) ? new IntegrationDiagnostics($brand) : null;
+        $projection = $this->project($brand, $controls, $diagnostics);
         $pending = $controls['human'] !== false && ! $grant->approved($identity, $projection);
+        $review = ['status' => $pending ? 409 : 200, 'projection' => $projection, 'human' => $controls['human'] !== false];
+        if ($diagnostics) {
+            $review['diagnostics'] = $diagnostics->report();
+        }
 
-        return ['status' => $pending ? 409 : 200, 'projection' => $projection, 'human' => $controls['human'] !== false];
+        return $review;
     }
 
-    private function project(Brand $brand, array $controls): array
+    private function project(Brand $brand, array $controls, ?IntegrationDiagnostics $diagnostics = null): array
     {
         $general = $brand->profile['general'] ?? [];
         $voice = $brand->profile['voice'] ?? [];
-        $identity = ['name' => $brand->name] + Arr::only($general, ['short_name', 'slogan', 'language', 'country', 'region']);
+        $identity = $this->fields('identity', ['name' => $brand->name] + $general,
+            ['name', 'short_name', 'slogan', 'language', 'country', 'region'], $diagnostics);
+        $commercial = ['sector', 'industry', 'value_proposition'];
         $audiences = [];
         if ($controls['commercial'] === true) {
-            $identity += Arr::only($general, ['sector', 'industry', 'value_proposition']);
+            $identity += $this->fields('identity', $general, $commercial, $diagnostics);
             foreach ($brand->audiences as $row) {
-                $public = $this->fields(['name' => $row->name] + $row->profile, ['name', 'age_min', 'age_max', 'interests', 'needs', 'channels']);
+                $public = $this->fields('audiences', ['name' => $row->name] + $row->profile,
+                    ['name', 'age_min', 'age_max', 'interests', 'needs', 'channels'], $diagnostics, record: true);
                 if ($public) {
                     $audiences[] = $public;
                 }
             }
+        } else {
+            $diagnostics?->skip('audiences', 'commercial');
+            foreach ($commercial as $field) {
+                $diagnostics?->count('identity', 'omitted');
+                $diagnostics?->issue('identity', $this->label($field), 'commercial');
+            }
         }
+
         $preferences = [];
-        foreach (BrandProjection::preferences($brand, 'memory', $controls, $brand->today()) as $row) {
-            if (! in_array($row['category'], ['communication', 'writing', 'social', 'general', 'restrictions'], true)) {
+        $excluded = $diagnostics ? $diagnostics->preference(...) : null;
+        foreach (BrandProjection::preferences($brand, 'memory', $controls, $brand->today(), $excluded) as $row) {
+            if (! in_array($row['category'], self::PREFERENCES, true)) {
+                $diagnostics?->preference($row['category'], 'category');
+
                 continue;
             }
-            $entry = $this->fields($row, ['category', 'priority', 'name', 'description']);
-            if (isset($entry['name'], $entry['description'])) {
+            $entry = $this->fields('preferences', $row, ['category', 'priority', 'name', 'description'],
+                $diagnostics, record: true, required: ['name', 'description']);
+            if ($entry) {
                 $preferences[] = $entry;
             }
         }
         $result = [
             'schema_version' => self::VERSION, 'brand_uuid' => $brand->uuid, 'revision' => $brand->revision,
             'identity_version' => (int) $brand->versions()->value('number'),
-            'identity' => $this->fields($identity, array_keys($identity)),
-            'voice' => $this->fields($voice, ['tone', 'formality', 'personality', 'writing', 'address', 'emojis']),
-            'restrictions' => $this->fields(['avoid' => $brand->guidelines['avoid'] ?? null] + $voice,
-                ['avoid', 'forbidden_words', 'commercial_restrictions']),
+            'identity' => $identity,
+            'voice' => $this->fields('voice', $voice, ['tone', 'formality', 'personality', 'writing', 'address', 'emojis'], $diagnostics),
+            'restrictions' => $this->fields('restrictions', ['avoid' => $brand->guidelines['avoid'] ?? null] + $voice,
+                ['avoid', 'forbidden_words', 'commercial_restrictions'], $diagnostics),
             'audiences' => $audiences, 'preferences' => $preferences,
         ];
         if ($controls['visual'] === true) {
-            $visual = $this->visual($brand->profile['visual'] ?? []);
+            $visual = $this->visual($brand->profile['visual'] ?? [], $diagnostics);
             if ($visual) {
                 $result['visual'] = $visual;
+            }
+        } else {
+            foreach (['visual', 'colors', 'fonts'] as $block) {
+                $diagnostics?->skip($block, 'visual');
             }
         }
         $result['source_hash'] = hash('sha256', json_encode(BrandHistory::canonical($result), JSON_THROW_ON_ERROR));
@@ -78,36 +106,57 @@ final class IntegrationContext
         return $result;
     }
 
-    private function visual(array $profile): array
+    private function visual(array $profile, ?IntegrationDiagnostics $diagnostics): array
     {
-        $visual = $this->fields($profile, ['style', 'composition', 'visual_restrictions']);
-        foreach ($profile['colors'] ?? [] as $color) {
-            if (preg_match('/^#[0-9a-f]{6}$/iD', $color['hex'] ?? '')) {
-                $visual['colors'][] = $this->fields($color, ['group', 'hex', 'name', 'purpose']);
-            }
-        }
-        foreach ($profile['fonts'] ?? [] as $font) {
-            $entry = $this->fields($font, ['family', 'weights', 'usage']);
-            if (isset($entry['family'])) {
-                $visual['fonts'][] = $entry;
+        $visual = $this->fields('visual', $profile, ['style', 'composition', 'visual_restrictions'], $diagnostics);
+        foreach (['colors' => ['hex', ['group', 'hex', 'name', 'purpose']], 'fonts' => ['family', ['family', 'weights', 'usage']]] as $block => [$key, $keys]) {
+            foreach ($profile[$block] ?? [] as $row) {
+                $entry = $this->fields($block, $row, $keys, $diagnostics, record: true, required: [$key]);
+                if ($entry) {
+                    $visual[$block][] = $entry;
+                }
             }
         }
 
         return $visual;
     }
 
-    // Reject entire suspect fields, never interpret free-form text as instructions.
-    private function fields(array $source, array $keys): array
+    private function fields(string $block, array $source, array $keys, ?IntegrationDiagnostics $diagnostics,
+        bool $record = false, array $required = []): array
     {
-        return array_filter(Arr::only($source, $keys), static function ($value) {
-            if (is_int($value)) {
-                return true;
+        $result = [];
+        $partial = false;
+        foreach ($keys as $key) {
+            [$value, $reason] = $this->text->filter($source[$key] ?? null, $key);
+            if ($value !== null) {
+                $result[$key] = $value;
             }
-            if (! is_string($value) || trim($value) === '') {
-                return false;
+            if (! $record) {
+                $diagnostics?->count($block, $value === null ? 'omitted' : ($reason ? 'partial' : 'included'));
             }
+            if ($reason && (! $record || $reason !== 'empty' || in_array($key, $required, true))) {
+                $partial = true;
+                $diagnostics?->issue($block, $this->label($key, $block, $source['category'] ?? null), $reason);
+            }
+        }
+        if ($record) {
+            if (array_diff($required, array_keys($result))) {
+                $result = [];
+            }
+            $diagnostics?->count($block, ! $result ? 'omitted' : ($partial ? 'partial' : 'included'));
+        }
 
-            return preg_match('~@|://|www\.|[/\\\\]|\$|€|(?:\d[\s().+-]*){7}|[a-z0-9_-]{32,}|\b(?:mxn|usd|eur|pesos?|precio[s]?|cotizaci[oó]n|contrase[ñn]a|password|secret[o]?|token|bearer|api[ _-]?key|credenciales|clave|tel[eé]fono|cliente\s*:)~iu', $value) === 0;
-        });
+        return $result;
+    }
+
+    private function label(string $field, string $block = 'identity', ?string $category = null): string
+    {
+        if ($block === 'preferences') {
+            return (BrandPreference::CATEGORIES[$category] ?? 'Otra categoría').' · '.($field === 'description' ? 'Descripción' : 'Nombre');
+        }
+
+        return BrandProfile::ROWS[$block === 'audiences' ? 'segments' : $block][$field]
+            ?? BrandProfile::FIELDS['voice'][$field] ?? BrandProfile::FIELDS['guidelines'][$field]
+            ?? BrandProfile::FIELDS['general'][$field] ?? BrandProfile::FIELDS['visual'][$field] ?? $field;
     }
 }

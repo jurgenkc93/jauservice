@@ -142,7 +142,7 @@ final class IntegrationController extends Controller
         return DB::transaction(function () use ($identity, $grant, $context) {
             $service = $this->locked($identity);
             $access = $service->grants()->where('uuid', $grant)->sharedLock()->firstOrFail();
-            $review = $context->inspect($service, $access);
+            $review = $context->inspect($service, $access, diagnose: true);
             $proof = isset($review['projection']) ? $this->proof($service, $access, $review['projection']) : null;
 
             return view('marketing.integrations.preview', compact('service', 'access', 'review', 'proof'));

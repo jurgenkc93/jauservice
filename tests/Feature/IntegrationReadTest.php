@@ -6,8 +6,11 @@ use App\Models\Brand;
 use App\Models\BusinessProject;
 use App\Models\IntegrationIdentity;
 use App\Models\User;
+use App\Services\BrandHistory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -93,6 +96,128 @@ class IntegrationReadTest extends TestCase
         $this->postJson($access.'/approve', ['confirm' => true, 'proof' => $page->viewData('proof')])->assertOk();
 
         return $page->viewData('review')['projection'];
+    }
+
+    private function preference(string $category, string $status = 'approved', array $extra = []): void
+    {
+        $this->change($this->a, '/preferencias', $extra + [
+            'category' => $category, 'name' => 'Pauta '.$category, 'description' => 'Frases breves',
+            'priority' => 'high', 'origin' => 'manual',
+        ], 'post');
+        if ($status !== 'proposed') {
+            $uuid = $this->a->preferences()->first()->uuid;
+            $this->change($this->a, "/preferencias/$uuid/decision", ['status' => $status], 'post');
+        }
+    }
+
+    public function test_pilot_diagnostics_distinguish_counts_categories_permissions_and_validity(): void
+    {
+        $this->policies(true, true);
+        $this->change($this->a, '/politicas', ['settings' => ['visual' => true]]);
+        $segments = array_map(fn ($i) => ['name' => "Público $i", 'age_min' => 18], range(1, 5));
+        $this->change($this->a, '', ['section' => 'audiences', 'data' => ['segments' => $segments]]);
+        $this->change($this->a, '', ['section' => 'guidelines', 'data' => ['avoid' => "No inventar precios\nConsultar el catálogo vigente antes de cotizar"]]);
+        $this->change($this->a, '', ['section' => 'voice', 'data' => ['forbidden_words' => 'oferta, precio, cotización',
+            'commercial_restrictions' => 'Toda cotización requiere revisión humana; Nunca solicitar contraseñas por chat']]);
+        foreach (['communication', 'writing', 'social', 'restrictions', 'strategy', 'composition', 'visual'] as $category) {
+            $this->preference($category);
+        }
+        $access = $this->grant();
+        $review = $this->get($access)->assertOk()->assertSee('Qué se comparte con n8n')->assertSee('Categoría fuera del contrato')
+            ->assertSee('#guidelines')->assertSee('#voice')->assertSee('/control/preferences')->viewData('review');
+        $this->assertSame(7, $review['diagnostics']['preferences']['considered']);
+        $this->assertSame(3, $review['diagnostics']['preferences']['omitted']);
+        $this->assertSame(5, $review['diagnostics']['audiences']['included']);
+        $this->assertSame(3, $review['diagnostics']['restrictions']['included']);
+        $preview = $this->approve($access);
+        $this->read()->assertOk()->assertExactJson($preview)->assertJsonCount(5, 'audiences')
+            ->assertJsonCount(4, 'preferences')->assertJsonCount(3, 'restrictions')->assertJsonMissingPath('diagnostics');
+        $this->assertEqualsCanonicalizing(['communication', 'writing', 'social', 'restrictions'], array_column($preview['preferences'], 'category'));
+
+        $this->preference('general', 'proposed', ['name' => 'PropuestaOculta']);
+        $this->preference('general', 'rejected', ['name' => 'RechazadaOculta']);
+        $this->preference('general', 'approved', ['name' => 'CaducadaOculta', 'ends_on' => now()->subDays(2)->toDateString()]);
+        $this->preference('general', 'approved', ['name' => 'FuturaOculta', 'starts_on' => now()->addDays(2)->toDateString()]);
+        $this->preference('general', 'archived', ['name' => 'ArchivadaOculta']);
+        $review = $this->get($access)->assertSee('Sin aprobación vigente')->assertSee('Rechazada.')->assertSee('Vencida.')
+            ->assertSee('Todavía no está vigente')->assertSee('Archivada.')->assertDontSee('Oculta')->viewData('review');
+        $this->assertSame(12, $review['diagnostics']['preferences']['considered']);
+        $this->assertSame(8, $review['diagnostics']['preferences']['omitted']);
+        $this->approve($access);
+        $this->read()->assertOk()->assertJsonCount(4, 'preferences')->assertDontSee('Oculta');
+        $this->change($this->a, '/politicas', ['settings' => ['commercial' => false, 'visual' => false]]);
+        $this->read()->assertConflict();
+        $this->get($access)->assertSee('Sin permiso comercial')->assertSee('Consulta visual desactivada')->assertDontSee('Público 1');
+        $this->approve($access);
+        $this->read()->assertOk()->assertJsonCount(0, 'audiences')->assertJsonCount(4, 'preferences');
+    }
+
+    public function test_diagnostics_explain_partial_units_without_leaking_or_altering_sources(): void
+    {
+        $logs = [];
+        Log::listen(function ($event) use (&$logs) {
+            $logs[] = [$event->message, $event->context];
+        });
+        $this->policies(true, true);
+        $mixed = "- No inventar precios\n- Costo privado $1,236.84 MXN\n- Usar frases breves";
+        $this->change($this->a, '', ['section' => 'guidelines', 'data' => ['avoid' => $mixed]]);
+        $this->change($this->a, '', ['section' => 'voice', 'data' => [
+            'commercial_restrictions' => "No confirmar el pedido\nsalvo si cuesta $783", 'tone' => 'token: MarcaOculta',
+        ]]);
+        $this->change($this->a, '', ['section' => 'audiences', 'data' => ['segments' => [
+            ['name' => 'Grupo visible', 'interests' => 'Oculto@example.test'], ['name' => 'Cliente: OcultoDos'],
+        ]]]);
+        $this->preference('general', 'approved', ['description' => $mixed, 'notes' => 'NotasOcultas']);
+        $this->preference('writing', 'approved', ['description' => "Clave:\nSecretoOculto"]);
+        $access = $this->grant();
+        $response = $this->get($access)->assertOk()->assertSee('Lista parcial')->assertSee('Revisión manual')->assertSee('Contenido protegido');
+        $report = $response->viewData('review')['diagnostics'];
+        foreach (['preferences', 'audiences', 'restrictions'] as $block) {
+            $this->assertSame(1, $report[$block]['partial']);
+        }
+        $this->assertSame(1, $report['preferences']['omitted']);
+        $this->assertSame(1, $report['audiences']['omitted']);
+        $approved = $this->approve($access);
+        $api = $this->read()->assertOk()->assertExactJson($approved)->assertJsonMissingPath('diagnostics')
+            ->assertJsonPath('restrictions.avoid', "- No inventar precios\n- Usar frases breves")->assertJsonCount(1, 'restrictions');
+        $this->assertSame($mixed, $this->a->fresh()->guidelines['avoid']);
+        $this->assertSame($mixed, $this->a->preferences()->where('category', 'general')->value('description'));
+        $this->actingAs($this->other)->get($access)->assertNotFound()->assertDontSee('Qué se comparte con n8n');
+        $this->actingAs($this->owner)->postJson($this->service.'/credencial/revoke')->assertOk();
+        $this->read()->assertUnauthorized();
+        $this->get($access)->assertDontSee('Qué se comparte con n8n');
+        $this->assertNotEmpty($logs);
+        $artifacts = $response->getContent().$api->getContent().json_encode([$report, $logs, DB::table('integration_events')->get()]);
+        foreach (['1,236.84', '$783', 'MarcaOculta', 'Oculto@example.test', 'OcultoDos', 'NotasOcultas', 'SecretoOculto'] as $canary) {
+            $this->assertStringNotContainsString($canary, $artifacts);
+        }
+    }
+
+    public function test_old_approval_is_valid_only_for_identical_canonical_input(): void
+    {
+        $this->policies();
+        $this->change($this->a, '', ['section' => 'guidelines', 'data' => ['avoid' => 'No inventar precios']]);
+        $access = $this->grant();
+        $review = $this->get($access)->viewData('review');
+        $input = $review['projection'];
+        $hash = Arr::pull($input, 'source_hash');
+        $canonical = fn ($data) => hash('sha256', json_encode(BrandHistory::canonical($data), JSON_THROW_ON_ERROR));
+        $this->assertSame($canonical($input), $hash);
+        $old = $input;
+        $old['restrictions'] = [];
+        DB::table('integration_grants')->where('uuid', basename($access))->update([
+            'approved_at' => now(), 'approved_by' => $this->owner->id, 'approved_hash' => $canonical($old),
+        ]);
+        $this->read()->assertConflict()->assertExactJson(['error' => 'approval_required']);
+        $this->approve($access);
+        $this->read()->assertOk()->assertJsonPath('source_hash', $hash);
+        // Simulate a diagnostic-only change without changing revision or the external payload.
+        $this->a->preferences()->make(['category' => 'visual', 'name' => 'Solo interna', 'description' => 'Fuera de alcance',
+            'priority' => 'low', 'origin' => 'manual'])->forceFill(['created_by' => $this->owner->id, 'status' => 'proposed'])->save();
+        $new = $this->get($access)->viewData('review');
+        $this->assertNotSame($review['diagnostics'], $new['diagnostics']);
+        $this->assertSame($review['projection'], $new['projection']);
+        $this->read()->assertOk()->assertExactJson($new['projection']);
     }
 
     public function test_pilot_reads_exact_preview_without_web_session_and_loses_access_immediately(): void
