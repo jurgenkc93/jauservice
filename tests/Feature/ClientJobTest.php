@@ -169,6 +169,47 @@ class ClientJobTest extends TestCase
         $this->get($new)->assertNotFound();
     }
 
+    public function test_json_key_order_and_private_edits_keep_the_link_and_issue_date_but_new_amounts_revoke_it(): void
+    {
+        $job = $this->createJob();
+        $record = ClientJob::sole();
+        $issued = $record->issued_on;
+        $link = $this->postJson($job.'/liga', ['revision' => 0])->assertOk()->json('url');
+        // Simulate a JSON store that returns object members in a different order, even on SQLite.
+        $record->refresh();
+        $record->items = array_map(fn ($line) => array_reverse($line, true), $record->items);
+        $record->save();
+
+        $this->travel(1)->day();
+        $data = ['client_id' => $record->client_id, 'internal_notes' => 'Seguimiento interno'] + $this->payload();
+        $this->putJson($job, ['revision' => 1] + $data)->assertOk()->assertJsonPath('revoked', false);
+        $this->assertSame($issued, $record->refresh()->issued_on);
+        $this->get($link)->assertOk()->assertDontSee('Seguimiento interno');
+
+        $data['items'][2]['amount'] = '100.06';
+        $this->putJson($job, ['revision' => 2] + $data)->assertOk()->assertJsonPath('revoked', true);
+        $this->get($link)->assertNotFound();
+    }
+
+    public function test_reordering_visible_quote_lines_revokes_the_link_even_when_totals_match(): void
+    {
+        $data = $this->payload();
+        $data['items'] = [
+            ['name' => 'Diseño', 'amount' => '200', 'period' => 'once'],
+            ['name' => 'Fotos', 'amount' => '100', 'period' => 'once'],
+        ];
+        $id = $this->actingAs($this->owner)->postJson(self::JOBS, $data)->assertOk()->json('id');
+        $job = self::JOBS.'/'.$id;
+        $record = ClientJob::findOrFail($id);
+        $totals = $record->quote()['totals'];
+        $link = $this->postJson($job.'/liga', ['revision' => 0])->assertOk()->json('url');
+        $data['items'] = array_reverse($data['items']);
+        $this->putJson($job, ['revision' => 1, 'client_id' => $record->client_id] + $data)
+            ->assertOk()->assertJsonPath('revoked', true);
+        $this->assertSame($totals, $record->refresh()->quote()['totals']);
+        $this->get($link)->assertNotFound();
+    }
+
     public function test_unpriced_prospects_and_expired_quotes_cannot_be_shared(): void
     {
         $this->actingAs($this->owner);

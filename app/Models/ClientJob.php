@@ -27,12 +27,19 @@ class ClientJob extends Model
 
     public function quote(): array
     {
-        // Only these fields may reach the client or the PDF.
+        // Keep public fields in a fixed order for strict comparisons. MySQL can reorder JSON keys.
+        $publicFields = ['name', 'period', 'cents', 'original_cents', 'discount_cents', 'discount_label'];
         $items = [];
         $totals = ['once' => 0, 'monthly' => 0];
         $subtotals = $discounts = [];
         foreach ($this->items as $item) {
-            $items[] = array_intersect_key($item, array_flip(['name', 'period', 'cents', 'original_cents', 'discount_cents', 'discount_label']));
+            $line = [];
+            foreach ($publicFields as $field) {
+                if (array_key_exists($field, $item)) {
+                    $line[$field] = $item[$field];
+                }
+            }
+            $items[] = $line;
             $period = $item['period'];
             $totals[$period] = ($totals[$period] ?? 0) + $item['cents'];
             $subtotals[$period] = ($subtotals[$period] ?? 0) + ($item['original_cents'] ?? $item['cents']);
