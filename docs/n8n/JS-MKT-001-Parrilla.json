@@ -1,0 +1,327 @@
+{
+  "name": "JS-MKT-001 · Parrilla comercial piloto",
+  "active": false,
+  "nodes": [
+    {
+      "id": "00000000-0000-4000-8000-000000000000",
+      "name": "Solo el trabajo indicado",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Diario 09 h · apagado",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        240
+      ],
+      "disabled": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "Configurar origen y trabajo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const origin = 'https://jauservice.invalid';\nconst job = '';\nif (!/^https:\\/\\/[a-z0-9.-]+\\.[a-z]{2,}$/i.test(origin) || origin.endsWith('.invalid') || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(job)) throw new Error('Configura el origen autorizado y un UUID de trabajo.');\nreturn [{json:{origin, job}}];"
+      },
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "name": "Reservar una variante",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.origin + '/api/creative/claim' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ {job:$json.job} }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "name": "Proveedor autorizado",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 2,
+        "output": "={{ ['gemini', 'openai'].indexOf($json.provider) }}"
+      },
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "name": "Gemini · texto o fondo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent($json.model) + ':generateContent' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 240000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "position": [
+        960,
+        -140
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": false
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "name": "OpenAI · fondo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/images/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 240000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "position": [
+        960,
+        140
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": false
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "name": "Extraer resultado o fallo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const {job,brand,lease,kind,provider} = $('Reservar una variante').first().json;\nconst r = $input.first().json;\nconst parts = r.candidates?.[0]?.content?.parts || [];\nlet result = {job,brand,lease,status:'error'};\ntry {\n  if (kind === 'text') {\n    const copy = JSON.parse(parts.find(p=>p.text && !p.thought).text);\n    result = {...result,status:'ok',copy};\n  } else {\n    const image = provider === 'openai' ? r.data?.[0]?.b64_json : parts.find(p=>p.inlineData)?.inlineData.data;\n    if (image && image.length <= 8400000) result = {...result,status:'ok',image};\n  }\n} catch { /* Only return a fixed failure status. */ }\nreturn [{json:result}];"
+      },
+      "position": [
+        1220,
+        0
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000008",
+      "name": "Entregar sin publicar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configurar origen y trabajo').first().json.origin + '/api/creative/result' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "position": [
+        1460,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Solo el trabajo indicado": {
+      "main": [
+        [
+          {
+            "node": "Configurar origen y trabajo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Diario 09 h · apagado": {
+      "main": [
+        [
+          {
+            "node": "Configurar origen y trabajo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configurar origen y trabajo": {
+      "main": [
+        [
+          {
+            "node": "Reservar una variante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reservar una variante": {
+      "main": [
+        [
+          {
+            "node": "Proveedor autorizado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Proveedor autorizado": {
+      "main": [
+        [
+          {
+            "node": "Gemini · texto o fondo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "OpenAI · fondo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini · texto o fondo": {
+      "main": [
+        [
+          {
+            "node": "Extraer resultado o fallo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI · fondo": {
+      "main": [
+        [
+          {
+            "node": "Extraer resultado o fallo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer resultado o fallo": {
+      "main": [
+        [
+          {
+            "node": "Entregar sin publicar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveExecutionProgress": false
+  }
+}

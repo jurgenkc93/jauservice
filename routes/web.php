@@ -19,6 +19,16 @@ use App\Http\Controllers\InteractiveQuoteController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\BrandControlController;
 use App\Http\Controllers\IntegrationController;
+use App\Http\Controllers\CreativeCampaignController;
+
+Route::middleware(['auth','throttle:90,1,creative-panel'])->controller(CreativeCampaignController::class)
+    ->prefix('marketing/{brand}/parrilla')->whereNumber('brand')->name('creative.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{campaign}', 'show')->name('show');
+        Route::post('/{campaign}', 'change')->name('change');
+        Route::get('/{campaign}/{slot}/fondo', 'image')->name('image');
+    });
 
 Route::middleware('auth')->prefix('marketing/integraciones')->controller(IntegrationController::class)
     ->name('integrations.')->group(function () {

@@ -1,0 +1,214 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Brand;
+use App\Models\BusinessProject;
+use App\Models\CreativeCampaign;
+use App\Models\User;
+use App\Services\Creative\Dispatch;
+use App\Services\Creative\Studio;
+use Database\Seeders\ServiceCatalogSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class CreativeCampaignTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Brand $brand;
+
+    private CreativeCampaign $campaign;
+
+    private string $url;
+
+    private array $headers = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::preventStrayRequests();
+        Storage::fake('brands');
+        Storage::fake('catalog');
+        config(['filesystems.brand_disk' => 'brands', 'creative.enabled' => false, 'creative.max_calls' => 1,
+            'creative.providers.gemini.ready' => true, 'creative.providers.openai.ready' => true,
+            'creative.providers.text.ready' => true, 'creative.providers.gemini.cents' => null, 'creative.providers.openai.cents' => null]);
+        $owner = User::factory()->create();
+        $project = BusinessProject::create(['user_id' => $owner->id, 'client_id' => 1, 'content' => ['name' => 'Prueba']]);
+        $this->brand = $project->brands()->create(['name' => 'JauService', 'profile' => [], 'guidelines' => [], 'status' => 'active'])->refresh();
+        $this->actingAs($owner);
+        $base = '/marketing/'.$this->brand->id.'/parrilla';
+        $this->get($base)->assertOk()->assertSee('Que te encuentren');
+        $pilot = Studio::pilot();
+        $pieces = array_map(fn ($p) => array_diff_key($p, ['id' => 1]), $pilot['piezas']);
+        $this->postJson($base, ['name' => $pilot['campana'], 'objective' => $pilot['objetivo'], 'channel' => 'Ambos', 'cta' => 'Escríbenos',
+            'offer' => 'Primera página web', 'audience' => 'Negocios locales', 'count' => 3, 'pieces' => $pieces, 'compare' => 'providers', 'provider' => 'gemini'])->assertRedirect();
+        $this->campaign = CreativeCampaign::firstOrFail();
+        $this->url = $base.'/'.$this->campaign->uuid;
+    }
+
+    private function change(string $action, string $slot = 'P01A', array $extra = [])
+    {
+        $item = $this->campaign->refresh();
+
+        return $this->postJson($this->url, $extra + ['action' => $action, 'slot' => $slot, 'version' => $item->cards[$slot]['version'] ?? 1,
+            'revision' => $item->revision, 'brand_revision' => $this->brand->refresh()->revision]);
+    }
+
+    private function enable(): void
+    {
+        config(['creative.enabled' => true]);
+        $this->headers = ['Authorization' => 'Bearer '.$this->change('grant', '', ['confirm' => true])->assertOk()->json('token')];
+        $this->putJson('/marketing/'.$this->brand->id.'/politicas', ['revision' => $this->brand->revision,
+            'settings' => ['external' => true, 'commercial' => true, 'human' => true, 'visual' => true, 'images' => true, 'text' => true]])->assertOk();
+        $this->brand->refresh();
+    }
+
+    private function order(string $slot = 'P01A', array $input = [], string $kind = 'image')
+    {
+        $cards = $this->campaign->refresh()->cards;
+        $part = $slot === 'all' ? $cards : [$slot => $cards[$slot]];
+
+        return $this->change('queue', $slot, $input + ['kind' => $kind, 'digest' => Dispatch::quote($part, $kind, $this->campaign->brief)['digest'], 'consent' => true,
+            'calls' => count($part), 'unknown' => true, 'full' => true]);
+    }
+
+    private function claim(string $slot = 'P01A'): array
+    {
+        $id = DB::table('creative_jobs')->where('slot', $slot)->where('state', 'waiting')->value('uuid');
+        $response = $this->postJson('/api/creative/claim', ['job' => $id], $this->headers)->assertOk();
+
+        return array_intersect_key($response->json(), array_flip(['lease', 'job', 'brand']));
+    }
+
+    private function deliver(array $data)
+    {
+        return $this->postJson('/api/creative/result', $data, $this->headers);
+    }
+
+    private function png(): string
+    {
+        $chunk = fn ($type, $bytes) => pack('N', strlen($bytes)).$type.$bytes.pack('N', crc32($type.$bytes));
+
+        return base64_encode("\x89PNG\r\n\x1a\n".$chunk('IHDR', pack('NNCCCCC', 512, 640, 8, 2, 0, 0, 0)).
+            $chunk('IDAT', gzcompress(str_repeat("\0", (512 * 3 + 1) * 640))).$chunk('IEND', ''));
+    }
+
+    public function test_grid_catalog_version_and_other_brand(): void
+    {
+        $cards = $this->campaign->cards;
+        $this->assertCount(6, $cards);
+        $this->assertSame($cards['P01A']['prompt'], $cards['P01B']['prompt']);
+        $page = $this->get($this->url)->assertOk()->assertSee('Proveedores reales apagados');
+        $this->assertNotEmpty($page->viewData('reviews')['P02A']['errors']);
+        $this->seed(ServiceCatalogSeeder::class);
+        $review = $this->get($this->url)->assertOk()->viewData('reviews');
+        $this->assertEmpty($review['P02A']['errors']);
+        $this->assertNotEmpty($review['P03A']['errors']);
+        $this->change('select')->assertRedirect();
+        $this->change('approve', 'P01A', ['fingerprint' => $review['P01A']['fingerprint'], 'reviewed' => true])->assertRedirect();
+        $this->change('select', 'P02B')->assertRedirect();
+        $this->change('changes', 'P02B', ['note' => 'Más contraste'])->assertRedirect();
+        $this->change('regenerate', 'P02B')->assertRedirect();
+        $this->assertSame('approved', $this->campaign->refresh()->cards['P01A']['state']);
+        $this->assertSame(1, $this->campaign->cards['P02A']['version']);
+        $this->change('approve', 'P02B', ['version' => 1])->assertConflict();
+        $other = $this->brand->project->brands()->create(['name' => 'Otra', 'profile' => [], 'guidelines' => [], 'status' => 'active']);
+        $this->get('/marketing/'.$other->id.'/parrilla/'.$this->campaign->uuid)->assertNotFound();
+        $this->actingAs(User::factory()->create())->get($this->url)->assertForbidden();
+    }
+
+    public function test_explicit_permissions_provider_quota_and_revocation(): void
+    {
+        $this->order()->assertUnprocessable();
+        $this->enable();
+        $this->get($this->url)->assertOk()->assertSee('Solicitud real');
+        config(['creative.providers.gemini.ready' => false]);
+        $this->order()->assertUnprocessable();
+        config(['creative.providers.gemini.ready' => true]);
+        $this->order('P01A', ['unknown' => false])->assertUnprocessable();
+        $this->order('all')->assertUnprocessable();
+        $this->order()->assertRedirect();
+        $this->order()->assertUnprocessable();
+        $claim = $this->claim();
+        $this->postJson('/api/creative/claim', ['job' => $claim['job']], $this->headers)->assertConflict();
+        $this->deliver(['brand' => 'otra', 'status' => 'error'] + $claim)->assertForbidden();
+        $this->change('revoke')->assertRedirect();
+        $this->deliver($claim + ['status' => 'error'])->assertUnauthorized();
+        $this->assertSame('error', $this->campaign->refresh()->cards['P01A']['state']);
+    }
+
+    public function test_private_result_idempotency_and_partial_batch(): void
+    {
+        $this->enable();
+        $this->order()->assertRedirect();
+        $claim = $this->claim();
+        $this->deliver($claim + ['status' => 'ok', 'image' => base64_encode('invalid')])->assertUnprocessable();
+        $result = $claim + ['status' => 'ok', 'image' => $this->png()];
+        $this->deliver($result)->assertOk();
+        $this->deliver($result)->assertOk();
+        $this->get($this->url.'/P01A/fondo?v=2')->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->assertCount(1, Storage::disk('brands')->allFiles());
+        $this->order('all')->assertUnprocessable();
+        config(['creative.max_calls' => 6]);
+        $this->order('all', ['full' => false])->assertUnprocessable();
+        $this->order('all')->assertRedirect();
+        $this->deliver($result)->assertConflict();
+        $this->deliver($this->claim('P01B') + ['status' => 'error'])->assertOk();
+        $this->assertSame('error', $this->campaign->refresh()->cards['P01B']['state']);
+        $this->assertSame('queued', $this->campaign->cards['P02A']['state']);
+        $this->assertSame(5, DB::table('creative_jobs')->where('state', 'waiting')->count());
+    }
+
+    public function test_expiry_and_text_contract(): void
+    {
+        $this->enable();
+        $this->order()->assertRedirect();
+        $claim = $this->claim();
+        $this->travel(11)->minutes();
+        $this->deliver($claim + ['status' => 'error'])->assertConflict();
+        $this->assertSame('expired', DB::table('creative_jobs')->value('state'));
+        $this->order('P02A', [], 'text')->assertRedirect();
+        $text = $this->claim('P02A');
+        $this->deliver($text + ['status' => 'ok', 'copy' => ['unexpected' => true]])->assertUnprocessable();
+        $copy = array_intersect_key($this->campaign->cards['P02A'], Studio::LIMITS);
+        $copy['titular'] = 'Tu taller a un clic';
+        $copy['estrategia'] = ['audiencia' => 'Talleres', 'objetivo' => 'Conversar', 'propuesta' => 'Primera página', 'indicador' => 'Consultas recibidas'];
+        $this->deliver($text + ['status' => 'ok', 'copy' => $copy])->assertOk();
+        $this->assertSame($copy['titular'], $this->campaign->refresh()->cards['P02A']['titular']);
+    }
+
+    public function test_budget_permissions_and_disabled_service_at_claim(): void
+    {
+        $this->enable();
+        config(['creative.providers.gemini.cents' => 15, 'creative.max_usd_cents' => 12]);
+        $this->order('P01A', ['budget' => 20])->assertUnprocessable();
+        config(['creative.max_usd_cents' => 15]);
+        $this->order('P01A', ['budget' => 10])->assertUnprocessable();
+        $this->order('P01A', ['budget' => 15])->assertRedirect();
+        $job = DB::table('creative_jobs')->first();
+        $this->assertSame(15, $job->reserved_usd_cents);
+        $this->postJson('/api/creative/claim', ['job' => $job->uuid], ['Authorization' => 'Bearer '.str_repeat('0', 64)])->assertUnauthorized();
+        config(['creative.providers.gemini.cents' => 17]);
+        $this->postJson('/api/creative/claim', ['job' => $job->uuid], $this->headers)->assertConflict();
+        $this->putJson('/marketing/'.$this->brand->id.'/politicas', ['revision' => $this->brand->revision,
+            'settings' => ['external' => true, 'commercial' => true, 'human' => true, 'visual' => true, 'images' => false, 'text' => true]])->assertOk();
+        $this->postJson('/api/creative/claim', ['job' => $job->uuid], $this->headers)->assertForbidden();
+        $this->travel(8)->days();
+        $this->postJson('/api/creative/claim', ['job' => $job->uuid], $this->headers)->assertUnauthorized();
+    }
+
+    public function test_invalid_copy_and_duplicate_are_not_approvable(): void
+    {
+        $cards = $this->campaign->cards;
+        $this->change('select', 'P03A')->assertRedirect();
+        $this->change('approve', 'P03A', ['reviewed' => true])->assertUnprocessable();
+        $copy = array_intersect_key($cards['P01A'],Studio::LIMITS);
+        $this->change('edit','P03A',$copy)->assertRedirect();
+        $this->get($this->url)->assertOk()->assertSee('El pie repite otra pieza.');
+        $this->change('approve','P03A',['reviewed' => true])->assertUnprocessable();
+    }
+}

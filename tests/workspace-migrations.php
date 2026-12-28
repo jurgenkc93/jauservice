@@ -77,6 +77,9 @@ try{
     }
     check(Schema::hasTable('brand_preferences') && Schema::hasTable('brand_ai_policies') && Schema::hasTable('brand_changes'),'Missing marketing controls.');
     function rollbackMemoryAndQuoteLink(): void {
+        foreach (['creative_campaigns','creative_jobs'] as $table) check(Schema::hasTable($table) && !DB::table($table)->exists(),'Missing or populated creative table.');
+        runMigration('migrate:rollback',['--step'=>1]);
+        check(!Schema::hasTable('creative_campaigns') && !Schema::hasTable('creative_jobs'),'Creative rollback failed.');
         $integrationTables=['integration_identities','integration_grants','integration_events'];
         foreach ($integrationTables as $table) check(Schema::hasTable($table) && !DB::table($table)->exists(),'Missing or populated integration table.');
         runMigration('migrate:rollback',['--step'=>1]);
@@ -151,6 +154,7 @@ try{
     check(Schema::hasTable('workspace_tasks')&&Schema::hasTable('business_collaborators'),'Reapplication failed.');
     check(Schema::hasTable('brand_memory_runs') && Schema::hasTable('brand_memory_sources') && Schema::hasTable('brand_memory_scopes'),'Memory reapplication failed.');
     check(Schema::hasTable('integration_identities') && Schema::hasTable('integration_grants') && Schema::hasTable('integration_events'),'Integration reapplication failed.');
+    check(Schema::hasTable('creative_campaigns') && Schema::hasTable('creative_jobs'),'Creative reapplication failed.');
     runMigration('db:seed',['--class'=>'ServiceCatalogSeeder']);
     check(DB::table('catalog_packages')->count()===14,'Catalog reapplication failed.');
     check(DB::table('portfolios')->whereNull('published')->whereNull('password_hash')->count()===1,'Portfolio must start private.');

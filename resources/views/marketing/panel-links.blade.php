@@ -3,6 +3,9 @@
 @endphp
 @if($panels)
     <nav class="brand-tabs control-links" aria-label="Gestión de marca">
+        @can('integrate', $brand)
+            <a href="{{ route('creative.index',$brand) }}">Parrilla comercial</a>
+        @endcan
         @foreach($panels as $key=>$title)
             <a href="{{ route('marketing.control',[$brand,$key]) }}" @if(($panel ?? '') === $key) aria-current="page" @endif>{{ $title }}</a>
         @endforeach

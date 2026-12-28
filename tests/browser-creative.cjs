@@ -1,0 +1,82 @@
+// Only use tests/serve-browser-tests.php on loopback. No secrets in output, screenshots or files.
+const {chromium} = require('playwright-core');
+const assert = require('node:assert/strict');
+const {adminEmail} = require('../tmp/browser-test-accounts.json');
+const base = 'http://127.0.0.1:18080';
+
+(async () => {
+    const browser = await chromium.launch({executablePath:process.env.TEST_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+    try {
+        async function register(email,name) {
+            const page = await browser.newPage({viewport:{width:1280,height:900}});
+            page.setDefaultTimeout(15000);
+            page.on('dialog',d=>d.accept());
+            await page.context().route('**/*', r => r.request().url().startsWith(base+'/') ? r.continue() : r.abort());
+            await page.goto(base+'/login');
+            await page.fill('#account-login [name=email]',email);
+            await page.fill('#account-login [name=password]','MiClaveSegura2026');
+            await page.click('#account-login button');
+            await page.waitForURL('**/inicio');
+            await page.goto(base+'/marketing');
+            const existing=page.locator('.brand-card').filter({hasText:name}).first();
+            if(await existing.count()){
+                await existing.click();
+                return page;
+            }
+            await page.goto(base+'/negocios');
+            await page.click('[data-action=business]');
+            await page.fill('#business-form [name=name]',name);
+            await page.fill('#business-form [name=description]','Proyecto ficticio');
+            await page.click('#business-form button');
+            await page.waitForSelector('#business-form',{state:'hidden'});
+            await page.goto(base+'/marketing');
+            await page.click('#new-brand');
+            await page.fill('#creation [name=name]',name);
+            await page.click('#creation button.primary');
+            await page.waitForURL(/marketing\/\d+$/);
+            await page.selectOption('#general [data-key=status]','active');
+            await Promise.all([page.waitForNavigation(),page.click('#general .save-section')]);
+            return page;
+        }
+        const page = await register(adminEmail,'JauService');
+        await page.getByRole('link',{name:'Parrilla comercial'}).click();
+        assert.equal(await page.locator('[name=name]').inputValue(),'Que te encuentren y te escriban');
+        await page.click('#brief button.primary');
+        await page.waitForSelector('.proposal');
+        assert.equal(await page.locator('.proposal').count(),6);
+        const action = async selector => {
+            await Promise.all([page.waitForNavigation(),page.click(selector)]);
+        };
+        await action('#P01A [value=select]');
+        await page.check('#P01A [name=reviewed]');
+        await action('#P01A [value=approve]');
+        await page.waitForSelector('#P01A .approved');
+        const fs = require('node:fs');
+        fs.mkdirSync('docs/capturas',{recursive:true});
+        for(const width of [1440,390]){
+            await page.setViewportSize({width,height:940});
+            await page.evaluate(()=>window.scrollTo(0,0));
+            await page.waitForSelector('#P03B [data-png]:enabled');
+            assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+            if(width<500)await page.locator('#P01A').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+scrollY-84));
+            await page.screenshot({path:'docs/capturas/parrilla-'+width+'.png',fullPage:width>500});
+        }
+        const dir=fs.mkdtempSync('tmp/browser-test-parrilla-');
+        for(const id of ['P01A','P01B','P02A','P02B','P03A','P03B'])for(const fmt of ['png','txt']){
+            const [file]=await Promise.all([page.waitForEvent('download'),page.click('#'+id+' [data-'+fmt+']')]);
+            const bytes=fs.readFileSync(await file.path());
+            if(fmt==='png')assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[1080,1350]);
+            else assert(bytes.toString().includes(['CAFÉ','TALLER','GALERÍA'][Number(id[2])-1]));
+            await file.saveAs(dir+'/'+id+'-simulado.'+fmt);
+        }
+        console.log('Descargas de prueba · '+dir);
+        await page.getByText('Editar o solicitar cambios').first().click();
+        await page.fill('#P01A [name=titular]','Tu negocio en un enlace');
+        await action('#P01A [value=edit]');
+        assert.equal(await page.locator('.approved').count(),0);
+        await action('#P01A [value=regenerate]');
+        assert.match(await page.locator('#P01A .state').innerText(),/v3/);
+        assert.match(await page.locator('#P01B .state').innerText(),/v1/);
+        console.log('OK · 6 propuestas, aprobación, PNG 1080×1350, TXT, edición, regeneración y móvil.');
+    } finally { await browser.close(); }
+})().catch(error=>{console.error(error.message.split('Call log')[0]);process.exitCode=1;});

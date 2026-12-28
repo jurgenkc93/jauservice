@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Brand;
+use App\Models\CreativeCampaign;
+use App\Services\Creative\Dispatch;
+use App\Services\Creative\Gemini;
+use App\Services\Creative\OpenAI;
+use App\Services\Creative\Studio;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+
+final class CreativeJobController
+{
+    public function claim(Request $request)
+    {
+        return $this->handle($request, true);
+    }
+
+    public function result(Request $request)
+    {
+        return $this->handle($request, false);
+    }
+
+    private function handle(Request $r, bool $claim)
+    {
+        $headers = ['Cache-Control' => 'private, no-store'];
+        try {
+            abort_if((int) $r->header('Content-Length') > ($claim ? 1024 : 8500000), 413);
+            $value = DB::transaction(function () use ($r, $claim) {
+                $token = $r->bearerToken();
+                abort_unless(is_string($token) && preg_match('/^mkt_[a-f0-9]{64}$/D', $token), 401);
+                abort_unless($r->isJson() && is_string($r->input('job')) && Str::isUuid($r->input('job')), 422);
+                $campaign = CreativeCampaign::where('token_hash', hash('sha256', $token))->lockForUpdate()->first();
+                abort_unless($campaign && $campaign->expires_at?->isFuture(), 401);
+                $brand = Brand::lockForUpdate()->findOrFail($campaign->brand_id);
+                $owner = $brand->project->owner;
+                abort_unless($owner && $owner->id === $campaign->owner_id && $owner->can('integrate', $brand), 403);
+                $query = DB::table('creative_jobs')->where('campaign_id', $campaign->id)->where('service', $campaign->service)->where('uuid', $r->input('job'));
+                $job = (clone $query)->lockForUpdate()->first();
+                abort_unless($job, 404);
+                $cards = $campaign->cards;
+                $card = $cards[$job->slot];
+                $config = config('creative.providers.'.($job->kind === 'text' ? 'text' : $job->provider));
+                abort_unless(Dispatch::allowed($brand, $job->kind) && $config['ready'] && $config['model'] === $job->model, 403);
+                abort_unless($brand->revision === $job->brand_revision && $card['version'] === $job->version, 409);
+                if (! $claim) {
+                    abort_unless($r->input('brand') === $brand->uuid && is_string($r->input('lease')) && $job->lease_hash && hash_equals($job->lease_hash, hash('sha256', $r->input('lease'))), 403);
+                    if (in_array($job->state, ['done', 'error'], true)) {
+                        return ['status' => $job->state];
+                    }
+                }
+                abort_unless($job->state === ($claim ? 'waiting' : 'reserved') && $card['state'] === 'queued', 409);
+                if (now()->gte($job->expires_at)) {
+                    $query->update(['state' => 'expired', 'updated_at' => now()]);
+                    $cards[$job->slot]['state'] = 'error';
+                    $campaign->update(['cards' => $cards, 'revision' => $campaign->revision + 1]);
+
+                    return ['status' => 'expired'];
+                }
+                if ($claim) {
+                    $quote = Dispatch::quote([$job->slot => $card], $job->kind, $campaign->brief);
+                    abort_unless($quote['lines'][$job->slot] == $card['request'] && $quote['known'] <= config('creative.max_usd_cents'), 409);
+                    $lease = bin2hex(random_bytes(32));
+                    abort_unless($query->where('state', 'waiting')->update(['state' => 'reserved', 'lease_hash' => hash('sha256', $lease), 'expires_at' => now()->addMinutes(10), 'updated_at' => now()]) === 1, 409);
+                    $provider = $job->provider === 'gemini' ? new Gemini : new OpenAI;
+                    $prompt = Dispatch::prompt($campaign->brief, $card, $job->kind);
+
+                    return ['job' => $job->uuid, 'brand' => $brand->uuid, 'lease' => $lease, 'provider' => $job->provider, 'model' => $job->model, 'kind' => $job->kind, 'body' => $provider->body($job->model, $prompt, $job->kind)];
+                }
+                abort_unless(in_array($r->input('status'), ['ok', 'error'], true), 422);
+                $success = $r->input('status') === 'ok';
+                if ($success && $job->kind === 'text') {
+                    $rules = ['copy' => 'required|array:estrategia,'.implode(',', array_keys(Studio::LIMITS)),
+                        'copy.estrategia' => 'required|array:audiencia,objetivo,propuesta,indicador'];
+                    foreach (['audiencia', 'objetivo', 'propuesta', 'indicador'] as $field) {
+                        $rules['copy.estrategia.'.$field] = 'required|string|max:250';
+                    }
+                    foreach (Studio::LIMITS as $k => $max) {
+                        $rules['copy.'.$k] = "required|string|max:$max";
+                    }
+                    abort_if(Validator::make($r->all(), $rules)->fails(), 422);
+                    $card = array_replace($card, $r->input('copy'));
+                    $card['copy_model'] = $job->model;
+                    $card['copy_cost'] = $job->reserved_usd_cents;
+                } elseif ($success) {
+                    $encoded = $r->input('image');
+                    abort_unless(is_string($encoded) && strlen($encoded) <= 8400000, 422);
+                    $bytes = base64_decode($encoded, true);
+                    $size = $bytes ? @getimagesizefromstring($bytes) : false;
+                    abort_unless($size && in_array($size['mime'], ['image/png', 'image/jpeg', 'image/webp'], true)
+                        && (new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes) === $size['mime']
+                        && min($size[0], $size[1]) >= 512 && max($size[0], $size[1]) <= 4096, 422);
+                    $path = "creative/{$brand->uuid}/{$campaign->uuid}/{$job->uuid}";
+                    abort_unless(Storage::disk(config('filesystems.brand_disk'))->put($path, $bytes, 'private'), 500);
+                    $card['image'] = $path;
+                    $card['mime'] = $size['mime'];
+                    $card['provider'] = $job->provider;
+                    $card['model'] = $job->model;
+                    $card['cost'] = $job->reserved_usd_cents;
+                }
+                $card['state'] = $success ? 'review' : 'error';
+                $cards[$job->slot] = $card;
+                $campaign->update(['cards' => $cards, 'revision' => $campaign->revision + 1]);
+                $state = $success ? 'done' : 'error';
+                $query->update(['state' => $state, 'updated_at' => now()]);
+
+                return ['status' => $state];
+            });
+
+            return response()->json($value, ($value['status'] ?? '') === 'expired' ? 409 : 200, $headers);
+        } catch (\Throwable $e) {
+            $code = $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 500;
+
+            return response()->json(['error' => 'creative_request_failed'],$code,$headers);
+        }
+    }
+}

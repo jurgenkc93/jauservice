@@ -1,0 +1,49 @@
+{
+  "tipo": "brief_creativo",
+  "marca": "JauService",
+  "campana": "Que te encuentren y te escriban",
+  "objetivo": "Iniciar conversaciones privadas con negocios que necesitan su primera página.",
+  "canales": ["Instagram", "Facebook"],
+  "idioma": "es-MX",
+  "formato": {"ancho": 1080, "alto": 1350, "margen": 80, "tipografia": "DM Sans", "colores": ["#06264D", "#0F3B65", "#79C6F5", "#FFFFFF"]},
+  "estado": "borrador",
+  "publicar": false,
+  "variantes": {
+    "A": "Escena realista de un negocio mexicano con espacio limpio para titular y llamada a la acción. Iluminación natural. Sin letras, logos ni texto generado.",
+    "B": "Composición gráfica con una maqueta web conceptual, tarjetas azul marino y acentos azul cielo. Sin letras, logos ni texto generado."
+  },
+  "piezas": [
+    {
+      "id": "P01",
+      "objetivo": "Descubrimiento",
+      "titular": "¿Cómo te encuentran tus clientes?",
+      "apoyo": "Reúne horarios, ubicación y contacto en una página.",
+      "visual": "Cafetería de barrio con fachada acogedora, taza en primer plano y un marcador de ubicación en la variante gráfica.",
+      "texto": "¿Cuántas veces te preguntan a qué hora abres o cómo llegar? Una página puede reunir esas respuestas en un enlace que compartes desde tus redes. Escríbenos CAFÉ y cuéntanos qué información te piden más.",
+      "palabra": "CAFÉ",
+      "respuesta_sugerida": "¿Qué te preguntan más seguido antes de visitar tu negocio?"
+    },
+    {
+      "id": "P02",
+      "objetivo": "Interés en Express",
+      "titular": "Tu taller en internet",
+      "apoyo": "Express · Presenta tus servicios y cómo contactarte.",
+      "visual": "Taller mecánico limpio, herramienta en primer plano. En la variante gráfica, ficha de servicios con iconos de llave, teléfono y reloj.",
+      "texto": "Cuando alguien recomienda tu taller, ¿qué enlace puede compartir? Conoce Express, una opción para presentar tu negocio y facilitar el contacto. Mándanos TALLER y te mostramos un ejemplo.",
+      "palabra": "TALLER",
+      "respuesta_sugerida": "¿Quieres presentar tus servicios y datos de contacto o también mostrar fotografías de tus trabajos?"
+    },
+    {
+      "id": "P03",
+      "objetivo": "Interés en Express Plus",
+      "titular": "Deja que vean tu trabajo",
+      "apoyo": "Express Plus · Una galería para tus mejores proyectos.",
+      "visual": "Carpintería artesanal con muebles terminados y madera clara. Variante gráfica con galería de tres fotografías de acabados.",
+      "texto": "Tus mejores trabajos pueden quedar lejos en el historial de tus redes. Reúnelos en una galería que puedas compartir con cada prospecto. Escríbenos GALERÍA para explorar Express Plus.",
+      "palabra": "GALERÍA",
+      "respuesta_sugerida": "¿Te interesa mostrar proyectos terminados o necesitas que te pidan una cotización por producto?"
+    }
+  ],
+  "indicador": "Conversaciones únicas por palabra clave y solicitudes de cotización recibidas.",
+  "regla": "Validar alcance con catálogo vigente antes de aprobar. Sin precios, plazos ni resultados garantizados. Las respuestas son borradores internos."
+}
