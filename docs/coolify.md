@@ -6,37 +6,28 @@ La opción preparada en este repositorio es ahora **Build Pack Dockerfile**: su 
 
 La aplicación usa la conexión predeterminada de `config/database.php`, elegida por las variables de Laravel. No hay condiciones por dominio ni cambios de código al desplegar. `DB_URL`, si se define, puede sobrescribir `DB_HOST`, credenciales y base: elimínala si vas a usar las variables individuales.
 
-## Correo con Zoho Mail
+## Correo con Hostinger Email
 
-En el recurso de la aplicación, vincula las ocho variables compartidas de Coolify con los mismos nombres y habilítalas en **tiempo de ejecución**. Conserva la contraseña de aplicación como secreto. Cada valor vacío o ausente usa la alternativa de Laravel de su fila.
+En Coolify vincula estas variables a la aplicación en ejecución. Completa MAIL_PASSWORD con el secreto del buzón solo en Coolify. Retira los ajustes del proveedor anterior y MAIL_URL. No pases credenciales al build.
 
-| Variable compartida | Alternativa | Valor esperado |
-| --- | --- | --- |
-| `ZOHO_MAILER` | `MAIL_MAILER` | `smtp` para ambos puertos |
-| `ZOHO_SCHEME` | `MAIL_SCHEME` | `smtp` con STARTTLS o `smtps` con TLS implícito |
-| `ZOHO_HOST` | `MAIL_HOST` | Servidor SMTP de la cuenta, sin protocolo ni credenciales |
-| `ZOHO_PORT` | `MAIL_PORT` | `587` con `smtp` o `465` con `smtps` |
-| `ZOHO_USERNAME` | `MAIL_USERNAME` | Usuario de la cuenta SMTP |
-| `ZOHO_PASSWORD` | `MAIL_PASSWORD` | Contraseña de aplicación |
-| `ZOHO_FROM_ADDRESS` | `MAIL_FROM_ADDRESS` | Dirección corporativa autorizada para esa cuenta |
-| `ZOHO_FROM_NAME` | `MAIL_FROM_NAME` | Nombre visible del remitente |
+```dotenv
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.hostinger.com
+MAIL_PORT=465
+MAIL_SCHEME=smtps
+MAIL_USERNAME=contacto@jauservice.com
+MAIL_PASSWORD=
+MAIL_FROM_ADDRESS=contacto@jauservice.com
+MAIL_FROM_NAME=JauService
+PROJECT_FORM_ENABLED=true
+```
 
-Si se omite el esquema en ambas variables, el puerto 465 selecciona TLS implícito y el 587 exige STARTTLS. Los ajustes SMTP de Zoho tienen prioridad sobre una posible `MAIL_URL` antigua. El diagnóstico requiere las variables individuales. En local, con las variables de Zoho en blanco y `MAIL_MAILER=log`, las invitaciones generan un enlace para compartir a mano y evitan registrar el contenido del mensaje.
+Al recrear el contenedor, el entrypoint limpia y regenera la caché con las variables de ejecución. En local usa MAIL_MAILER=log. El formulario no confirma entregas con ese controlador.
 
-El arranque habitual de producción reconstruye la caché de configuración. Después de cambiar las variables, vuelve a desplegar con ese mismo procedimiento. Evita imprimir la configuración completa o compartir el archivo de caché, que contiene secretos.
-
-### Comprobación después del despliegue
-
-Primero ejecuta `php artisan mail:test --check` en el contenedor de la aplicación. Este comando revisa la configuración activa, indica qué variables de Zoho faltan y abre y cierra una sesión SMTP sin enviar correo. El servidor todavía puede rechazar el remitente o el destinatario durante un envío real.
-
-Si aparece `mailer_log`, Laravel está usando el controlador local. En la aplicación de Coolify vincula las [variables compartidas](https://coolify.io/docs/applications/configuration/environment-variables#shared-variables) según su ámbito y habilita su uso en ejecución. Por ejemplo, para una variable compartida del entorno, asigna `ZOHO_MAILER={{environment.ZOHO_MAILER}}` y comprueba que la variable de origen valga `smtp`. Repite el vínculo con las otras siete claves. El servidor SMTP debe coincidir con el indicado en [la configuración de tu cuenta de Zoho](https://www.zoho.com/mail/help/zoho-smtp.html).
-
-Para comprobar una entrega real después de validar la conexión, sigue estos pasos.
-
-1. Abre la terminal del contenedor en ejecución. Sustituye la dirección por una cuenta que controles. **Este comando envía un correo real** si supera las validaciones.
+1. Ejecuta `php artisan mail:test --check` en el contenedor. Sin opciones también verifica configuración y sesión SMTP sin enviar. La autorización del remitente por el servidor solo se confirma al enviar. Para una prueba real autorizada usa explícitamente
 
    ```sh
-   php artisan mail:test destinatario@ejemplo.com
+   php artisan mail:test destinatario@ejemplo.com --send
    echo $?
    ```
 
@@ -47,7 +38,7 @@ Para comprobar una entrega real después de validar la conexión, sigue estos pa
 | --- | --- | --- |
 | 1 | Envío cancelado u otro rechazo | Destinatario y restricciones del servicio |
 | 2 | Entrada o configuración inválida | Dirección, variables vinculadas, esquema, puerto y caché |
-| 3 | Autenticación fallida | Usuario y contraseña de aplicación |
+| 3 | Autenticación fallida | Usuario y contraseña del buzón |
 | 4 | Conexión fallida | Servidor, salida de red, puerto y TLS |
 | 5 | Remitente rechazado | Dirección o alias autorizado por la cuenta |
 

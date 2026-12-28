@@ -20,9 +20,9 @@ class ProjectContactController extends Controller
 
         $input = $request->only(['name', 'email', 'message']);
         $validator = validator($input, [
-            'name' => ['required', 'string', 'max:100', 'not_regex:/[\r\n]/'],
-            'email' => ['required', 'string', 'max:254', 'email:rfc', 'not_regex:/[\r\n]/'],
-            'message' => ['required', 'string', 'max:3000'],
+            'name' => ['required', 'string', 'max:100', 'not_regex:/[[:cntrl:]\p{Zl}\p{Zp}]/u'],
+            'email' => ['required', 'string', 'max:254', 'email:rfc', 'not_regex:/[[:cntrl:]\p{Zl}\p{Zp}]/u'],
+            'message' => ['required', 'string', 'max:3000', 'not_regex:/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/'],
         ], [
             'name.*' => 'Escribe tu nombre en una sola línea de hasta 100 caracteres.',
             'email.*' => 'Escribe un correo electrónico válido.',
@@ -54,9 +54,12 @@ class ProjectContactController extends Controller
         $reason = MailDiagnostics::configurationError();
         if ($reason === null) {
             try {
-                Mail::to('contacto@jauservice.com')->send(
+                $sent = Mail::to('contacto@jauservice.com')->send(
                     new ProjectInquiry($input['name'], $input['email'], $input['message'])
                 );
+                if (! $sent) {
+                    $reason = 'mail_cancelled';
+                }
             } catch (Throwable $exception) {
                 $reason = MailDiagnostics::failure($exception);
             }

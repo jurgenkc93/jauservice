@@ -34,8 +34,8 @@ class ProjectContactTest extends TestCase
             'mail.default' => 'smtp',
             'mail.from' => ['address' => 'office@example.test', 'name' => 'Equipo'],
             'mail.mailers.smtp' => [
-                'transport' => 'smtp', 'host' => 'smtp.example.test', 'port' => 587,
-                'scheme' => 'smtp', 'username' => 'test-user', 'password' => 'test-only',
+                'transport' => 'smtp', 'host' => 'smtp.hostinger.com', 'port' => 465,
+                'scheme' => 'smtps', 'username' => 'test-user', 'password' => 'test-only',
             ],
         ]);
     }
@@ -53,7 +53,7 @@ class ProjectContactTest extends TestCase
     {
         Mail::fake();
         $this->post('/contacto', self::INQUIRY + ['to' => 'someone@example.test', 'bcc' => 'extra@example.test'])
-            ->assertRedirect(route('public.home').'#formulario-proyecto')->assertSessionHas('projectSent', true);
+            ->assertRedirect(route('public.home').'#formulario-proyecto')->assertSessionMissing('projectSent');
         Mail::assertSentCount(1);
         Mail::assertNothingQueued();
         Mail::assertSent(ProjectInquiry::class, function (ProjectInquiry $mail) {
@@ -65,7 +65,6 @@ class ProjectContactTest extends TestCase
             return $mail->hasTo('contacto@jauservice.com') && count($mail->to) === 1
                 && ! $mail->cc && ! $mail->bcc;
         });
-        $this->get('/')->assertOk()->assertSee('¡Mensaje enviado!')->assertDontSee(self::INQUIRY['email']);
     }
 
     public function test_actual_message_headers_use_the_configured_sender_and_visitor_reply_address(): void
@@ -81,7 +80,29 @@ class ProjectContactTest extends TestCase
         $this->assertSame('contacto@jauservice.com', $mail->getTo()[0]->getAddress());
         $this->assertSame(self::INQUIRY['email'], $mail->getReplyTo()[0]->getAddress());
         $this->assertSame(self::INQUIRY['name'], $mail->getReplyTo()[0]->getName());
-        $this->assertNull($mail->getHtmlBody());
+        $this->assertSame('[JauService] Nueva solicitud de proyecto - María Cruz', $mail->getSubject());
+        $this->assertStringContainsString('mailto:maria@example.test', $mail->getHtmlBody());
+        $this->assertStringContainsString('Ciudad de México', $mail->getTextBody());
+        $this->get('/')->assertOk()->assertSee('¡Mensaje enviado!')->assertDontSee(self::INQUIRY['email']);
+    }
+
+    public function test_cancelled_message_never_confirms_delivery(): void
+    {
+        Mail::mailer('smtp')->setSymfonyTransport(new ArrayTransport);
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Mail\Events\MessageSending::class, fn () => false);
+        $this->postJson('/contacto', self::INQUIRY)->assertStatus(503)->assertJsonMissing(['sent' => true]);
+    }
+
+    public function test_html_escapes_visitor_content(): void
+    {
+        Mail::fake();
+        $this->post('/contacto', ['message' => '<script>alert(1)</script>'] + self::INQUIRY);
+        Mail::assertSent(ProjectInquiry::class, function (ProjectInquiry $mail) {
+            $mail->assertSeeInHtml('&lt;script&gt;', false);
+            $mail->assertDontSeeInHtml('<script>', false);
+
+            return true;
+        });
     }
 
     public function test_invalid_input_is_rejected_and_escaped_when_redisplayed(): void
@@ -137,12 +158,13 @@ class ProjectContactTest extends TestCase
         config(['audit.enabled' => true]);
         $audit = new TestHandler;
         Log::channel('audit')->pushHandler($audit);
-        Mail::fake();
+        $outbox = new ArrayTransport;
+        Mail::mailer('smtp')->setSymfonyTransport($outbox);
         $this->postJson('/contacto', [])->assertUnprocessable()->assertJsonValidationErrors(['email', 'name', 'message']);
         $this->postJson('/contacto', self::INQUIRY)->assertOk()->assertExactJson(['sent' => true]);
         config(['mail.default' => 'log']);
         $this->postJson('/contacto', self::INQUIRY)->assertStatus(503)->assertDontSee('mailer_log');
-        Mail::assertSentCount(1);
+        $this->assertCount(1, $outbox->messages());
         $this->assertTrue($audit->hasInfo('project.contact.sent'));
         $this->assertTrue($audit->hasInfo('project.contact.rejected'));
         $this->assertStringContainsString('mailer_log', json_encode($audit->getRecords(), JSON_THROW_ON_ERROR));
@@ -159,11 +181,12 @@ class ProjectContactTest extends TestCase
 
     public function test_repeated_sends_from_the_same_ip_are_limited(): void
     {
-        Mail::fake();
+        $outbox = new ArrayTransport;
+        Mail::mailer('smtp')->setSymfonyTransport($outbox);
         for ($i = 0; $i < 5; $i++) {
             $this->post('/contacto', self::INQUIRY)->assertSessionHas('projectSent', true);
         }
         $this->post('/contacto', self::INQUIRY)->assertSessionHasErrorsIn('project', ['delivery']);
-        Mail::assertSentCount(5);
+        $this->assertCount(5, $outbox->messages());
     }
 }

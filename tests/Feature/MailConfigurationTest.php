@@ -10,56 +10,28 @@ use Tests\TestCase;
 class MailConfigurationTest extends TestCase
 {
     private const MAIL = [
-        'MAIL_MAILER' => 'smtp', 'MAIL_HOST' => 'legacy.example.test',
-        'MAIL_SCHEME' => 'ssl', 'MAIL_PORT' => '465',
+        'MAIL_MAILER' => 'smtp', 'MAIL_HOST' => 'smtp.hostinger.com',
+        'MAIL_SCHEME' => 'smtps', 'MAIL_PORT' => '465',
         'MAIL_USERNAME' => 'legacy-user', 'MAIL_PASSWORD' => 'legacy-test',
         'MAIL_FROM_ADDRESS' => 'old@example.test', 'MAIL_FROM_NAME' => 'Anterior',
     ];
 
-    public function test_zoho_wins_per_setting_and_requires_starttls_after_config_cache(): void
+    public function test_hostinger_uses_implicit_tls_after_config_cache(): void
     {
-        $mail = $this->cachedMail([
-            'ZOHO_MAILER' => ' SMTP ', 'ZOHO_HOST' => ' smtp.example.test ',
-            'ZOHO_SCHEME' => ' STARTTLS ', 'ZOHO_PORT' => ' 587 ',
-            'ZOHO_USERNAME' => 'test-user', 'ZOHO_PASSWORD' => 'test-secret',
-            'ZOHO_FROM_ADDRESS' => 'team@example.test', 'ZOHO_FROM_NAME' => 'Equipo',
-            'MAIL_MAILER' => 'log', 'MAIL_URL' => 'smtp://old.example.test:465',
-        ] + self::MAIL);
-
-        $this->assertSame('smtp', $mail['default']);
-        $this->assertSame(['address' => 'team@example.test', 'name' => 'Equipo'], $mail['from']);
-        $this->assertNull($mail['mailers']['smtp']['url']);
-        $this->assertSame('smtp', $mail['mailers']['smtp']['scheme']);
-        $transport = $this->transport($mail);
-        $this->assertSame('smtp.example.test', $transport->getStream()->getHost());
-        $this->assertSame(587, $transport->getStream()->getPort());
-        $this->assertSame('test-user', $transport->getUsername());
-        $this->assertSame('test-secret', $transport->getPassword());
-        $this->assertTrue($transport->isAutoTls());
-        $this->assertTrue($transport->isTlsRequired());
-        $this->assertFalse($transport->getStream()->isTLS());
-    }
-
-    public function test_blank_zoho_settings_restore_laravel_variables_and_implicit_tls(): void
-    {
-        $mail = $this->cachedMail(self::MAIL);
+        $mail = $this->cachedMail(self::MAIL + ['MAIL_URL' => 'smtp://old.example.test']);
         $this->assertSame('smtp', $mail['default']);
         $this->assertSame(['address' => 'old@example.test', 'name' => 'Anterior'], $mail['from']);
         $this->assertSame('smtps', $mail['mailers']['smtp']['scheme']);
         $transport = $this->transport($mail);
-        $this->assertSame('legacy.example.test', $transport->getStream()->getHost());
+        $this->assertSame('smtp.hostinger.com', $transport->getStream()->getHost());
         $this->assertSame(465, $transport->getStream()->getPort());
         $this->assertSame('legacy-user', $transport->getUsername());
         $this->assertSame('legacy-test', $transport->getPassword());
         $this->assertTrue($transport->getStream()->isTLS());
     }
 
-    public function test_mixed_settings_and_local_default(): void
+    public function test_local_default(): void
     {
-        $mail = $this->cachedMail(['ZOHO_HOST' => 'new.example.test', 'MAIL_SCHEME' => 'null'] + self::MAIL);
-        $this->assertSame('new.example.test', $mail['mailers']['smtp']['host']);
-        $this->assertSame('legacy-user', $mail['mailers']['smtp']['username']);
-        $this->assertSame('smtps', $mail['mailers']['smtp']['scheme']);
         $this->assertSame('log', $this->cachedMail(['MAIL_MAILER' => 'null'])['default']);
     }
 
@@ -80,7 +52,6 @@ class MailConfigurationTest extends TestCase
         ];
         foreach (array_keys(self::MAIL) as $key) {
             $environment[$key] ??= 'null';
-            $environment['ZOHO_'.substr($key, 5)] ??= ' ';
         }
 
         try {

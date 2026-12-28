@@ -23,8 +23,8 @@ class MailTestCommandTest extends TestCase
         config([
             'mail.default' => 'smtp',
             'mail.mailers.smtp' => [
-                'transport' => 'smtp', 'host' => 'smtp.example.test', 'port' => 587,
-                'scheme' => 'smtp', 'require_tls' => true,
+                'transport' => 'smtp', 'host' => 'smtp.hostinger.com', 'port' => 465,
+                'scheme' => 'smtps', 'require_tls' => true,
                 'username' => 'private-account', 'password' => 'test-only-secret',
             ],
             'mail.from' => ['address' => 'office@example.test', 'name' => 'Equipo'],
@@ -37,6 +37,7 @@ class MailTestCommandTest extends TestCase
     {
         $transport = $this->mock(EsmtpTransport::class);
         $transport->shouldReceive('start')->once();
+        $transport->shouldReceive('getStream->getDebug')->once()->andReturn("[time] < 235 2.7.0 OK\r\n");
         $transport->shouldReceive('stop')->once();
         $transport->shouldNotReceive('send');
         Mail::mailer('smtp')->setSymfonyTransport($transport);
@@ -44,9 +45,27 @@ class MailTestCommandTest extends TestCase
         $this->assertStringContainsString('No se envió ningún correo', Artisan::output());
     }
 
+    public function test_default_check_rejects_a_session_without_authentication(): void
+    {
+        $transport = $this->mock(EsmtpTransport::class);
+        $transport->shouldReceive('start')->once();
+        $transport->shouldReceive('getStream->getDebug')->once()->andReturn("[time] < 250 OK\r\n");
+        $transport->shouldReceive('stop')->once();
+        $transport->shouldNotReceive('send');
+        Mail::mailer('smtp')->setSymfonyTransport($transport);
+        $this->assertSame(3, Artisan::call('mail:test'));
+        $this->assertStringContainsString('smtp_authentication', Artisan::output());
+    }
+
+    public function test_recipient_alone_never_triggers_delivery(): void
+    {
+        $this->assertSame(2, Artisan::call('mail:test', ['destinatario' => 'recipient@example.test']));
+        $this->assertCount(0, $this->outbox->messages());
+    }
+
     public function test_check_detects_unresolved_coolify_reference_without_printing_it(): void
     {
-        config(['mail.mailers.smtp.password' => '{{environment.ZOHO_PASSWORD}}']);
+        config(['mail.mailers.smtp.password' => '{{environment.MAIL_PASSWORD}}']);
         $this->assertSame(2, Artisan::call('mail:test', ['--check' => true]));
         $output = Artisan::output();
         $this->assertStringContainsString('smtp_missing_password', $output);
@@ -57,7 +76,7 @@ class MailTestCommandTest extends TestCase
     public function test_command_uses_the_requested_recipient_and_global_sender(): void
     {
         $this->assertSame(0, $this->runDiagnostic());
-        foreach (['smtp.example.test', '587', 'smtp (STARTTLS)', 'office@example.test', 'aceptó'] as $expected) {
+        foreach (['smtp.hostinger.com', '465', 'smtps (TLS implícito)', 'office@example.test', 'aceptó'] as $expected) {
             $this->assertStringContainsString($expected, $this->output);
         }
         $message = $this->outbox->messages()->sole()->getOriginalMessage();
@@ -73,7 +92,7 @@ class MailTestCommandTest extends TestCase
         $this->assertSame(2, $this->runDiagnostic("a@example.test\r\nBcc: b@example.test"));
         foreach ([
             'mail.default' => 'log', 'mail.mailers.smtp.password' => '',
-            'mail.mailers.smtp.username' => null, 'mail.mailers.smtp.scheme' => 'smtps',
+            'mail.mailers.smtp.username' => null, 'mail.mailers.smtp.scheme' => 'smtp',
             'mail.mailers.smtp.port' => 12345, 'mail.from.address' => 'invalid',
             'mail.mailers.smtp.host' => 'smtp://private-account:test-only-secret@local',
             'mail.mailers.smtp.url' => 'smtp://private-account:test-only-secret@local',
@@ -113,7 +132,7 @@ class MailTestCommandTest extends TestCase
 
     private function runDiagnostic(string $to = 'recipient@example.test'): int
     {
-        $code = Artisan::call('mail:test', ['destinatario' => $to]);
+        $code = Artisan::call('mail:test', ['destinatario' => $to, '--send' => true]);
         $this->output = Artisan::output();
         $this->assertStringNotContainsString('private-account', $this->output);
         $this->assertStringNotContainsString('test-only-secret', $this->output);

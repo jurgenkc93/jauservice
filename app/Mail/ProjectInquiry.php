@@ -18,13 +18,18 @@ class ProjectInquiry extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
+            from: new Address(config('mail.from.address'), config('mail.from.name')),
             replyTo: [new Address($this->visitorEmail, $this->visitorName)],
-            subject: 'Nueva consulta de proyecto desde JauService',
+            subject: '[JauService] Nueva solicitud de proyecto - '.$this->visitorName,
         );
     }
 
     public function content(): Content
     {
-        return new Content(text: 'mail.project-inquiry');
+        return new Content(
+            view: 'mail.project-inquiry',
+            text: 'mail.project-inquiry-text',
+            with: ['receivedAt' => now('America/Mexico_City')->format('d/m/Y H:i')],
+        );
     }
 }
