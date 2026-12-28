@@ -28,11 +28,16 @@
     <div class="bar"><h2>Marcas</h2><p id="result-count" role="status"></p></div>
     <div class="brand-cards">
         @foreach($brands as $brand)
-            <a class="brand-card box" href="{{ route('marketing.show', $brand) }}" data-project="{{ $brand->project_id }}"
+            <article class="brand-card box" data-project="{{ $brand->project_id }}"
                 data-name="{{ $brand->name }} {{ $brand->profile['general']['short_name'] ?? '' }}" data-status="{{ $brand->status }}">
-                @include('marketing.identity')
-                <span class="open-card">Abrir marca →</span>
-            </a>
+                <a class="stack" href="{{ route('marketing.show', $brand) }}">
+                    @include('marketing.identity')
+                    <span class="open-card">Abrir marca →</span>
+                </a>
+                @can('integrate', $brand)
+                    <a class="button primary" href="{{ route('creative.index', $brand) }}">Ver parrillas de {{ $brand->name }}</a>
+                @endcan
+            </article>
         @endforeach
     </div>
     <div class="box empty" id="empty" @if($brands->isNotEmpty()) hidden @endif>

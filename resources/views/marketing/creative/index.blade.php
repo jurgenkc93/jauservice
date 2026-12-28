@@ -1,15 +1,15 @@
 @extends('marketing.creative.base')
 @section('studio')
 <div class="top"><div><span class="eyebrow">Estudio de marca</span><h1>Parrilla comercial</h1></div><span class="pill">Simulación · sin gasto</span></div>
-@if($campaigns->count())
-<section class="paper">
-    <h2>Campañas guardadas</h2>
-    @foreach($campaigns as $campaign)
-        <p><a href="{{ route('creative.show',[$brand,$campaign->uuid]) }}">{{ $campaign->brief['name'] }}</a> · {{ count($campaign->cards) }} propuestas · {{ $campaign->updated_at->format('d/m/Y') }}</p>
-    @endforeach
+<section class="paper" id="historial">
+    <div class="top"><h2>Parrillas guardadas ({{ $campaigns->total() }})</h2><a href="#brief">Crear parrilla</a></div>
+    @forelse($campaigns as $campaign)
+        <p><a href="{{ route('creative.show',[$brand,$campaign->uuid]) }}">{{ $campaign->brief['name'] }}</a> · {{ count($campaign->cards) }} propuestas · Creada el {{ $campaign->created_at->timezone('America/Mexico_City')->format('d/m/Y H:i') }} CDMX</p>
+    @empty
+        <p>Aún no hay parrillas en esta página. @if($campaigns->total())<a href="{{ $campaigns->url(1) }}">Volver al inicio del historial</a>@else Crea la primera con el formulario de abajo.@endif</p>
+    @endforelse
     {{ $campaigns->links() }}
 </section>
-@endif
 <form class="paper" method="post" id="brief" action="{{ route('creative.store',$brand) }}">
     @csrf
     <div class="top"><h2>Nueva campaña</h2><div><button type="reset">Cargar ejemplo JauService</button> <button type="button" id="empty-brief">Empezar en blanco</button></div></div>

@@ -6,6 +6,7 @@ use App\Models\Brand;
 use App\Models\BrandAsset;
 use App\Models\BrandMember;
 use App\Models\BusinessProject;
+use App\Models\CreativeCampaign;
 use App\Models\User;
 use App\Services\BrandContext;
 use App\Services\BrandHistory;
@@ -82,7 +83,12 @@ class BrandController extends Controller
         $members = ! $sheet && $request->user()->can('members', $brand)
             ? $brand->members()->with('user')->get() : collect();
 
-        return response()->view('marketing.show', compact('brand', 'data', 'members', 'sheet', 'controls'))
+        $recentCampaigns = $request->user()->can('integrate', $brand)
+            ? CreativeCampaign::where('brand_id', $brand->id)->where('owner_id', $request->user()->id)
+                ->latest('id')->limit(3)->get(['uuid', 'brief', 'created_at'])
+            : null;
+
+        return response()->view('marketing.show', compact('brand', 'data', 'members', 'sheet', 'controls', 'recentCampaigns'))
             ->header('Cache-Control', 'private, no-store');
     }
 

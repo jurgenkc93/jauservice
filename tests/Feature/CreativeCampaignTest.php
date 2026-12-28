@@ -41,13 +41,26 @@ class CreativeCampaignTest extends TestCase
         $this->brand = $project->brands()->create(['name' => 'JauService', 'profile' => [], 'guidelines' => [], 'status' => 'active'])->refresh();
         $this->actingAs($owner);
         $base = '/marketing/'.$this->brand->id.'/parrilla';
-        $this->get($base)->assertOk()->assertSee('Que te encuentren');
+        $this->get($base)->assertOk()->assertSee('Que te encuentren')->assertSee('Parrillas guardadas (0)');
         $pilot = Studio::pilot();
         $pieces = array_map(fn ($p) => array_diff_key($p, ['id' => 1]), $pilot['piezas']);
         $this->postJson($base, ['name' => $pilot['campana'], 'objective' => $pilot['objetivo'], 'channel' => 'Ambos', 'cta' => 'Escríbenos',
             'offer' => 'Primera página web', 'audience' => 'Negocios locales', 'count' => 3, 'pieces' => $pieces, 'compare' => 'providers', 'provider' => 'gemini'])->assertRedirect();
         $this->campaign = CreativeCampaign::firstOrFail();
         $this->url = $base.'/'.$this->campaign->uuid;
+    }
+
+    public function test_owner_can_find_saved_campaigns_from_the_brand_and_sheet(): void
+    {
+        $history = route('creative.index', $this->brand);
+        $this->get('/marketing')->assertOk()->assertSee('Ver parrillas de JauService')->assertSee($history);
+        foreach (['marketing.show', 'marketing.sheet'] as $route) {
+            $this->get(route($route, $this->brand))->assertOk()->assertSee('Parrillas recientes')
+                ->assertSee($history)->assertSee($this->url)->assertSee($this->campaign->brief['name']);
+        }
+        $this->get($history)->assertOk()->assertSee('Parrillas guardadas (1)')->assertSee($this->url);
+        $this->brand->update(['status' => 'archived']);
+        $this->get(route('marketing.show', $this->brand))->assertOk()->assertDontSee($history)->assertDontSee($this->url);
     }
 
     private function change(string $action, string $slot = 'P01A', array $extra = [])
