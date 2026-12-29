@@ -27,7 +27,7 @@
 @elseif(!$memory['controls']['local'] || !$memory['controls']['semantic'])
     <p>La política vigente impide procesar la memoria. Las fuentes anteriores quedan fuera de uso.</p>
 @endif
-<a class="button soft" href="{{ route('marketing.control', [$brand, 'memory']) }}">Actualizar vista previa</a>
+<a class="button soft" href="{{ route('marketing.control', [$brand, 'memory'] + $campaignQuery) }}">Actualizar vista previa</a>
 @if($memory['allowed'])
     <div class="grid">
         <div class="fold"><small>Fuentes elegibles</small><h3>{{ $memory['eligible'] }}</h3></div>
@@ -54,9 +54,9 @@
     @endforeach
     @if($total > 12)
         <nav class="bar" aria-label="Páginas de fuentes">
-            @if($page > 1)<a href="?page={{ $page - 1 }}">Anterior</a>@endif
+            @if($page > 1)<a href="{{ request()->fullUrlWithQuery(['page' => $page - 1]) }}">Anterior</a>@endif
             <span>Página {{ $page }} de {{ ceil($total / 12) }}</span>
-            @if($page * 12 < $total)<a href="?page={{ $page + 1 }}">Siguiente</a>@endif
+            @if($page * 12 < $total)<a href="{{ request()->fullUrlWithQuery(['page' => $page + 1]) }}">Siguiente</a>@endif
         </nav>
     @endif
     <p>{{ $memory['controls']['human'] ? 'Las altas y modificaciones requieren tu aprobación.' : 'Los cambios futuros podrán sincronizarse automáticamente.' }} Ambas acciones se aplican a todas las páginas de tu cuenta en esta marca.</p>

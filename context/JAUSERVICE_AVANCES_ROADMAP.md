@@ -6,13 +6,17 @@
 
 Una campaña reúne la estrategia de la marca y puede tener varias parrillas independientes. Cada parrilla tiene nombre, canal, piezas y propuestas propias. El periodo y las fechas previstas de las piezas son opcionales y no activan publicaciones. La [migración de agrupación](../database/migrations/2027_01_08_000000_group_creative_grids.php) conserva los enlaces y las propuestas anteriores.
 
-En Marketing, el menú lateral muestra las campañas y parrillas de las marcas activas del titular. Al abrir una marca, la lista se limita a esa marca. Elegir una campaña filtra sus parrillas y permite añadir otra con la misma estrategia. Los dos listados tienen paginación independiente. En móvil se abren con **Campañas y parrillas**.
+En **Marketing y Automatización**, abre una marca activa. Su menú lateral muestra primero **Campañas** en violeta. Al elegir una aparecen sus **Parrillas** en verde. **Añadir otra parrilla** reutiliza la estrategia. La opción **Ver todas las parrillas** reúne las de esa marca e indica la campaña de cada una. Ambos listados se paginan por separado.
 
-[Menú en escritorio](../docs/capturas/menu-campanas-1440.png) · [Menú en móvil](../docs/capturas/menu-campanas-390.png) · Prueba local con datos ficticios en Chrome y 274 de 274 pruebas superadas en SQLite.
+La ficha empresarial, el editor, los paneles de gestión, la campaña, la parrilla y la revisión del lote comparten la barra superior y el lateral de la marca. En móvil se abre con **Menú de marca**. El acceso sigue limitado al titular para campañas y parrillas.
+
+[Campaña abierta](../docs/capturas/marca-campanas-1440.png) · [Parrilla al desplazarse](../docs/capturas/marca-parrilla-1440.png) · [Menú en móvil](../docs/capturas/marca-parrillas-390.png)
+
+La revisión local de navegación pasó las 282 pruebas de PHP con SQLite y cuatro recorridos de Chrome. Se comprobaron la ficha, los filtros por campaña, la persistencia de ambos menús y la autorización de lotes con dos parrillas sobre MySQL temporal y proveedores simulados.
 
 ### Lotes de parrilla · 2.5
 
-El titular puede revisar y autorizar una selección, solo las faltantes, un reintento seguro o una regeneración individual. La credencial pertenece a la **parrilla**. La vista previa separa imágenes y textos. El avance distingue tareas terminadas de archivos recibidos y conserva reservas inciertas hasta conciliarlas. Los avisos de cierre se consultan en el menú de Marketing. Las propuestas siguen bajo revisión humana.
+El titular puede revisar y autorizar una selección, solo las faltantes, un reintento seguro o una regeneración individual. La credencial pertenece a la **parrilla**. La vista previa separa imágenes y textos. El avance distingue tareas terminadas de archivos recibidos y conserva reservas inciertas hasta conciliarlas. Los avisos de cierre se consultan en el lateral de la marca al abrir una campaña o ver todas las parrillas. Las propuestas siguen bajo revisión humana.
 
 [JS-MKT-002 en n8n](https://n8n-kc.jauservice.com/workflow/aCKjEWxM2vey05NE) se creó por MCP como borrador inactivo, sin publicar ni ejecutar. Sus 11 nodos y 11 conexiones coinciden con la [plantilla](../docs/n8n/JS-MKT-002-Lotes.json). No se asignaron credenciales. El horario y la rama alternativa de OpenAI quedaron apagados.
 
@@ -47,7 +51,7 @@ La secuencia sigue las recomendaciones del [diagnóstico multimarca, sección 10
 3. **Acceso externo.** La identidad técnica necesita una concesión vigente para esa marca, finalidad y operación. JauService comprueba titularidad, políticas y aprobación en cada lectura. Leer identidad visual, generar imágenes y utilizar originales son permisos independientes.
 4. **Revisión humana.** En **Marketing y Automatización → Integraciones → conexión → Accesos por marca → Vista previa**, el titular puede cotejar el resumen con el JSON. Si cambia la huella del contenido sujeto a revisión, la API exige una nueva aprobación. Los motivos de exclusión quedan en el panel.
 5. **Verificación manual.** n8n consulta primero la identidad y después el contexto. El resumen final muestra estado, UUID de marca, revisión y tres conteos. Los nodos intermedios reciben más información que el resumen.
-6. **Parrilla comercial.** En Marketing → menú lateral → Campañas → Parrillas, el titular elige una propuesta por pieza. La salida a un proveedor exige una autorización propia, revisión del prompt y confirmación de gasto. La aprobación editorial se mantiene separada de cualquier publicación.
+6. **Parrilla comercial.** En Marketing → marca → Campañas → Parrillas, el titular elige una propuesta por pieza. La salida a un proveedor exige una autorización propia, revisión del prompt y confirmación de gasto. La aprobación editorial se mantiene separada de cualquier publicación.
 
 ## Evidencia de las entregas
 

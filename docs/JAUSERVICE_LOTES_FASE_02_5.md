@@ -6,7 +6,7 @@
 
 ## Uso del panel
 
-1. Desde Marketing, selecciona una campaña y abre una parrilla en el menú izquierdo. El mismo menú se despliega en móvil. Cada parrilla conserva su UUID, periodo, fechas, canales, originales y versiones. Elegir una variante editorial no la encola.
+1. Desde Marketing abre la marca, selecciona una campaña en el [lateral de la ficha](capturas/marca-campanas-1440.png) y abre una de sus parrillas. En móvil pulsa **Menú de marca**. La barra superior y el lateral siguen disponibles durante la revisión del lote. Cada parrilla conserva su UUID, periodo, fechas, canales, originales y versiones. Elegir una variante editorial no la encola.
 2. Abre **Generación por lotes**. Elige **Imágenes** o **Textos**. Marca variantes o usa **Revisar todas las faltantes**. Una P01A con imagen deja cinco imágenes pendientes en una parrilla completa. No se solicita redacción adicional. Una aprobación, un resultado del tipo pedido, un trabajo en curso o un cobro incierto impiden incluir la variante por defecto.
 3. Para reemplazar una versión, marca una sola variante y elige **Regenerar una marcada**. Confirma expresamente la sustitución y la retirada de su aprobación. No se puede reemplazar una variante en curso ni sin conciliar. **Regenerar boceto** permanece como operación local independiente.
 4. Revisa marca, campaña, parrilla, prompts, versiones, intentos, modelo, proveedor, solicitudes y reservas por variante, pieza y lote. Las causas de bloqueo aparecen en la vista previa. Una vista previa caduca en 15 minutos. Si cambió el alcance, el saldo o la revisión, vuelve a abrir la parrilla y revísala de nuevo.

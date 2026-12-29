@@ -2,25 +2,34 @@
     'use strict';
     const $ = (selector, root = document) => root.querySelector(selector);
     const all = (selector, root = document) => [...root.querySelectorAll(selector)];
-    const studioMenu = $('#studio-menu');
-    if (studioMenu) {
-        const mobile = matchMedia('(max-width: 760px)');
+    const side = $('#brand-sidebar');
+    if (side) {
+        const mobile = matchMedia('(max-width: 900px)');
         function arrangeMenu() {
-            if (mobile.matches) {
-                studioMenu.popover = 'auto';
-            } else {
-                studioMenu.removeAttribute('popover');
-            }
+            if (mobile.matches) side.popover = 'auto';
+            else side.removeAttribute('popover');
         }
         arrangeMenu();
         mobile.addEventListener('change', arrangeMenu);
-        if (['#menu-campanas', '#menu-parrillas'].includes(location.hash)) {
-            if (mobile.matches) studioMenu.showPopover();
-            $(location.hash).scrollIntoView({block: 'nearest'});
+        function revealSection() {
+            if (!['#menu-campanas','#menu-parrillas'].includes(location.hash)) return;
+            const section = $(location.hash, side);
+            if (!section) return;
+            if (mobile.matches && !side.matches(':popover-open')) side.showPopover();
+            section.open = true;
+            side.scrollTop = section.offsetTop + 120 > side.clientHeight ? section.offsetTop - 12 : 0;
         }
-        studioMenu.addEventListener('click', event => {
-            if (event.target.closest('a') && studioMenu.matches(':popover-open')) studioMenu.hidePopover();
+        revealSection();
+        window.addEventListener('hashchange', revealSection);
+        side.addEventListener('click', event => {
+            if (event.target.closest('a') && side.matches(':popover-open')) side.hidePopover();
         });
+        const toolbar = $('.brand-toolbar');
+        const active = $('a[aria-current=page]', toolbar);
+        if (active) active.parentElement.scrollLeft = active.offsetLeft - 12;
+        new ResizeObserver(() => {
+            $('main').style.setProperty('--bar-height', (toolbar.offsetHeight+4)+'px');
+        }).observe(toolbar);
     }
     const textKey = text => text.normalize('NFD').replace(/\p{Mn}/gu, '').toLowerCase();
     const dialog = $('#creation');
@@ -62,23 +71,24 @@
     const tabs = all('[data-tab]');
     const dirty = new Set();
     function showTab() {
+        for (const link of all('[data-sheet-tab]')) {
+            link.setAttribute('aria-current', link.hash === location.hash ? 'location' : 'false');
+        }
         if (!tabs.length) return;
         const current = tabs.find(tab => tab.hash === location.hash) || tabs[0];
         for (const tab of tabs) {
             tab.setAttribute('aria-current', tab === current ? 'page' : 'false');
             document.getElementById(tab.dataset.tab).hidden = tab !== current;
         }
-        if (innerWidth <= 900) {
-            current.parentElement.scrollLeft = current.offsetLeft - current.parentElement.offsetLeft - 10;
-        }
     }
     tabs.forEach(tab => tab.onclick = event => {
         event.preventDefault();
         history.replaceState(null, '', tab.hash);
         showTab();
+        document.getElementById(tab.dataset.tab).scrollIntoView({block:'start'});
     });
     showTab();
-    window.addEventListener('resize', showTab);
+    window.addEventListener('hashchange', showTab);
 
     function previewFont() {
         const sample = $('.type-sample');
@@ -201,7 +211,10 @@
                     const warnings = Object.entries(json.warnings || {}).map(([id, reason]) => id + ' · ' + reason);
                     if (warnings.length) window.alert('Referencias que no pudieron restaurarse\n' + warnings.join('\n'));
                     sessionStorage.setItem('marketing-saved', '1');
-                    location.assign(location.pathname);
+                    const current = new URL(location.href);
+                    current.searchParams.delete('version');
+                    current.searchParams.delete('compare');
+                    location.assign(current);
                     return;
                 }
                 if (json.url) location.assign(json.url);

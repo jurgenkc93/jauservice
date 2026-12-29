@@ -13,11 +13,6 @@
     @stack('creative')
 </head>
 <body data-revision="{{ $brand->revision ?? '' }}">
-@section('creative-menu')
-    @if(request()->routeIs('marketing.*', 'creative.*'))
-        <x-creative-menu :brands="$brands ?? collect([request()->route('brand')])" :plan="$plan ?? null" :grid="$item ?? null" />
-    @endif
-@endsection
 @include('partials.sidebar', ['activePage' => 'marketing'])
 <header>
     <div class="wrap bar">

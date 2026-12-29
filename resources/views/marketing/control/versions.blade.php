@@ -1,5 +1,8 @@
 <p>La versión registra la identidad creativa. La revisión también cambia al gestionar accesos, permisos y preferencias.</p>
 <form method="get" class="stack">
+    @foreach($campaignQuery as $key => $value)
+        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+    @endforeach
     <div class="grid">
         @foreach(['version'=>$selected,'compare'=>$compare] as $field=>$value)
             <label>{{ $field==='version' ? 'Ver versión' : 'Comparar con' }}
@@ -51,6 +54,6 @@
 @endif
 <h3>Historial</h3>
 @foreach($versions as $entry)
-    <a class="fold" href="{{ route('marketing.control',[$brand,$panel,'version'=>$entry->uuid]) }}">v{{ $entry->number }} · {{ $entry->description }}
+    <a class="fold" href="{{ route('marketing.control',[$brand,$panel,'version'=>$entry->uuid] + $campaignQuery) }}">v{{ $entry->number }} · {{ $entry->description }}
         <small>{{ $entry->created_at }} · {{ $entry->author?->name ?? 'Migración' }}</small></a>
 @endforeach

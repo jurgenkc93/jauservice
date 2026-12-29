@@ -5,7 +5,7 @@
 <a href="{{ $back }}">← Volver a la parrilla</a>
 <section class="paper batches">
     <span class="eyebrow">{{ $brand->name }} · {{ $plan->strategy['name'] }}</span>
-    <h1>{{ $item->brief['grid_name'] ?? 'Parrilla inicial' }}</h1>
+    <h2 class="studio-title">{{ $item->brief['grid_name'] ?? 'Parrilla inicial' }}</h2>
     <h2>{{ $preview['kind']==='image' ? 'Solo imágenes' : 'Solo textos' }} · máximo {{ count($preview['lines']) }} llamadas</h2>
     <p>Importes en centavos de USD. La reserva es una estimación, no un cobro confirmado. Revisa cada prompt y retira cualquier dato privado.</p>
     @foreach($preview['lines'] as $key=>$line)

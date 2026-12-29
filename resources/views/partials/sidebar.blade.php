@@ -46,7 +46,6 @@
     <a class="brand" href="{{ url('/') }}">
         <img class="brand-logo h-auto object-fit-contain" src="{{ asset('img/jauservice-logo.png') }}" alt="JauService: una casa con un árbol y raíces" width="160" height="148">
     </a>
-    @yield('creative-menu')
     <div class="workspace-label">TU ESPACIO PERSONAL</div>
     <nav aria-label="Principal" @guest hidden @endguest>
         @foreach($groups as $label => $links)

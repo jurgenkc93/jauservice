@@ -1,5 +1,8 @@
 <p>Esta vista simula la entrega de datos autorizados. No se conecta con ningún proveedor. Las instrucciones de la marca se tratan como texto y no modifican los permisos.</p>
 <form method="get" class="stack">
+    @foreach($campaignQuery as $key => $value)
+        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+    @endforeach
     <div class="grid">
         <label>Finalidad<select name="purpose">
             @foreach(\App\Services\BrandAiContext::PURPOSES as $key=>$name)
@@ -32,7 +35,7 @@
 @if($missing)
     <p class="banner">Falta autorización para {{ implode(', ',array_map(fn ($key)=>mb_strtolower(\App\Models\BrandAiPolicy::FLAGS[$key]),$missing)) }}.</p>
     @can('policies', $brand)
-        <a class="button" href="{{ route('marketing.control', [$brand, 'policies']) }}">Abrir políticas de IA</a>
+        <a class="button" href="{{ route('marketing.control', [$brand, 'policies'] + $campaignQuery) }}">Abrir políticas de IA</a>
     @endcan
 @else
     <h3>Vista previa · {{ $destination==='local' ? 'Local' : 'Externo' }}</h3>

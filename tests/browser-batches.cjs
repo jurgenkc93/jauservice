@@ -18,6 +18,7 @@ const captures=require('node:fs').mkdtempSync('tmp/browser-test-batches-');
         await page.waitForURL('**/inicio');
         await page.goto(base+'/marketing');
         assert(await page.getByText('Marca de prueba').count());
+        await page.locator('.brand-card').filter({hasText:'Marca de prueba'}).locator('a').first().click();
         await page.click('#menu-campanas .studio-action');
         await page.click('#brief button.primary');
         await page.waitForSelector('#service');
@@ -35,6 +36,9 @@ const captures=require('node:fs').mkdtempSync('tmp/browser-test-batches-');
         await page.click('#batches details:first-of-type summary');
         await page.click('#batches details:first-of-type button[value=missing]');
         await page.waitForSelector('.batches .batch-line');
+        await page.waitForSelector('.brand-toolbar .control-links');
+        await page.waitForSelector('#brand-sidebar #menu-campanas a[aria-current]');
+        await page.waitForSelector('#brand-sidebar #menu-parrillas a[aria-current=page]');
         assert.equal(await page.locator('.batch-line').count(),6);
         assert.equal(await page.locator('.batches .warn').count(),0,await page.locator('.batches .warn').allTextContents().then(x=>x.join(' ')));
         for(const width of [1440,390]){

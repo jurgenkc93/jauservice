@@ -42,7 +42,7 @@ class CreativeCampaignTest extends TestCase
         $this->brand = $project->brands()->create(['name' => 'JauService', 'profile' => [], 'guidelines' => [], 'status' => 'active'])->refresh();
         $this->actingAs($owner);
         $base = '/marketing/'.$this->brand->id.'/parrilla';
-        $this->get($base)->assertOk()->assertSee('Que te encuentren')->assertSee('Aún no hay parrillas.');
+        $this->get($base)->assertOk()->assertSee('Que te encuentren')->assertSee('Aún no hay campañas.');
         $pilot = Studio::pilot();
         $pieces = array_map(fn ($p) => array_diff_key($p, ['id' => 1]), $pilot['piezas']);
         $this->postJson($base, ['name' => $pilot['campana'], 'objective' => $pilot['objetivo'], 'channel' => 'Ambos', 'cta' => 'Escríbenos',
@@ -55,14 +55,28 @@ class CreativeCampaignTest extends TestCase
     {
         $history = route('creative.index', $this->brand);
         $plan = $history.'?campana='.$this->campaign->marketingCampaign->uuid;
-        foreach (['/marketing', route('marketing.show', $this->brand), route('marketing.sheet', $this->brand),
-            route('marketing.control', [$this->brand, 'preferences']), $history, $plan, $this->url] as $url) {
+        $this->get('/marketing')->assertOk()->assertDontSee('id="studio-menu"', false);
+        $brandHome = route('marketing.show', $this->brand);
+        $sheet = route('marketing.sheet', $this->brand);
+        $control = route('marketing.control', [$this->brand, 'preferences']);
+        foreach ([$brandHome, $sheet, $control, $history, $plan, $this->url, $sheet.'?campana='.$this->campaign->marketingCampaign->uuid] as $url) {
             $html = $this->get($url)->assertOk()->getContent();
-            [$sidebar, $content] = explode('</aside>', $html, 2);
+            [$global, $area] = explode('</aside>', $html, 2);
+            $this->assertStringNotContainsString('menu-campanas', $global);
+            $this->assertStringContainsString('aria-label="Gestión de marca"', $area);
+            $this->assertStringContainsString('id="brand-sidebar"', $area);
+            [$sidebar, $content] = explode('</aside>', $area, 2);
+            $this->assertStringContainsString('aria-label="Secciones de la marca"', $sidebar);
             $this->assertStringContainsString('id="menu-campanas"', $sidebar);
             $this->assertStringContainsString('href="'.$plan.'"', $sidebar);
-            $this->assertStringContainsString('id="menu-parrillas"', $sidebar);
-            $this->assertStringContainsString('href="'.url($this->url).'"', $sidebar);
+            if ($url === $this->url || str_contains($url, '?campana=')) {
+                $this->assertStringContainsString('id="menu-parrillas"', $sidebar);
+                $this->assertStringContainsString('href="'.url($this->url).'"', $sidebar);
+            } else {
+                $this->assertStringNotContainsString('id="menu-parrillas"', $sidebar);
+                $this->assertStringNotContainsString($this->campaign->uuid, $sidebar);
+            }
+            $this->assertStringContainsString('Ver todas las parrillas', $sidebar);
             $this->assertStringNotContainsString('href="'.$history, $content);
         }
         $this->brand->update(['status' => 'archived']);
@@ -74,13 +88,15 @@ class CreativeCampaignTest extends TestCase
     {
         $other = $this->brand->project->brands()->create(['name' => 'Otra', 'profile' => [], 'guidelines' => [], 'status' => 'active']);
         $this->get(route('marketing.show', $other))->assertOk()->assertDontSee($this->campaign->uuid);
-        $this->get('/marketing')->assertOk()->assertSee(route('creative.index', $other))->assertSee($this->campaign->uuid);
+        $this->get(route('marketing.show', [$other,'vista'=>'todas']))->assertOk()->assertDontSee($this->campaign->uuid);
+        $this->get(route('marketing.show', [$other,'campana'=>$this->campaign->marketingCampaign->uuid]))->assertOk()
+            ->assertDontSee('id="menu-parrillas"',false)->assertDontSee($this->campaign->uuid);
 
         $second = $this->campaign->marketingCampaign->replicate(['uuid']);
         $second->save();
         $grid = $this->campaign->replicate(['uuid']);
         $second->grids()->save($grid);
-        $this->get(route('creative.index', $this->brand))->assertOk()->assertSee($grid->uuid)->assertSee($this->campaign->uuid);
+        $this->get(route('marketing.show', [$this->brand,'vista'=>'todas']))->assertOk()->assertSee($grid->uuid)->assertSee($this->campaign->uuid);
         $this->get(route('creative.index', [$this->brand, 'campana' => $second->uuid]))->assertOk()
             ->assertSee($grid->uuid)->assertDontSee($this->campaign->uuid);
         $this->get($this->url)->assertOk()->assertSee($second->uuid)->assertDontSee($grid->uuid);
@@ -94,10 +110,10 @@ class CreativeCampaignTest extends TestCase
             $plan->grids()->save($this->campaign->replicate(['uuid']));
         }
         $base = route('creative.index', $this->brand);
-        $this->get($base)->assertOk()->assertDontSee($this->campaign->uuid)->assertDontSee($plan->uuid)
+        $this->get($base.'?vista=todas')->assertOk()->assertDontSee($this->campaign->uuid)->assertDontSee($plan->uuid)
             ->assertSee('lista=2#menu-campanas')->assertSee('page=2#menu-parrillas');
         $this->get($base.'?lista=2')->assertOk()->assertSee($plan->uuid)->assertDontSee($this->campaign->uuid);
-        $this->get($base.'?lista=2&page=2')->assertOk()->assertSee($plan->uuid)->assertSee($this->campaign->uuid);
+        $this->get($base.'?vista=todas&lista=2&page=2')->assertOk()->assertSee($plan->uuid)->assertSee($this->campaign->uuid);
         $this->get($base.'?campana='.$plan->uuid.'&page=2')->assertOk()->assertSee($this->campaign->uuid)
             ->assertSee('campana='.$plan->uuid.'&page=1#menu-parrillas');
     }
@@ -126,7 +142,8 @@ class CreativeCampaignTest extends TestCase
         $plan = $this->campaign->marketingCampaign;
         $base = route('creative.index', $this->brand);
         $history = $base.'?campana='.$plan->uuid;
-        $this->get($history)->assertOk()->assertSee('Añadir parrilla')->assertDontSee('name="objective"', false);
+        $this->get($history)->assertOk()->assertSee('Añadir otra parrilla')->assertDontSee('id="brief"', false);
+        $this->get($history.'&nueva=1')->assertOk()->assertSee('Añadir parrilla')->assertDontSee('name="objective"', false);
         $input = ['campana' => $plan->uuid, 'grid_name' => 'Semana dos', 'objective' => 'Ignorar',
             'starts' => '2027-01-08', 'ends' => '2027-01-14', 'dates' => ['2027-01-09'],
             'channel' => 'Facebook', 'count' => 1, 'pieces' => [$this->campaign->brief['pieces'][0]],

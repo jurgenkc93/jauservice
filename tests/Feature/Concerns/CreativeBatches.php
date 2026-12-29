@@ -197,7 +197,7 @@ trait CreativeBatches
         $this->deliver($response)->assertOk();
         $this->nextJob()->assertJsonPath('status','empty');
         $this->get($this->url.'/lotes')->assertSee('6 imágenes obtenidas');
-        $this->get('/marketing')->assertOk()->assertSee('Avisos de lotes')->assertSee('#batch-'.$p['uuid']);
+        $this->get($this->url)->assertOk()->assertSee('Avisos de lotes')->assertSee('#batch-'.$p['uuid']);
         $this->assertSame(1,DB::table('creative_batches')->whereNotNull('notice')->count());
         foreach ($this->campaign->refresh()->cards as $card) {
             $this->assertSame('review',$card['state']);

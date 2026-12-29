@@ -4,7 +4,7 @@
 @if($panels)
     <nav class="brand-tabs control-links" aria-label="Gestión de marca">
         @foreach($panels as $key=>$title)
-            <a href="{{ route('marketing.control',[$brand,$key]) }}" @if(($panel ?? '') === $key) aria-current="page" @endif>{{ $title }}</a>
+            <a href="{{ route('marketing.control',[$brand,$key] + $campaignQuery) }}" @if(($panel ?? '') === $key) aria-current="page" @endif>{{ $title }}</a>
         @endforeach
     </nav>
 @endif

@@ -17,7 +17,10 @@ fs.mkdirSync(out, {recursive:true});
     await page.route('https://**/*', route => route.abort());
     const click = selector => page.locator(selector).click();
     const key = field => page.locator('.tab-content:visible [data-key="' + field + '"]').first();
-    const tab = name => click('[data-tab="' + name + '"]');
+    const tab = async name => {
+        if (await page.locator('.brand-toggle').isVisible()) await click('.brand-toggle');
+        await click('[data-tab="' + name + '"]');
+    };
     const fill = (field, value) => key(field).fill(value);
     const save = async (selector = '.tab-content:visible .save-section') => {
         const revision = Number(await page.locator('body').getAttribute('data-revision'));

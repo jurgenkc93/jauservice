@@ -6,7 +6,7 @@
     $approved=count(array_filter($cards,fn($card)=>$card['state']==='approved'));
 @endphp
 <div class="top"><div><span class="eyebrow">{{ $brief['channel']==='Ambos'?'Instagram + Facebook':$brief['channel'] }} · 1080 × 1350</span>
-<h1>{{ $brief['grid_name'] ?? 'Parrilla inicial' }}</h1></div><span class="pill">{{ $approved }} de {{ $brief['count'] }} aprobadas</span></div>
+<h2 class="studio-title">{{ $brief['grid_name'] ?? 'Parrilla inicial' }}</h2></div><span class="pill">{{ $approved }} de {{ $brief['count'] }} aprobadas</span></div>
 <p>Campaña · {{ $brief['name'] }}</p>
 @if(!empty($brief['starts']))<p>Periodo · {{ $brief['starts'] }} al {{ $brief['ends'] }}</p>@endif
 <p>{{ $brief['objective'] }}</p>

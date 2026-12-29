@@ -1,16 +1,21 @@
 @extends('marketing.creative.base')
+@section('title', $plan->strategy['name'] ?? 'Nueva campaña')
 @section('studio')
-<div class="top"><div><span class="eyebrow">Estudio de marca</span><h1>Parrilla comercial</h1></div><span class="pill">Simulación · sin gasto</span></div>
 @if($plan)
-    <section class="paper">
-        <h2>Campaña · {{ $plan->strategy['name'] }}</h2>
+    <section class="paper campaign-overview">
+        <span class="eyebrow">Campaña</span>
+        <h2>{{ $plan->strategy['name'] }}</h2>
         <p>{{ $plan->strategy['objective'] }}</p>
         <p>Audiencia · {{ $plan->strategy['audience'] }}<br>Oferta · {{ $plan->strategy['offer'] }}<br>Llamada a la acción · {{ $plan->strategy['cta'] }}</p>
     </section>
+@else
+    <span class="eyebrow">Estudio de marca</span>
 @endif
+@if(!$plan || request()->boolean('nueva') || $errors->any())
 <form class="paper" method="post" id="brief" action="{{ route('creative.store',$brand) }}">
     @csrf
     <div class="top"><h2>{{ $plan ? 'Añadir parrilla a '.$plan->strategy['name'] : 'Nueva campaña y primera parrilla' }}</h2><div><button type="reset">Cargar ejemplo JauService</button> <button type="button" id="empty-brief">Empezar en blanco</button></div></div>
+    <span class="pill">Simulación · sin gasto</span>
     <p>Adapta el ejemplo a tu marca. Escribe solo información pública y evita datos de clientes. Podrás revisar todo antes de autorizar un proveedor.</p>
     <div class="fields">
     @if($plan)
@@ -41,4 +46,7 @@
     <p>{{ $pilot['regla'] }}</p>
     <button class="primary">Crear propuestas simuladas</button>
 </form>
+@else
+    <p class="notice">En el menú de marca, abre una parrilla de esta campaña o elige «Añadir otra parrilla» para reutilizar su estrategia.</p>
+@endif
 @endsection
