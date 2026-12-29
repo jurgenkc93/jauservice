@@ -6,7 +6,12 @@
     $approved=count(array_filter($cards,fn($card)=>$card['state']==='approved'));
 @endphp
 <div class="top"><div><span class="eyebrow">{{ $brief['channel']==='Ambos'?'Instagram + Facebook':$brief['channel'] }} · 1080 × 1350</span>
-<h1>{{ $brief['name'] }}</h1></div><span class="pill">{{ $approved }} de {{ $brief['count'] }} aprobadas</span></div>
+<h1>{{ $brief['grid_name'] ?? 'Parrilla inicial' }}</h1></div><span class="pill">{{ $approved }} de {{ $brief['count'] }} aprobadas</span></div>
+@if($item->marketingCampaign)
+    @php($history = route('creative.index', [$brand, 'campana' => $item->marketingCampaign->uuid]))
+    <div class="top"><a href="{{ $history }}">Campaña · {{ $brief['name'] }}</a><a href="{{ $history }}#brief">Añadir otra parrilla</a></div>
+@endif
+@if(!empty($brief['starts']))<p>Periodo · {{ $brief['starts'] }} al {{ $brief['ends'] }}</p>@endif
 <p>{{ $brief['objective'] }}</p>
 <details class="paper"><summary>Estrategia y ficha comercial · Dante Valerio</summary>
 <p><b>Audiencia</b> · {{ $brief['audience'] }}</p><p><b>Oferta</b> · {{ $brief['offer'] }}</p>
@@ -28,6 +33,9 @@
     <canvas width="1080" height="1350" aria-label="{{ $card['titular'] }}"></canvas>
     <div class="body">
     <h3>{{ $card['goal'] }}</h3>
+    @if($date = $brief['dates'][(int) substr($slot,1,2)-1] ?? null)
+        <p>Fecha prevista · {{ $date }}</p>
+    @endif
     <small>{{ $card['provider'] }} · {{ $card['model'] }} · {{ $card['cost']===null?'Coste desconocido':($card['cost']?'Reserva '.number_format($card['cost']/100,2).' USD':'Sin gasto de imagen') }} · Destino {{ $card['target'] }}</small>
     @if(isset($card['copy_model']))
         <small>Texto · {{ $card['copy_model'] }} · {{ $card['copy_cost']===null?'Coste desconocido':'Reserva '.number_format($card['copy_cost']/100,2).' USD' }}</small>

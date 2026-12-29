@@ -36,11 +36,11 @@
         <section class="box stack private">
             <div class="bar">
                 <h2>Parrillas recientes</h2>
-                <a class="button" href="{{ route('creative.index', $brand) }}#brief">Crear parrilla</a>
+                <a class="button" href="{{ route('creative.index', $brand) }}">Gestionar campañas</a>
             </div>
             @forelse($recentCampaigns as $campaign)
                 <div class="bar">
-                    <a href="{{ route('creative.show', [$brand, $campaign->uuid]) }}">{{ $campaign->brief['name'] }}</a>
+                    <a href="{{ route('creative.show', [$brand, $campaign->uuid]) }}">{{ $campaign->brief['name'] }} · {{ $campaign->brief['grid_name'] ?? 'Parrilla inicial' }}</a>
                     <small>{{ $campaign->created_at->timezone('America/Mexico_City')->format('d/m/Y H:i') }} · CDMX</small>
                 </div>
             @empty

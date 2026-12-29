@@ -63,6 +63,50 @@ class CreativeCampaignTest extends TestCase
         $this->get(route('marketing.show', $this->brand))->assertOk()->assertDontSee($history)->assertDontSee($this->url);
     }
 
+    public function test_existing_grid_keeps_its_link_and_proposals_after_migration(): void
+    {
+        if (DB::getDriverName() !== 'sqlite') {
+            $this->markTestSkipped('La prueba de reversión usa SQLite en memoria.');
+        }
+        $migration = require database_path('migrations/2027_01_08_000000_group_creative_grids.php');
+        $migration->down();
+        $legacy = $this->campaign->brief;
+        unset($legacy['grid_name']);
+        DB::table('creative_campaigns')->where('id', $this->campaign->id)
+            ->update(['brief' => json_encode($legacy, JSON_THROW_ON_ERROR)]);
+        $migration->up();
+
+        $grid = $this->campaign->fresh();
+        $this->assertSame($legacy['name'], $grid->marketingCampaign->strategy['name']);
+        $this->assertSame($this->campaign->cards, $grid->cards);
+        $this->get($this->url)->assertOk()->assertSee('Parrilla inicial')->assertSee('Añadir otra parrilla');
+    }
+
+    public function test_campaign_reuses_strategy_and_keeps_grids_independent(): void
+    {
+        $plan = $this->campaign->marketingCampaign;
+        $base = route('creative.index', $this->brand);
+        $history = $base.'?campana='.$plan->uuid;
+        $this->get($history)->assertOk()->assertSee('Añadir parrilla')->assertDontSee('name="objective"', false);
+        $input = ['campana' => $plan->uuid, 'grid_name' => 'Semana dos', 'objective' => 'Ignorar',
+            'starts' => '2027-01-08', 'ends' => '2027-01-14', 'dates' => ['2027-01-09'],
+            'channel' => 'Facebook', 'count' => 1, 'pieces' => [$this->campaign->brief['pieces'][0]],
+            'compare' => 'concepts', 'provider' => 'openai'];
+        $this->postJson($base, ['dates' => ['2027-01-15']] + $input)->assertJsonValidationErrors('dates.0');
+        $this->postJson($base, $input)->assertRedirect();
+        $this->assertSame(2, $plan->grids()->count());
+        $second = $plan->grids()->latest('id')->first();
+        $this->assertSame($this->campaign->brief['objective'], $second->brief['objective']);
+        $this->assertCount(2, $second->cards);
+        $this->assertCount(6, $this->campaign->refresh()->cards);
+        $this->get($history)->assertOk()->assertSee('Parrillas guardadas (2)')->assertSee('Semana dos');
+        $this->get($base.'/'.$second->uuid)->assertOk()->assertSee('Fecha prevista · 2027-01-09');
+        $other = $this->brand->project->brands()->create(['name' => 'Otra', 'profile' => [], 'guidelines' => [], 'status' => 'active']);
+        $otherBase = route('creative.index', $other);
+        $this->postJson($otherBase, $input)->assertNotFound();
+        $this->get($otherBase.'?campana='.$plan->uuid)->assertNotFound();
+    }
+
     private function change(string $action, string $slot = 'P01A', array $extra = [])
     {
         $item = $this->campaign->refresh();

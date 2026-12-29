@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Brand;
 use App\Models\CreativeCampaign;
+use App\Models\MarketingCampaign;
+use Illuminate\Support\Arr;
 use App\Services\Creative\Dispatch;
 use App\Services\Creative\Studio;
 use App\Support\Audit;
@@ -24,30 +26,58 @@ final class CreativeCampaignController
         return CreativeCampaign::where('brand_id', $brand->id)->where('owner_id', auth()->id());
     }
 
-    public function index(Brand $brand)
+    private function plans(Brand $brand)
     {
-        $campaigns = $this->owned($brand)->latest('id')->paginate(12);
+        return MarketingCampaign::where('brand_id', $brand->id)->where('owner_id', auth()->id());
+    }
+
+    public function index(Request $request, Brand $brand)
+    {
+        $grids = $this->owned($brand);
+        $data = $request->validate(['campana' => 'sometimes|uuid']);
+        $plan = isset($data['campana']) ? $this->plans($brand)->whereUuid($data['campana'])->firstOrFail() : null;
+        $plans = $this->plans($brand)->withCount('grids')->latest('id')->paginate(10, ['*'], 'lista')->withQueryString();
+        $campaigns = $grids->when($plan, fn ($query) => $query->where('marketing_campaign_id', $plan->id))
+            ->latest('id')->paginate(12)->withQueryString();
         $pilot = Studio::pilot();
 
-        return response()->view('marketing.creative.index', compact('brand', 'campaigns', 'pilot'), 200, self::HEADERS);
+        return response()->view('marketing.creative.index', compact('brand', 'campaigns', 'pilot', 'plans', 'plan'), 200, self::HEADERS);
     }
 
     public function store(Request $request, Brand $brand)
     {
-        $this->owned($brand);
-        $rules = [
+        Gate::authorize('integrate', $brand);
+        $data = $request->validate(['campana' => 'sometimes|uuid']);
+        $plan = isset($data['campana']) ? $this->plans($brand)->whereUuid($data['campana'])->firstOrFail() : null;
+        $strategyRules = [
             'name' => 'required|string|max:90', 'objective' => 'required|string|max:250', 'audience' => 'required|string|max:180',
-            'offer' => 'required|string|max:180', 'cta' => 'required|string|max:40', 'channel' => 'required|in:Instagram,Facebook,Ambos',
+            'offer' => 'required|string|max:180', 'cta' => 'required|string|max:40',
+        ];
+        $rules = [
+            'grid_name' => ($plan ? 'required' : 'nullable').'|string|max:90',
+            'starts' => 'nullable|required_with:ends|date_format:Y-m-d',
+            'ends' => 'nullable|required_with:starts|date_format:Y-m-d|after_or_equal:starts',
+            'dates' => 'sometimes|array|list|max:'.$request->integer('count'),
+            'dates.*' => 'nullable|date_format:Y-m-d'.($request->filled('starts') ? '|after_or_equal:starts|before_or_equal:ends' : ''),
+            'channel' => 'required|in:Instagram,Facebook,Ambos',
             'count' => 'required|integer|between:1,3', 'compare' => 'required|in:concepts,providers', 'provider' => 'required|in:gemini,openai',
             'pieces' => 'required|array|list|size:'.$request->integer('count'), 'pieces.*' => 'array:objetivo,visual,'.implode(',', array_keys(Studio::LIMITS)),
         ];
         foreach (['objetivo' => 90, 'visual' => 350] + Studio::LIMITS as $field => $max) {
             $rules['pieces.*.'.$field] = "required|string|max:$max";
         }
-        $brief = $request->validate($rules);
+        $brief = $request->validate($rules + ($plan ? [] : $strategyRules));
+        $strategy = $plan?->strategy ?? Arr::only($brief, array_keys($strategyRules));
+        $brief = $strategy + $brief;
+        $brief['grid_name'] ??= 'Parrilla inicial';
         $brief['roles'] = 'v1';
         $brief['indicator'] = Studio::pilot()['indicador'];
-        $campaign = CreativeCampaign::create(['brief' => $brief, 'brand_id' => $brand->id, 'owner_id' => auth()->id(), 'cards' => Studio::cards($brief)]);
+        $campaign = DB::transaction(function () use ($plan, $brand, $strategy, $brief) {
+            $owner = ['brand_id' => $brand->id, 'owner_id' => auth()->id()];
+            $plan ??= MarketingCampaign::create($owner + ['strategy' => $strategy]);
+
+            return $plan->grids()->create($owner + ['brief' => $brief, 'cards' => Studio::cards($brief)]);
+        });
 
         return redirect()->route('creative.show', [$brand, $campaign->uuid]);
     }
