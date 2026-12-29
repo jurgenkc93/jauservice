@@ -25,6 +25,16 @@ main.wrap:has(.studio){width:min(1400px,94%);max-width:none}
 .studio .notice,.studio .warn,.studio .analysis{background:#e7f2fc;color:#164e80;padding:12px 16px;border-radius:10px;font-size:14px}
 .studio .warn,.studio .error{background:#fff0db;color:#883914}
 .proposals{align-items:start}
+.batches{scroll-margin-top:16px}
+.batches progress{width:100%;height:10px;accent-color:#087764}
+.batch-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px;margin-bottom:14px}
+.batch-slots label{padding:12px;border:1px solid var(--border);border-radius:12px}
+.batch-slots label:has(:checked){background:#e3f7f3;border-color:#137662}
+.batch-line{border-top:1px solid var(--border);padding:16px 0;scroll-margin-top:12px}
+.batch-line>span{display:block;color:#405a78;margin:5px 0}
+.batch-row{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;padding:12px 0}
+.batch-row span{flex:1 1 180px;font-size:14px}
+.batches form{margin:10px 0 16px}
 @media(min-width:901px){.proposals.pieces-2,.proposals.pieces-1{grid-template-columns:repeat(2,minmax(0,1fr));max-width:920px}}
 .proposal{margin:0;min-width:0;padding:0;overflow:hidden;scroll-margin-top:30px}
 .proposal.picked{border-color:#1566ad;box-shadow:0 0 0 2px #1566ad}

@@ -49,15 +49,22 @@ final class Dispatch
         return $kind === 'text' ? Studio::textPrompt($brief, $card) : $card['prompt'];
     }
 
+    public static function checkPrompt(string $prompt): void
+    {
+        self::check(! preg_match('~://|www\.|@|[0-9]{5}|(?:\d[\s().+-]*){7}|bearer|contraseña|api[_ -]?key|token|secreto|[a-z0-9_-]{32,}|\b[a-z0-9-]+\.(?:mx|com|io|net|es|org)\b|(?:sk|pk|ghp)[-_][a-z0-9_-]{6,}~iu', $prompt), 'Retira enlaces, contactos o datos privados del brief.');
+    }
+
     public static function queue(CreativeCampaign $campaign, Brand $brand, array $data): void
     {
         $cards = $campaign->cards;
-        $all = $data['slot'] === 'all';
         $kind = $data['kind'];
         self::check($campaign->token_hash && $campaign->expires_at?->isFuture() && self::allowed($brand, $kind), 'Falta una autorización creativa o la salida externa está apagada.');
-        self::check(! $all || ($kind === 'image' && $data['full'] && DB::table('creative_jobs')->where('campaign_id', $campaign->id)->where('kind', 'image')->where('state', 'done')->exists()), 'Primero valida una imagen y confirma el lote por separado.');
-        self::check($all || isset($cards[$data['slot']]), 'Variante inválida.');
-        $subset = $all ? $cards : [$data['slot'] => $cards[$data['slot']]];
+        self::check($data['slot'] !== 'all', 'Autoriza los lotes desde la vista previa.');
+        self::check(isset($cards[$data['slot']]), 'Variante inválida.');
+        $slot = $data['slot'];
+        self::check(! BatchQueue::uncertain($campaign, $slot), 'Concilia el resultado incierto antes de repetir.');
+        self::check(! BatchQueue::replacement($cards[$slot], $kind) || $data['replace'], 'Confirma explícitamente la sustitución de esta versión.');
+        $subset = [$data['slot'] => $cards[$data['slot']]];
         self::check(count($subset) == $data['calls'] && count($subset) <= config('creative.max_calls'), 'Límite de solicitudes excedido.');
         $quote = self::quote($subset, $kind, $campaign->brief);
         self::check(hash_equals($quote['digest'], $data['digest']), 'Revisa el modelo y el coste actualizado.');
@@ -68,7 +75,8 @@ final class Dispatch
             $card = $cards[$slot];
             self::check($card['state'] !== 'queued', 'Ya hay una solicitud para esta versión.');
             $prompt = self::prompt($campaign->brief, $card, $kind);
-            self::check(! preg_match('~://|www\.|@|[0-9]{5}|(?:\d[\s().+-]*){7}|bearer|contraseña|api[_ -]?key|token|secreto|[a-z0-9_-]{32,}|\b[a-z0-9-]+\.(?:mx|com|io|net|es|org)\b|(?:sk|pk|ghp)[-_][a-z0-9_-]{6,}~iu', $prompt), 'Retira enlaces, contactos o datos privados del brief.');
+            self::checkPrompt($prompt);
+            Budget::manual($brand, $line);
             $card['version']++;
             $card['state'] = 'queued';
             $card['approval'] = null;
@@ -78,6 +86,7 @@ final class Dispatch
                 'uuid' => (string) Str::uuid(), 'campaign_id' => $campaign->id, 'service' => $campaign->service,
                 'batch' => $batch, 'slot' => $slot, 'version' => $card['version'], 'brand_revision' => $brand->revision,
                 'provider' => $line['provider'], 'model' => $line['model'], 'reserved_usd_cents' => $line['cents'],
+                'budget_month' => Budget::month($brand),
                 'kind' => $kind, 'state' => 'waiting', 'expires_at' => now()->addHours(24), 'created_at' => now(), 'updated_at' => now(),
             ]);
         }

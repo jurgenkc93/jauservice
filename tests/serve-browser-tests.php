@@ -27,11 +27,16 @@ $settings = [
     'BRAND_STORAGE_DISK'=>'brands', 'BRAND_STORAGE_PATH'=>$directory.'/brands',
     'AUDIT_LOG_CHANNELS'=>'audit_daily', 'AUDIT_LOG_PATH'=>$directory.'/audit.log',
     'AUDIT_LOG_ENABLED'=>'true', 'CLIENT_LOG_ENABLED'=>'true',
+    'CREATIVE_ENABLED'=>'false', 'CREATIVE_BATCHES_ENABLED'=>'false', 'CREATIVE_BRAND_LIMITS'=>'{}',
 ];
 foreach ($settings as $key=>$value) { putenv($key.'='.$value); $_ENV[$key] = $_SERVER[$key] = $value; }
 require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$batches = in_array('--batches', $argv, true);
+if ($batches && ($settings['DB_HOST'] !== '127.0.0.1' || Illuminate\Support\Facades\Schema::getTables($mysql ? $database : null))) {
+    throw new RuntimeException('Batch fixtures require an empty, disposable loopback database.');
+}
 Illuminate\Support\Facades\Artisan::call('migrate', ['--force'=>true]);
 Illuminate\Support\Facades\Artisan::call('db:seed', ['--class'=>'KinshipTypeSeeder', '--force'=>true]);
 Illuminate\Support\Facades\Artisan::call('db:seed', ['--class'=>'ServiceCatalogSeeder', '--force'=>true]);
@@ -40,6 +45,9 @@ $accounts=['adminEmail'=>'admin-'.bin2hex(random_bytes(6)).'@example.com','other
 foreach($accounts as $kind=>$email){
     $app->make(\App\Services\CreateAccount::class)->create('Administrador de prueba',$email,'MiClaveSegura2026');
     Illuminate\Support\Facades\Artisan::call($kind==='superadminEmail'?'app:superadmin':'app:admin',['email'=>$email]);
+}
+if ($batches) {
+    require __DIR__.'/fixtures/creative-batch.php';
 }
 file_put_contents($root.'/tmp/browser-test-accounts.json',json_encode($accounts));
 echo 'Isolated browser server: '.$settings['DB_CONNECTION'].' '.$database.PHP_EOL;

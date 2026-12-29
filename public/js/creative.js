@@ -35,6 +35,34 @@
             issued.querySelector('button').onclick = () => {clear();location.reload();};
         } catch { alert('Actualiza la parrilla y revisa la autorización.'); }
     };
+    const progress = document.querySelector('#batch-progress');
+    if (progress) {
+        const poll = async () => {
+            if (!progress.querySelector('[data-pending]')) return;
+            if (!document.hidden && !progress.querySelector('details[open]') && !progress.contains(document.activeElement)) {
+                try {
+                    const response = await fetch(progress.dataset.url, {cache:'no-store',redirect:'error'});
+                    if (!response.ok) throw Error();
+                    const body = await response.text();
+                    if (!progress.querySelector('details[open]') && !progress.contains(document.activeElement)) {
+                        progress.innerHTML = body;
+                    }
+                    document.querySelector('#progress-error').hidden = true;
+                } catch {
+                    document.querySelector('#progress-error').hidden = false;
+                }
+            }
+            setTimeout(poll,15000);
+        };
+        progress.addEventListener('click', event => {
+            const link = event.target.closest('[data-refresh-grid]');
+            if (!link || event.ctrlKey || event.metaKey) return;
+            event.preventDefault();
+            location.hash = link.hash;
+            location.reload();
+        });
+        poll();
+    }
     const board = document.querySelector('.proposals');
     if (!board) return;
     const palette = JSON.parse(board.dataset.palette);

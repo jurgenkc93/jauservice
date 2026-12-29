@@ -34,9 +34,6 @@
                     @include('marketing.identity')
                     <span class="open-card">Abrir marca →</span>
                 </a>
-                @can('integrate', $brand)
-                    <a class="button primary" href="{{ route('creative.index', $brand) }}">Ver parrillas de {{ $brand->name }}</a>
-                @endcan
             </article>
         @endforeach
     </div>

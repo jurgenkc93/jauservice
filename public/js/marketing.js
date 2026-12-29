@@ -2,6 +2,26 @@
     'use strict';
     const $ = (selector, root = document) => root.querySelector(selector);
     const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const studioMenu = $('#studio-menu');
+    if (studioMenu) {
+        const mobile = matchMedia('(max-width: 760px)');
+        function arrangeMenu() {
+            if (mobile.matches) {
+                studioMenu.popover = 'auto';
+            } else {
+                studioMenu.removeAttribute('popover');
+            }
+        }
+        arrangeMenu();
+        mobile.addEventListener('change', arrangeMenu);
+        if (['#menu-campanas', '#menu-parrillas'].includes(location.hash)) {
+            if (mobile.matches) studioMenu.showPopover();
+            $(location.hash).scrollIntoView({block: 'nearest'});
+        }
+        studioMenu.addEventListener('click', event => {
+            if (event.target.closest('a') && studioMenu.matches(':popover-open')) studioMenu.hidePopover();
+        });
+    }
     const textKey = text => text.normalize('NFD').replace(/\p{Mn}/gu, '').toLowerCase();
     const dialog = $('#creation');
     if ($('#search')) {

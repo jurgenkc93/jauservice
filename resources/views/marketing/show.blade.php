@@ -16,9 +16,6 @@
             <small>{{ $brand->uuid }}</small>
         </div>
         <div class="actions private">
-            @if($recentCampaigns !== null)
-                <a class="button primary" href="{{ route('creative.index', $brand) }}">Ver todas las parrillas</a>
-            @endif
             @if($sheet)
                 <a class="button" href="{{ route('marketing.show', $brand) }}">Volver a la marca</a>
                 <button class="primary" id="print">Imprimir ficha</button>
@@ -32,22 +29,6 @@
             @endif
         </div>
     </div>
-    @if($recentCampaigns !== null)
-        <section class="box stack private">
-            <div class="bar">
-                <h2>Parrillas recientes</h2>
-                <a class="button" href="{{ route('creative.index', $brand) }}">Gestionar campañas</a>
-            </div>
-            @forelse($recentCampaigns as $campaign)
-                <div class="bar">
-                    <a href="{{ route('creative.show', [$brand, $campaign->uuid]) }}">{{ $campaign->brief['name'] }} · {{ $campaign->brief['grid_name'] ?? 'Parrilla inicial' }}</a>
-                    <small>{{ $campaign->created_at->timezone('America/Mexico_City')->format('d/m/Y H:i') }} · CDMX</small>
-                </div>
-            @empty
-                <p>Aún no hay parrillas guardadas para esta marca.</p>
-            @endforelse
-        </section>
-    @endif
     @if($brand->status === 'archived')<p class="banner">Marca archivada. Su contenido está disponible para consulta.</p>@endif
     @unless($sheet)
         @include('marketing.panel-links')

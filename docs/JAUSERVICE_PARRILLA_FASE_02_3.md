@@ -8,7 +8,7 @@
 
 ## Probar la campaña sin proveedores
 
-1. Con el esquema 2.3 instalado, entrar como titular en **Marketing y Automatización → marca activa → Parrilla comercial**. El panel utiliza el permiso de titularidad de la marca. La colaboración financiera por sí sola no da acceso.
+1. Con el esquema 2.3 y la [migración de agrupación](../database/migrations/2027_01_08_000000_group_creative_grids.php) instalados, entrar como titular en **Marketing y Automatización**. En el [menú lateral](capturas/menu-campanas-1440.png), elegir **Nueva campaña** o seleccionar una campaña para consultar sus parrillas y añadir otra con la misma estrategia. En [móvil](capturas/menu-campanas-390.png), abrir **Campañas y parrillas**. Solo se muestran marcas activas del titular.
 2. Adaptar el [ejemplo editable](../resources/JauService_Parrilla_Piloto.json) o elegir **Empezar en blanco**. El ejemplo se mantiene en recursos internos. No crea registros de trabajo ni es un archivo importable de n8n. El objetivo y las tres piezas proceden del brief. Audiencia, oferta y llamada a la acción se precargan como propuestas editables.
 3. Seleccionar Instagram, Facebook o ambos y entre una y tres piezas. **Conceptos** compara dos composiciones con un mismo proveedor previsto. **Proveedores** usa el mismo prompt visual en A y B, con destinos distintos. En este segundo modo los bocetos iniciales son iguales hasta recibir fondos externos.
 4. Crear propuestas simuladas. La primera fila reúne las variantes A y la segunda las B. En móvil se agrupan por pieza. El boceto usa ilustraciones programadas de cafetería, taller y carpintería. Para otro brief se conservan esos motivos de muestra hasta sustituir el fondo.
@@ -40,7 +40,7 @@ La ficha comercial deja preparada una pregunta por palabra clave. El CRM, la cal
 | `POST /api/creative/claim` | Solicita un único UUID de trabajo. Devuelve la reserva, la marca y el cuerpo mínimo de proveedor |
 | `POST /api/creative/result` | Recibe el UUID del trabajo, marca, reserva, estado y texto estructurado o imagen. Los fallos solo informan un estado fijo |
 
-Las dos rutas creativas tienen su propia identidad por campaña, vigencia de siete días y acceso limitado a trabajos autorizados. Cada confirmación identifica variante, versión, proveedor y prompt. La autorización de memoria y las rutas v1 permanecen intactas. Las políticas exigen destino externo y comercial, además de texto o bien imágenes y consulta visual. La confirmación humana se exige incluso si la política general no la requiere.
+Las dos rutas manuales comparten una identidad por parrilla, vigencia de siete días y acceso limitado a trabajos autorizados. Cada confirmación identifica variante, versión, proveedor y prompt. La autorización de memoria y las rutas v1 permanecen intactas. Las políticas exigen destino externo y comercial, además de texto o bien imágenes y consulta visual. La confirmación humana se exige incluso si la política general no la requiere.
 
 El trabajo espera hasta 24 horas y la reserva dura diez minutos. Se bloquean reclamaciones dobles, cambios de marca, revisión anterior, retirada de autorización, modelo distinto y entrega obsoleta. La devolución repetida de un trabajo finalizado devuelve su estado sin volver a guardar. No hay reintento automático. Ante incertidumbre, comprobar el consumo en el proveedor antes de cancelar y autorizar otra versión. Cancelar no revierte una llamada que ya llegó al proveedor.
 
@@ -97,7 +97,7 @@ Google recibe `POST /v1beta/models/{model}:generateContent`. Se revisaron el [co
 2. En una sola tarjeta, preferiblemente P01A, abrir **Solicitud real para esta variante**. Revisar el prompt de fondo, destino, modelo y límite de una solicitud. Confirmar únicamente esa imagen. La solicitud de texto es independiente.
 3. Copiar el UUID del trabajo pendiente mostrado en Procesamiento externo al campo `job` del nodo de configuración. Con las credenciales asociadas, iniciar manualmente el borrador desde el editor alojado. No fijar datos ni guardar ejecuciones. El flujo procesa un único UUID por ejecución.
 4. Actualizar la campaña y verificar el fondo, la composición, el texto y el consumo. Si falla, revisar el proveedor antes de volver a autorizar. Si falta un proveedor, las composiciones simuladas permanecen disponibles.
-5. Solo después de recibir una imagen correcta, habilitar el límite adecuado y confirmar el lote completo por separado. Se crean trabajos individuales para las seis variantes, incluida una nueva versión de la primera. Procesar cada UUID una sola vez. La aprobación editorial y la descarga continúan en Laravel.
+5. Registrar la evidencia del piloto. La [fase 2.5](JAUSERVICE_LOTES_FASE_02_5.md) sustituye la acción manual de lote completo por una vista previa y una autorización específica. Al elegir solo las faltantes se conserva P01A. La regeneración requiere confirmación individual.
 
 ### Reversión
 

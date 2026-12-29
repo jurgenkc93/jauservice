@@ -13,6 +13,8 @@
             nav.scrollLeft += link.left - strip.left - (strip.width - link.width) / 2;
         }
         const panel = sidebar.getBoundingClientRect();
+        // El estudio ocupa la parte superior del menú y tiene su propia navegación.
+        if (sidebar.querySelector('#studio-menu')) return;
         if (link.top < panel.top || link.bottom > panel.bottom) {
             sidebar.scrollTop += link.top - panel.top - (panel.height - link.height) / 2;
         }

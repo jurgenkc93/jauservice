@@ -77,6 +77,11 @@ try{
     }
     check(Schema::hasTable('brand_preferences') && Schema::hasTable('brand_ai_policies') && Schema::hasTable('brand_changes'),'Missing marketing controls.');
     function rollbackMemoryAndQuoteLink(): void {
+        check(Schema::hasTable('creative_batches') && Schema::hasColumn('creative_jobs','scope_hash'),'Missing batch schema.');
+        runMigration('migrate:rollback',['--step'=>1]);
+        check(!Schema::hasTable('creative_batches') && !Schema::hasColumn('creative_jobs','scope_hash') && Schema::hasTable('marketing_campaigns'),'Batch rollback failed.');
+        runMigration('migrate:rollback',['--step'=>1]);
+        check(!Schema::hasTable('marketing_campaigns') && !Schema::hasColumn('creative_campaigns','marketing_campaign_id'),'Grid grouping rollback failed.');
         foreach (['creative_campaigns','creative_jobs'] as $table) check(Schema::hasTable($table) && !DB::table($table)->exists(),'Missing or populated creative table.');
         runMigration('migrate:rollback',['--step'=>1]);
         check(!Schema::hasTable('creative_campaigns') && !Schema::hasTable('creative_jobs'),'Creative rollback failed.');
@@ -105,6 +110,28 @@ try{
     }
     check(DB::table('brand_versions')->count()===1 && DB::table('brands')->value('revision')==9,'Baseline changed revision.');
     check(json_decode(DB::table('brand_members')->value('permissions'),true)===['update'],'Migration changed membership.');
+    // Simular una instalación 2.3 con una aprobación y un trabajo manual en tránsito.
+    runMigration('migrate:rollback',['--step'=>2]);
+    $service=(string)Illuminate\Support\Str::uuid();
+    $grid=DB::table('creative_campaigns')->insertGetId([
+        'uuid'=>(string)Illuminate\Support\Str::uuid(),'owner_id'=>$owner->id,'brand_id'=>$brand,'revision'=>7,
+        'brief'=>json_encode(['name'=>'Campaña anterior','count'=>1]),'service'=>$service,'token_hash'=>hash('sha256',random_bytes(32)),
+        'cards'=>json_encode(['P01A'=>['version'=>4,'approval'=>['version'=>4]],'P01B'=>['version'=>3,'state'=>'queued']]),
+    ]);
+    DB::table('creative_jobs')->insert(['uuid'=>(string)Illuminate\Support\Str::uuid(),'campaign_id'=>$grid,'service'=>$service,
+        'batch'=>(string)Illuminate\Support\Str::uuid(),'slot'=>'P01B','version'=>3,'brand_revision'=>9,
+        'provider'=>'gemini','model'=>'fixture','kind'=>'image','state'=>'reserved','lease_hash'=>hash('sha256',random_bytes(32)),
+        'expires_at'=>now()->addMinutes(5),'reserved_usd_cents'=>8,'created_at'=>now()]);
+    $oldGrid=DB::table('creative_campaigns')->first();
+    $oldJob=DB::table('creative_jobs')->first();
+    runMigration('migrate');
+    $newGrid=DB::table('creative_campaigns')->first();
+    $newJob=DB::table('creative_jobs')->first();
+    foreach ($oldGrid as $field=>$value) check($newGrid->$field===$value,'Legacy grid changed: '.$field);
+    foreach ($oldJob as $field=>$value) check($newJob->$field===$value,'Legacy job changed: '.$field);
+    check($newGrid->marketing_campaign_id && !$newJob->scope_hash && !DB::table('creative_batches')->exists(),'Incorrect legacy scope.');
+    DB::table('creative_campaigns')->where('id',$grid)->delete();
+    DB::table('marketing_campaigns')->where('id',$newGrid->marketing_campaign_id)->delete();
     rollbackMemoryAndQuoteLink();
     runMigration('migrate:rollback',['--step'=>1]);
     check(DB::table('brand_assets')->value('path')==='original.png' && DB::table('brand_audiences')->count()===1,'Lost original data.');

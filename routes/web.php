@@ -20,6 +20,7 @@ use App\Http\Controllers\BrandController;
 use App\Http\Controllers\BrandControlController;
 use App\Http\Controllers\IntegrationController;
 use App\Http\Controllers\CreativeCampaignController;
+use App\Http\Controllers\CreativeBatchController;
 
 Route::middleware(['auth','throttle:90,1,creative-panel'])->controller(CreativeCampaignController::class)
     ->prefix('marketing/{brand}/parrilla')->whereNumber('brand')->name('creative.')->group(function () {
@@ -27,6 +28,10 @@ Route::middleware(['auth','throttle:90,1,creative-panel'])->controller(CreativeC
         Route::post('/', 'store')->name('store');
         Route::get('/{campaign}', 'show')->name('show');
         Route::post('/{campaign}', 'change')->name('change');
+        Route::post('/{campaign}/lotes/previa', [CreativeBatchController::class, 'preview'])->name('batches.preview');
+        Route::get('/{campaign}/lotes/previa', [CreativeBatchController::class, 'back']);
+        Route::post('/{campaign}/lotes', [CreativeBatchController::class, 'change'])->name('batches.change');
+        Route::get('/{campaign}/lotes', [CreativeBatchController::class, 'progress'])->name('batches.progress');
         Route::get('/{campaign}/{slot}/fondo', 'image')->name('image');
     });
 

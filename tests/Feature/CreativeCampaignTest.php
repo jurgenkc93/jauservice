@@ -18,6 +18,7 @@ use Tests\TestCase;
 class CreativeCampaignTest extends TestCase
 {
     use RefreshDatabase;
+    use Concerns\CreativeBatches;
 
     private Brand $brand;
 
@@ -41,7 +42,7 @@ class CreativeCampaignTest extends TestCase
         $this->brand = $project->brands()->create(['name' => 'JauService', 'profile' => [], 'guidelines' => [], 'status' => 'active'])->refresh();
         $this->actingAs($owner);
         $base = '/marketing/'.$this->brand->id.'/parrilla';
-        $this->get($base)->assertOk()->assertSee('Que te encuentren')->assertSee('Parrillas guardadas (0)');
+        $this->get($base)->assertOk()->assertSee('Que te encuentren')->assertSee('Aún no hay parrillas.');
         $pilot = Studio::pilot();
         $pieces = array_map(fn ($p) => array_diff_key($p, ['id' => 1]), $pilot['piezas']);
         $this->postJson($base, ['name' => $pilot['campana'], 'objective' => $pilot['objetivo'], 'channel' => 'Ambos', 'cta' => 'Escríbenos',
@@ -50,17 +51,55 @@ class CreativeCampaignTest extends TestCase
         $this->url = $base.'/'.$this->campaign->uuid;
     }
 
-    public function test_owner_can_find_saved_campaigns_from_the_brand_and_sheet(): void
+    public function test_campaign_and_grid_links_only_appear_in_the_sidebar(): void
     {
         $history = route('creative.index', $this->brand);
-        $this->get('/marketing')->assertOk()->assertSee('Ver parrillas de JauService')->assertSee($history);
-        foreach (['marketing.show', 'marketing.sheet'] as $route) {
-            $this->get(route($route, $this->brand))->assertOk()->assertSee('Parrillas recientes')
-                ->assertSee($history)->assertSee($this->url)->assertSee($this->campaign->brief['name']);
+        $plan = $history.'?campana='.$this->campaign->marketingCampaign->uuid;
+        foreach (['/marketing', route('marketing.show', $this->brand), route('marketing.sheet', $this->brand),
+            route('marketing.control', [$this->brand, 'preferences']), $history, $plan, $this->url] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            [$sidebar, $content] = explode('</aside>', $html, 2);
+            $this->assertStringContainsString('id="menu-campanas"', $sidebar);
+            $this->assertStringContainsString('href="'.$plan.'"', $sidebar);
+            $this->assertStringContainsString('id="menu-parrillas"', $sidebar);
+            $this->assertStringContainsString('href="'.url($this->url).'"', $sidebar);
+            $this->assertStringNotContainsString('href="'.$history, $content);
         }
-        $this->get($history)->assertOk()->assertSee('Parrillas guardadas (1)')->assertSee($this->url);
         $this->brand->update(['status' => 'archived']);
         $this->get(route('marketing.show', $this->brand))->assertOk()->assertDontSee($history)->assertDontSee($this->url);
+        $this->get('/marketing')->assertOk()->assertDontSee('id="studio-menu"', false);
+    }
+
+    public function test_sidebar_filters_grids_by_campaign_and_brand(): void
+    {
+        $other = $this->brand->project->brands()->create(['name' => 'Otra', 'profile' => [], 'guidelines' => [], 'status' => 'active']);
+        $this->get(route('marketing.show', $other))->assertOk()->assertDontSee($this->campaign->uuid);
+        $this->get('/marketing')->assertOk()->assertSee(route('creative.index', $other))->assertSee($this->campaign->uuid);
+
+        $second = $this->campaign->marketingCampaign->replicate(['uuid']);
+        $second->save();
+        $grid = $this->campaign->replicate(['uuid']);
+        $second->grids()->save($grid);
+        $this->get(route('creative.index', $this->brand))->assertOk()->assertSee($grid->uuid)->assertSee($this->campaign->uuid);
+        $this->get(route('creative.index', [$this->brand, 'campana' => $second->uuid]))->assertOk()
+            ->assertSee($grid->uuid)->assertDontSee($this->campaign->uuid);
+        $this->get($this->url)->assertOk()->assertSee($second->uuid)->assertDontSee($grid->uuid);
+    }
+
+    public function test_sidebar_pages_campaigns_and_grids_independently(): void
+    {
+        $plan = $this->campaign->marketingCampaign;
+        for ($i = 0; $i < 12; $i++) {
+            $plan->replicate(['uuid'])->save();
+            $plan->grids()->save($this->campaign->replicate(['uuid']));
+        }
+        $base = route('creative.index', $this->brand);
+        $this->get($base)->assertOk()->assertDontSee($this->campaign->uuid)->assertDontSee($plan->uuid)
+            ->assertSee('lista=2#menu-campanas')->assertSee('page=2#menu-parrillas');
+        $this->get($base.'?lista=2')->assertOk()->assertSee($plan->uuid)->assertDontSee($this->campaign->uuid);
+        $this->get($base.'?lista=2&page=2')->assertOk()->assertSee($plan->uuid)->assertSee($this->campaign->uuid);
+        $this->get($base.'?campana='.$plan->uuid.'&page=2')->assertOk()->assertSee($this->campaign->uuid)
+            ->assertSee('campana='.$plan->uuid.'&page=1#menu-parrillas');
     }
 
     public function test_existing_grid_keeps_its_link_and_proposals_after_migration(): void
@@ -99,7 +138,7 @@ class CreativeCampaignTest extends TestCase
         $this->assertSame($this->campaign->brief['objective'], $second->brief['objective']);
         $this->assertCount(2, $second->cards);
         $this->assertCount(6, $this->campaign->refresh()->cards);
-        $this->get($history)->assertOk()->assertSee('Parrillas guardadas (2)')->assertSee('Semana dos');
+        $this->get($history)->assertOk()->assertSee('2 parrillas')->assertSee('Semana dos');
         $this->get($base.'/'.$second->uuid)->assertOk()->assertSee('Fecha prevista · 2027-01-09');
         $other = $this->brand->project->brands()->create(['name' => 'Otra', 'profile' => [], 'guidelines' => [], 'status' => 'active']);
         $otherBase = route('creative.index', $other);
@@ -212,12 +251,16 @@ class CreativeCampaignTest extends TestCase
         $this->order('all')->assertUnprocessable();
         config(['creative.max_calls' => 6]);
         $this->order('all', ['full' => false])->assertUnprocessable();
-        $this->order('all')->assertRedirect();
-        $this->deliver($result)->assertConflict();
-        $this->deliver($this->claim('P01B') + ['status' => 'error'])->assertOk();
+        $this->order('all')->assertUnprocessable();
+        $this->allowBatches($claim['job']);
+        $this->confirmBatch($this->previewBatch())->assertRedirect();
+        $this->assertSame(5, DB::table('creative_jobs')->whereNotNull('scope_hash')->count());
+        $lease = $this->nextJob(['openai'])->assertOk()->json();
+        $this->sendJob($lease)->assertOk();
+        $this->deliver(['status' => 'uncertain'] + $lease)->assertOk();
         $this->assertSame('error', $this->campaign->refresh()->cards['P01B']['state']);
         $this->assertSame('queued', $this->campaign->cards['P02A']['state']);
-        $this->assertSame(5, DB::table('creative_jobs')->where('state', 'waiting')->count());
+        $this->assertSame(4, DB::table('creative_jobs')->where('state', 'waiting')->count());
     }
 
     public function test_expiry_and_text_contract(): void

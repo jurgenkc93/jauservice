@@ -39,7 +39,7 @@ const base = 'http://127.0.0.1:18080';
             return page;
         }
         const page = await register(adminEmail,'JauService');
-        await page.getByRole('link',{name:'Parrilla comercial'}).click();
+        await page.click('.sidebar #menu-campanas .studio-action');
         assert.equal(await page.locator('[name=name]').inputValue(),'Que te encuentren y te escriban');
         await page.click('#brief button.primary');
         await page.waitForSelector('.proposal');
@@ -52,16 +52,28 @@ const base = 'http://127.0.0.1:18080';
         await action('#P01A [value=approve]');
         await page.waitForSelector('#P01A .approved');
         const fs = require('node:fs');
-        fs.mkdirSync('docs/capturas',{recursive:true});
+        const dir=fs.mkdtempSync('tmp/browser-test-parrilla-');
+        const captures=process.env.TEST_CAPTURES || 'docs/capturas';
+        fs.mkdirSync(captures,{recursive:true});
         for(const width of [1440,390]){
             await page.setViewportSize({width,height:940});
             await page.evaluate(()=>window.scrollTo(0,0));
             await page.waitForSelector('#P03B [data-png]:enabled');
             assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-            if(width<500)await page.locator('#P01A').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+scrollY-84));
-            await page.screenshot({path:'docs/capturas/parrilla-'+width+'.png',fullPage:width>500});
+            assert.equal(await page.locator('main a[href*="/parrilla"]').count(),0);
+            if(width<500)await page.click('.studio-toggle');
+            else assert(await page.locator('#menu-campanas').evaluate(el=>el.getBoundingClientRect().top>=0));
+            await page.waitForSelector('.sidebar #menu-campanas a[aria-current]');
+            await page.waitForSelector('.sidebar #menu-parrillas a[aria-current=page]');
+            assert(await page.evaluate(()=>document.querySelector('#studio-menu').getBoundingClientRect().right<=innerWidth));
+            if(width<500){
+                await page.screenshot({path:dir+'/menu-mobile.png'});
+                await page.keyboard.press('Escape');
+                await page.waitForSelector('#studio-menu',{state:'hidden'});
+                await page.locator('#P01A').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+scrollY-84));
+            }
+            await page.screenshot({path:captures+'/parrilla-'+width+'.png',fullPage:width>500});
         }
-        const dir=fs.mkdtempSync('tmp/browser-test-parrilla-');
         for(const id of ['P01A','P01B','P02A','P02B','P03A','P03B'])for(const fmt of ['png','txt']){
             const [file]=await Promise.all([page.waitForEvent('download'),page.click('#'+id+' [data-'+fmt+']')]);
             const bytes=fs.readFileSync(await file.path());
@@ -77,6 +89,12 @@ const base = 'http://127.0.0.1:18080';
         await action('#P01A [value=regenerate]');
         assert.match(await page.locator('#P01A .state').innerText(),/v3/);
         assert.match(await page.locator('#P01B .state').innerText(),/v1/);
+        await page.click('.studio-toggle');
+        await page.click('#menu-campanas a[aria-current]');
+        await page.waitForSelector('#brief [name=grid_name]');
+        await page.click('.studio-toggle');
+        await page.click('#menu-parrillas .studio-list a:first-child');
+        await page.waitForSelector('#P01A');
         console.log('OK · 6 propuestas, aprobación, PNG 1080×1350, TXT, edición, regeneración y móvil.');
     } finally { await browser.close(); }
 })().catch(error=>{console.error(error.message.split('Call log')[0]);process.exitCode=1;});

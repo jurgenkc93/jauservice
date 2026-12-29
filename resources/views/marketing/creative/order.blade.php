@@ -1,6 +1,6 @@
 @if(config('creative.enabled') && $item->token_hash && $item->expires_at?->isFuture())
-<details><summary>{{ $slot==='all'?'Autorizar todas las imágenes':'Solicitud real para esta variante' }}</summary>
-@foreach($slot==='all'?['image']:['image','text'] as $kind)
+<details><summary>Solicitud real para esta variante</summary>
+@foreach(['image','text'] as $kind)
 @php($quote=\App\Services\Creative\Dispatch::quote($subset,$kind,$item->brief))
 <form method="post">
     @include('marketing.creative.stamp')
@@ -18,7 +18,9 @@
     @if($quote['known'])
         <label>Reserva para tarifas conocidas en centavos USD<input name="budget" required type="number" value="{{ $quote['known'] }}" min="{{ $quote['known'] }}"></label>
     @endif
-    @if($slot==='all')<label><input type="checkbox" required name="full" value="1"> Confirmo el lote completo por separado</label>@endif
+    @if(\App\Services\Creative\BatchQueue::replacement($subset[$slot], $kind))
+        <label><input type="checkbox" required name="replace" value="1"> Confirmo sustituir {{ $slot }} v{{ $subset[$slot]['version'] }} y retirar su aprobación</label>
+    @endif
     <label><input type="checkbox" name="consent" value="1" required> Revisé los datos públicos y autorizo este gasto y destino</label>
     <button name="action" value="queue">Reservar {{ $kind==='image'?'imagen':'texto' }}</button>
 </form>

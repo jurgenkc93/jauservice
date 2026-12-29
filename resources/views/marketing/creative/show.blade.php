@@ -7,10 +7,7 @@
 @endphp
 <div class="top"><div><span class="eyebrow">{{ $brief['channel']==='Ambos'?'Instagram + Facebook':$brief['channel'] }} · 1080 × 1350</span>
 <h1>{{ $brief['grid_name'] ?? 'Parrilla inicial' }}</h1></div><span class="pill">{{ $approved }} de {{ $brief['count'] }} aprobadas</span></div>
-@if($item->marketingCampaign)
-    @php($history = route('creative.index', [$brand, 'campana' => $item->marketingCampaign->uuid]))
-    <div class="top"><a href="{{ $history }}">Campaña · {{ $brief['name'] }}</a><a href="{{ $history }}#brief">Añadir otra parrilla</a></div>
-@endif
+<p>Campaña · {{ $brief['name'] }}</p>
 @if(!empty($brief['starts']))<p>Periodo · {{ $brief['starts'] }} al {{ $brief['ends'] }}</p>@endif
 <p>{{ $brief['objective'] }}</p>
 <details class="paper"><summary>Estrategia y ficha comercial · Dante Valerio</summary>
@@ -23,6 +20,7 @@
 <p class="notice">{{ $brief['compare']==='providers'?'Mismo prompt para dos proveedores. Los bocetos coinciden hasta recibir imágenes.':'Compara A y B en cada columna y elige una por pieza.' }}
 @if(collect($cards)->contains(fn($card)=>!$card['image'])) Los bocetos simulados no incluyen imágenes reales. @endif
 @if(!$logo) Falta un logotipo oficial con uso local autorizado. @endif</p>
+@include('marketing.creative.batches')
 <div class="proposals pieces-{{ $brief['count'] }}" data-palette="{{ json_encode($palette) }}" data-logo="{{ $logo?route('marketing.download',[$brand,$logo->id,'preview'=>1]):'' }}" data-cta="{{ $brief['cta'] }}">
 @foreach(['A','B'] as $letter)
 @foreach($cards as $slot=>$card)
@@ -54,7 +52,9 @@
     <form method="post">
         @include('marketing.creative.stamp')
         @if($card['state']==='queued')
-            <button name="action" value="cancel">Cancelar reserva</button>
+            @unless($batches->contains(fn ($b) => $b->jobs->where('slot',$slot)->where('state','sent')->isNotEmpty()))
+                <button name="action" value="cancel">Cancelar reserva</button>
+            @endunless
         @elseif(!$card['selected'])
             <button class="primary" name="action" value="select">Elegir variante {{ $letter }}</button>
         @else
@@ -80,7 +80,7 @@
     @endif
     <details><summary>Dirección creativa · Elías Vértice</summary><p>{{ $card['prompt'] }}</p></details>
     <div class="exports"><button type="button" data-png disabled>Descargar PNG</button><button type="button" data-txt>Texto y prompt</button></div>
-    @if($card['state']!=='queued')
+    @if($card['state']!=='queued' && !\App\Services\Creative\BatchQueue::uncertain($item,$slot))
         @include('marketing.creative.order',['subset'=>[$slot=>$card]])
     @endif
     </div>
@@ -97,10 +97,10 @@
     @if(config('creative.enabled') || $item->token_hash)
         <form method="post" id="service">@include('marketing.creative.stamp',['slot'=>null])
         @if($item->token_hash)
-            <p>Identidad creativa válida hasta {{ $item->expires_at }}. Al revocarla se cancelan las reservas.</p>
+            <p>Identidad creativa válida hasta {{ $item->expires_at }}. Al revocarla se cancelan los pendientes. Los envíos en curso requieren conciliación.</p>
             <button name="action" value="revoke">Revocar acceso creativo</button>
         @else
-            <label><input type="checkbox" name="confirm" value="1" required> Autorizar a n8n durante 7 días solo para trabajos confirmados de esta campaña</label>
+            <label><input type="checkbox" name="confirm" value="1" required> Autorizar a n8n durante 7 días solo para trabajos confirmados de esta parrilla</label>
             <button name="action" value="grant">Emitir acceso creativo</button>
         @endif
         </form>
@@ -108,7 +108,7 @@
         @foreach($jobs as $job)
             <p>{{ $job->slot }} · {{ $job->provider }} · {{ $job->kind }} · {{ now()->gte($job->expires_at)?'Vencido · cancela para continuar':($job->state==='waiting'?'Listo para reclamar':'Reservado') }} · <code>{{ $job->uuid }}</code></p>
         @endforeach
-        @include('marketing.creative.order',['slot'=>'all','subset'=>$cards])
+        <p>Los trabajos manuales usan JS-MKT-001. Los lotes se consultan arriba.</p>
     @endif
 </section>
 @endsection

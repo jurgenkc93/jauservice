@@ -6,7 +6,7 @@
 @endpush
 @section('body')
 <div class="studio">
-    <nav><a href="{{ route('marketing.show',$brand) }}">{{ $brand->name }}</a> &nbsp; / &nbsp; <a href="{{ route('creative.index',$brand) }}">Parrilla comercial</a></nav>
+    <nav><a href="{{ route('marketing.show',$brand) }}">← {{ $brand->name }}</a></nav>
     @if($errors->any())<p class="warn" role="alert">{{ $errors->first() }}</p>@endif
     @yield('studio')
 </div>

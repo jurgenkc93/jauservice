@@ -1,6 +1,22 @@
 # JauService · Avances de automatización multimarca
 
-**Corte del 27 de diciembre de 2026** · Fase 2.3 sobre `09e2b19` · [Auditoría de n8n](JAUSERVICE_AUDITORIA_N8N_MCP.md) · [Entrega 2.3](../docs/JAUSERVICE_PARRILLA_FASE_02_3.md)
+**Actualización local del 29 de diciembre de 2026** · [Fase 2.5](../docs/JAUSERVICE_LOTES_FASE_02_5.md) sobre los cambios locales 2.3.1 de `ccc74f2` · [Auditoría de n8n](JAUSERVICE_AUDITORIA_N8N_MCP.md) · [Entrega 2.3](../docs/JAUSERVICE_PARRILLA_FASE_02_3.md)
+
+### Campañas y parrillas
+
+Una campaña reúne la estrategia de la marca y puede tener varias parrillas independientes. Cada parrilla tiene nombre, canal, piezas y propuestas propias. El periodo y las fechas previstas de las piezas son opcionales y no activan publicaciones. La [migración de agrupación](../database/migrations/2027_01_08_000000_group_creative_grids.php) conserva los enlaces y las propuestas anteriores.
+
+En Marketing, el menú lateral muestra las campañas y parrillas de las marcas activas del titular. Al abrir una marca, la lista se limita a esa marca. Elegir una campaña filtra sus parrillas y permite añadir otra con la misma estrategia. Los dos listados tienen paginación independiente. En móvil se abren con **Campañas y parrillas**.
+
+[Menú en escritorio](../docs/capturas/menu-campanas-1440.png) · [Menú en móvil](../docs/capturas/menu-campanas-390.png) · Prueba local con datos ficticios en Chrome y 274 de 274 pruebas superadas en SQLite.
+
+### Lotes de parrilla · 2.5
+
+El titular puede revisar y autorizar una selección, solo las faltantes, un reintento seguro o una regeneración individual. La credencial pertenece a la **parrilla**. La vista previa separa imágenes y textos. El avance distingue tareas terminadas de archivos recibidos y conserva reservas inciertas hasta conciliarlas. Los avisos de cierre se consultan en el menú de Marketing. Las propuestas siguen bajo revisión humana.
+
+[JS-MKT-002 en n8n](https://n8n-kc.jauservice.com/workflow/aCKjEWxM2vey05NE) se creó por MCP como borrador inactivo, sin publicar ni ejecutar. Sus 11 nodos y 11 conexiones coinciden con la [plantilla](../docs/n8n/JS-MKT-002-Lotes.json). No se asignaron credenciales. El horario y la rama alternativa de OpenAI quedaron apagados.
+
+### Próxima validación
 
 **El siguiente hito es validar una sola imagen desde Hostinger con presupuesto confirmado.** La campaña «Que te encuentren y te escriban» completó el recorrido local desde la solicitud hasta la aprobación y las descargas con proveedores simulados. El borrador JS-MKT-001 quedó creado e inactivo en n8n. Quedan pendientes el despliegue, las credenciales y la prueba real. El piloto de lectura JS-INT-001 sigue intacto y conserva su propio proceso de aceptación.
 
@@ -19,6 +35,9 @@ La secuencia sigue las recomendaciones del [diagnóstico multimarca, sección 10
 | [2.2.1 · Contexto autorizado](../docs/JAUSERVICE_CONTEXTO_FASE_02_2_1.md) | La vista previa explica inclusiones, omisiones y listas parciales. Se afinó el filtro de texto y se estabilizó el orden de los campos visuales en MySQL. Se conserva el esquema 1.0. | Pruebas dirigidas correctas en ambos motores |
 | [Piloto JS-INT-001](JAUSERVICE_AUDITORIA_N8N_MCP.md) | El borrador remoto conserva los seis nodos y las cinco conexiones de la plantilla. Se asignaron los valores del piloto y una referencia de autenticación compartida. | Inspeccionado por MCP. Aceptación real pendiente |
 | [2.3 · Parrilla comercial](../docs/JAUSERVICE_PARRILLA_FASE_02_3.md) | Campaña editable, comparación A/B, revisión, corrección, regeneración individual, aprobación por versión y exportación PNG y TXT. Cuatro roles y API creativa independiente. | Recorrido simulado verificado en escritorio y móvil |
+| 2.3.1 · Campañas y parrillas | Estrategia compartida, parrillas independientes y navegación lateral por marca. | Local |
+| 2.4 · Primera imagen real | Falta el comprobante de proveedor y la aceptación del titular. | **Pendiente** |
+| [2.5 · Lotes](../docs/JAUSERVICE_LOTES_FASE_02_5.md) | Autorización por versión, topes por marca y proveedor, sondeo de cola, conciliación y aviso interno. | Probado con simulaciones. Sin despliegue |
 | [JS-MKT-001](../docs/n8n/JS-MKT-001-Parrilla.json) | Nueve nodos y nueve conexiones verificados por MCP. Programación y guardado de ejecuciones desactivados. Sin credenciales asignadas. | Borrador remoto inactivo y sin ejecutar |
 
 ## Cómo funciona hoy
@@ -28,7 +47,7 @@ La secuencia sigue las recomendaciones del [diagnóstico multimarca, sección 10
 3. **Acceso externo.** La identidad técnica necesita una concesión vigente para esa marca, finalidad y operación. JauService comprueba titularidad, políticas y aprobación en cada lectura. Leer identidad visual, generar imágenes y utilizar originales son permisos independientes.
 4. **Revisión humana.** En **Marketing y Automatización → Integraciones → conexión → Accesos por marca → Vista previa**, el titular puede cotejar el resumen con el JSON. Si cambia la huella del contenido sujeto a revisión, la API exige una nueva aprobación. Los motivos de exclusión quedan en el panel.
 5. **Verificación manual.** n8n consulta primero la identidad y después el contexto. El resumen final muestra estado, UUID de marca, revisión y tres conteos. Los nodos intermedios reciben más información que el resumen.
-6. **Parrilla comercial.** En Marketing → marca activa → Parrilla comercial, el titular elige una propuesta por pieza. La salida a un proveedor exige una autorización propia, revisión del prompt y confirmación de gasto. La aprobación editorial se mantiene separada de cualquier publicación.
+6. **Parrilla comercial.** En Marketing → menú lateral → Campañas → Parrillas, el titular elige una propuesta por pieza. La salida a un proveedor exige una autorización propia, revisión del prompt y confirmación de gasto. La aprobación editorial se mantiene separada de cualquier publicación.
 
 ## Evidencia de las entregas
 
@@ -42,10 +61,11 @@ Resultados históricos de las suites completas documentadas en cada fase. Cada f
 | 2.2 | 183/183 | 182/183 | 8/8 de lectura en cada motor y pruebas del panel con datos ficticios |
 | 2.2.1 | 258/258 | 257/258 | 80/80 de lectura y filtrado en cada motor. Panel revisado a 360 y 1280 px |
 | 2.3 | 266/266 | 266/266 | 4 827 comprobaciones por motor. Migraciones reversibles, pruebas de proveedor simulado y doce descargas desde Chrome |
+| 2.5 | 282/282 | 281 correctas, 1 omitida | 5 160 y 5 155 comprobaciones. La prueba exclusiva de SQLite se omite en MySQL. El ciclo de migraciones se verificó por separado en ambos motores. |
 
 **Cotizaciones.** La revisión `09e2b19` fijó el orden de los campos públicos en [ClientJob](../app/Models/ClientJob.php) y agregó [pruebas de regresión](../tests/Feature/ClientJobTest.php). La suite completa de la fase 2.3 pasó en MySQL 8.4.13, incluido el caso histórico de revocación del enlace.
 
-**Despliegue.** La fase 2.3 añade una migración para campañas y trabajos creativos. Se comprobó en bases desechables. El estado de las bases de trabajo y de producción requiere verificación antes de desplegar.
+**Despliegue.** Las migraciones de campañas, agrupación y lotes se probaron solo en bases desechables. El estado de las bases de trabajo y de producción requiere verificación antes de desplegar.
 
 ## Próximas decisiones y criterios de cierre
 
@@ -56,7 +76,10 @@ Resultados históricos de las suites completas documentadas en cada fase. Cada f
 - [ ] Cotejar Express Plus con el catálogo vigente. La galería de P03 carece de respaldo en el catálogo base y bloquea la aprobación. Confirmar también el logotipo autorizado.
 - [ ] Desplegar la aplicación y verificar el volumen privado de marcas, la cuota de API y las credenciales creativas separadas en n8n.
 - [ ] Autorizar una imagen P01A con el límite de una solicitud. Comprobar resultado y gasto siguiendo la [guía de activación](../docs/JAUSERVICE_PARRILLA_FASE_02_3.md).
-- [ ] Decidir por separado si se autoriza el lote completo. Mantener apagados la programación y los envíos.
+- [x] Verificar las colas automáticas con proveedores simulados y dos procesos concurrentes en MySQL.
+- [ ] Tras aceptar 2.4, registrar el UUID del trabajo piloto, tarifas y límites mensuales por marca y proveedor. Sin ellos se bloquea la autorización automática.
+- [ ] Verificar credencial por parrilla, retención efectiva y origen alojado. Ensayar una sola variante y confirmar el coste antes de habilitar el sondeo.
+- [ ] Autorizar por separado solo las faltantes. Con P01A ya generada, el lote de imágenes debe contener cinco variantes.
 
 ### 2. Aceptar la lectura de una marca
 
@@ -71,7 +94,7 @@ Tras aceptar el piloto, delimitar una lectura comercial con permisos propios, ca
 
 ### 4. Evaluar calendario y publicación
 
-La fase 2.3 llega hasta la descarga. Siguen pendientes el calendario, publicación, medición y seguimiento de conversaciones. La ficha comercial conserva la palabra clave y pregunta inicial para una decisión posterior sobre CRM y atención comercial. No hay respuestas automáticas.
+La fase 2.5 llega hasta la revisión y descarga del resultado. Siguen pendientes el calendario, publicación, medición y seguimiento de conversaciones. La ficha comercial conserva la palabra clave y pregunta inicial para una decisión posterior sobre CRM y atención comercial. No hay respuestas automáticas.
 
 ## Referencias de trabajo
 

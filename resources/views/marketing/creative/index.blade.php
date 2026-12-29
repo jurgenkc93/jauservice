@@ -1,33 +1,13 @@
 @extends('marketing.creative.base')
 @section('studio')
 <div class="top"><div><span class="eyebrow">Estudio de marca</span><h1>Parrilla comercial</h1></div><span class="pill">Simulación · sin gasto</span></div>
-<section class="paper">
-    @if($plan)
-        <div class="top"><h2>Campaña · {{ $plan->strategy['name'] }}</h2><a href="{{ route('creative.index',$brand) }}">Todas las campañas</a></div>
+@if($plan)
+    <section class="paper">
+        <h2>Campaña · {{ $plan->strategy['name'] }}</h2>
         <p>{{ $plan->strategy['objective'] }}</p>
         <p>Audiencia · {{ $plan->strategy['audience'] }}<br>Oferta · {{ $plan->strategy['offer'] }}<br>Llamada a la acción · {{ $plan->strategy['cta'] }}</p>
-    @else
-        <div class="top"><h2>Campañas ({{ $plans->total() }})</h2><a href="#brief">Nueva campaña</a></div>
-        @forelse($plans as $row)
-            <div class="top">
-                <p><a href="{{ route('creative.index',[$brand,'campana'=>$row->uuid]) }}">{{ $row->strategy['name'] }}</a> · {{ $row->grids_count }} {{ $row->grids_count === 1 ? 'parrilla' : 'parrillas' }}</p>
-                <a href="{{ route('creative.index',[$brand,'campana'=>$row->uuid]) }}#brief">Añadir parrilla</a>
-            </div>
-        @empty
-            <p>Crea una campaña con su primera parrilla para comenzar.</p>
-        @endforelse
-        {{ $plans->links() }}
-    @endif
-</section>
-<section class="paper" id="historial">
-    <div class="top"><h2>Parrillas guardadas ({{ $campaigns->total() }})</h2>@if($plan)<a href="#brief">Añadir parrilla</a>@endif</div>
-    @forelse($campaigns as $campaign)
-        <p><a href="{{ route('creative.show',[$brand,$campaign->uuid]) }}">{{ $campaign->brief['name'] }} · {{ $campaign->brief['grid_name'] ?? 'Parrilla inicial' }}</a> · {{ count($campaign->cards) }} propuestas @if(!empty($campaign->brief['starts'])) · {{ $campaign->brief['starts'] }} al {{ $campaign->brief['ends'] }} @endif · Creada el {{ $campaign->created_at->timezone('America/Mexico_City')->format('d/m/Y H:i') }} CDMX</p>
-    @empty
-        <p>Aún no hay parrillas en esta página. @if($campaigns->total())<a href="{{ $campaigns->url(1) }}">Volver al inicio del historial</a>@else Crea la primera con el formulario de abajo.@endif</p>
-    @endforelse
-    {{ $campaigns->links() }}
-</section>
+    </section>
+@endif
 <form class="paper" method="post" id="brief" action="{{ route('creative.store',$brand) }}">
     @csrf
     <div class="top"><h2>{{ $plan ? 'Añadir parrilla a '.$plan->strategy['name'] : 'Nueva campaña y primera parrilla' }}</h2><div><button type="reset">Cargar ejemplo JauService</button> <button type="button" id="empty-brief">Empezar en blanco</button></div></div>

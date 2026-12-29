@@ -1,0 +1,84 @@
+// Solo con tests/serve-browser-tests.php --mysql --batches. Los dos procesos usan la misma base temporal.
+const {chromium}=require('playwright-core');
+const assert=require('node:assert/strict');
+const {adminEmail}=require('../tmp/browser-test-accounts.json');
+const base='http://127.0.0.1:18080';
+const peer='http://127.0.0.1:18081';
+const captures=require('node:fs').mkdtempSync('tmp/browser-test-batches-');
+(async()=>{
+    const browser=await chromium.launch({executablePath:process.env.TEST_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+    try {
+        const page=await browser.newPage({viewport:{width:1440,height:960}});
+        page.setDefaultTimeout(10000);
+        await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+        await page.goto(base+'/login');
+        await page.fill('#account-login [name=email]',adminEmail);
+        await page.fill('#account-login [name=password]','MiClaveSegura2026');
+        await page.click('#account-login button');
+        await page.waitForURL('**/inicio');
+        await page.goto(base+'/marketing');
+        assert(await page.getByText('Marca de prueba').count());
+        await page.click('#menu-campanas .studio-action');
+        await page.click('#brief button.primary');
+        await page.waitForSelector('#service');
+        await page.check('#service [name=confirm]');
+        await page.click('#service [value=grant]');
+        await page.waitForSelector('#issued input');
+        const token=await page.inputValue('#issued input');
+        const call=async (action,data,origin=base)=>{
+            const r=await fetch(origin+'/api/creative/'+action,{method:'POST',redirect:'error',
+                headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(data)});
+            assert.equal(r.status,200,action+' HTTP '+r.status);
+            return r.json();
+        };
+        await Promise.all([page.waitForNavigation(),page.click('#issued button')]);
+        await page.click('#batches details:first-of-type summary');
+        await page.click('#batches details:first-of-type button[value=missing]');
+        await page.waitForSelector('.batches .batch-line');
+        assert.equal(await page.locator('.batch-line').count(),6);
+        assert.equal(await page.locator('.batches .warn').count(),0,await page.locator('.batches .warn').allTextContents().then(x=>x.join(' ')));
+        for(const width of [1440,390]){
+            await page.setViewportSize({width,height:960});
+            assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+            await page.screenshot({path:captures+'/lotes-'+width+'.png'});
+        }
+        await page.check('[name=consent]');
+        await page.click('.batches button.primary');
+        await page.waitForSelector('#batch-progress [data-pending]');
+        const both=await Promise.all([call('next',{}),call('next',{},peer)]);
+        assert.deepEqual(both.map(r=>r.status).sort(),['busy','reserved']);
+        const lease=both.find(x=>x.status==='reserved');
+        const sent=await call('send',lease);
+        assert.equal(sent.model,'simulado');
+        const image=await page.evaluate(()=>{
+            const canvas=document.createElement('canvas');
+            canvas.width=640;canvas.height=800;
+            const ctx=canvas.getContext('2d');
+            ctx.fillStyle='#206289';ctx.fillRect(0,0,640,800);
+            return canvas.toDataURL().split(',')[1];
+        });
+        const response={...lease,image,status:'ok'};
+        const delivered=await Promise.all([call('result',response),call('result',response,peer)]);
+        assert(delivered.every(r=>r.status==='done'));
+        const second=await call('next',{});
+        await call('send',second);
+        await call('result',{...second,status:'uncertain'});
+        await page.waitForSelector('#batch-progress .batch-row:has-text("Resultado incierto")',{timeout:24000});
+        await page.click('#batch-progress button[value=cancel]');
+        await page.waitForSelector('#batch-progress a:has-text("Lote finalizado")');
+        assert.equal(await page.locator('#batch-progress .batch-row').count(),6);
+        assert.equal(await page.locator('#batch-progress .batch-row:has-text("Cancelado")').count(),4);
+        assert.equal((await call('next',{})).status,'empty');
+        await page.waitForSelector('#P01A [data-png]:enabled');
+        const [file]=await Promise.all([page.waitForEvent('download'),page.click('#P01A [data-png]')]);
+        const bytes=require('node:fs').readFileSync(await file.path());
+        assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[1080,1350]);
+        for(const width of [1440,390]){
+            await page.setViewportSize({width,height:1020});
+            await page.locator('#batch-progress').evaluate(el=>el.scrollIntoView());
+            assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+            await page.screenshot({path:captures+'/avance-'+width+'.png'});
+        }
+        console.log('OK · 6 variantes, dos procesos, una reserva, entrega concurrente, conciliación pendiente, cuatro cancelaciones, aviso y PNG.');
+    } finally {await browser.close();}
+})().catch(e=>{console.error(e.message.split('Call log')[0]);process.exitCode=1;});
