@@ -189,7 +189,7 @@ final class GridPlanner
                 'Conversa con nosotros antes de elegir.', 'Escríbenos tu pregunta.'], $i);
             $piece = [
                 'objetivo' => $goal, 'visual' => $scene, 'date' => $date, 'layout' => $layout,
-                'product' => $id, 'subject' => $subject, 'source_hash' => $product['hash'] ?? null,
+                'product' => $id, 'product_name'=>$product['name']??null, 'subject' => $subject, 'source_hash' => $product['hash'] ?? null,
                 'show_price' => $commercial && $subject === null,
                 'titular' => $hook, 'apoyo' => $support, 'palabra' => $word,
                 'texto' => $headline.' Conoce '.$name.'. '.$strategy['cta'].' con la palabra '.$word.' para hablar de '.

@@ -74,6 +74,8 @@ final class BatchAuthorization
             Dispatch::check(count($cards) === count($slots) && ($mode !== 'replace' || count($slots) === 1),
                 'Revisa la selección. Para regenerar varias, elige solo resultados sin aprobar.');
         }
+        ArtDirection::prepare($brand,$grid,array_keys($cards));
+        $cards=array_intersect_key($grid->cards,$cards);
         $quote = Dispatch::quote($cards, $kind, $grid->brief);
         $issues = Generation::obstacles($brand, $grid, $kind);
         if (count($cards) > config('creative.max_calls')) {
@@ -85,6 +87,7 @@ final class BatchAuthorization
         $lines = [];
         $catalog = CommercialValidator::catalog($brand);
         foreach ($quote['lines'] as $slot => $line) {
+            ArtDirection::validate($brand,$grid,$cards[$slot],$kind);
             $prompt = Dispatch::prompt($grid->brief, $cards[$slot], $kind);
             Dispatch::checkPrompt($prompt);
             $provider = $line['provider'];
@@ -148,6 +151,7 @@ final class BatchAuthorization
             'created_at' => now(), 'updated_at' => now()]);
         $cards = $grid->cards;
         foreach ($preview['lines'] as $slot => $line) {
+            $cards[$slot]['execution']=ArtDirection::trace($brand,$grid,$cards[$slot],$line,$preview['kind']);
             $cards[$slot]['version']++;
             $cards[$slot]['state'] = 'queued';
             $cards[$slot]['approval'] = null;

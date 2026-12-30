@@ -13,6 +13,7 @@
 @if(!empty($brief['starts']))<p>Periodo · {{ $brief['starts'] }} al {{ $brief['ends'] }}</p>@endif
 <p>{{ $brief['objective'] }}</p>
 @include('marketing.creative.dashboard')
+@include('marketing.creative.direction')
 <details class="paper"><summary>Estrategia y ficha comercial · Dante Valerio</summary>
 <p><b>Audiencia</b> · {{ $brief['audience'] }}</p><p><b>Oferta</b> · {{ $brief['offer'] }}</p>
 <p><b>Indicador</b> · {{ $brief['indicator'] }}</p>
@@ -47,9 +48,13 @@
 @php($review=$reviews[$slot])
 <article class="proposal {{ $card['selected']?'picked':'' }}" id="{{ $slot }}" data-card="{{ json_encode($card,JSON_UNESCAPED_UNICODE) }}">
     <div class="top"><b>{{ $piece }} · {{ $letter }} @if($card['selected']) ✓ Elegida @endif</b><span class="state {{ $card['state'] }}">{{ $states[$card['state']] }} · v{{ $card['version'] }}</span></div>
-    <canvas width="1080" height="1350" aria-label="{{ $card['titular'] }}"></canvas>
+    <div class="art-view" data-view="final">
+        @if($card['image'])<img hidden loading="lazy" alt="Imagen original sin composición" src="{{ $card['image'] }}">@endif
+        <canvas width="1080" height="1350" aria-label="{{ $card['titular'] }}"></canvas>
+    </div>
     <div class="body">
     <p><b>Imagen · {{ $snapshot['labels'][$slot]['image'] }}</b> · Texto · {{ $snapshot['labels'][$slot]['text'] }}</p>
+    @include('marketing.creative.design')
     @if(isset($card['based_on']))
         <small>Alternativa de {{ $card['based_on'] }} · v{{ $card['source_version'] }}</small>
     @endif
@@ -96,6 +101,9 @@
         @else
             @if(!in_array($card['state'],['approved','error']) && !$review['errors'])
                 <input type="hidden" name="fingerprint" value="{{ $review['fingerprint'] }}">
+                @if(($card['original']['trace']['composition']['mode']??null)==='generative' || $card['composition']['mode']==='generative')
+                    <label><input type="checkbox" required name="verified_art" value="1"> Verifiqué ortografía, logotipos, producto, oferta, precios, promoción y condiciones.</label>
+                @endif
                 <label><input type="checkbox" name="reviewed" value="1"> Verifiqué el arte, el texto y el alcance</label>
                 <button class="primary" name="action" value="approve">Aprobar versión {{ $card['version'] }}</button>
             @endif
@@ -103,7 +111,7 @@
         @endif
     </form>
     @if($card['state']!=='queued')
-    <details><summary>Editar o solicitar cambios</summary>
+    <details data-copy-editor><summary>Editar o solicitar cambios</summary>
         <form method="post">@include('marketing.creative.stamp')
             @include('marketing.creative.copy',['piece'=>$card])
             @include('marketing.creative.metadata')
@@ -116,7 +124,7 @@
     </details>
     @endif
     @if(isset($history[$slot]))
-        <details><summary>Versiones anteriores</summary>
+        <details><summary>Ver versión anterior e historial</summary>
         @foreach($history[$slot] as $version)
             <form method="post">@include('marketing.creative.stamp')
                 <input type="hidden" name="restore" value="{{ $version->version }}">
@@ -130,7 +138,7 @@
         </form>
     @endif
     <details><summary>Dirección creativa · Elías Vértice</summary><p>{{ $card['prompt'] }}</p></details>
-    <div class="exports"><button type="button" data-png disabled>Descargar PNG</button><button type="button" data-txt>Texto y prompt</button></div>
+    <div class="exports"><button type="button" data-png disabled>Descargar publicación · PNG</button><button type="button" data-txt>Texto y prompt</button></div>
     @if($card['state']!=='queued' && !in_array($slot,$unsettled,true))
         @include('marketing.creative.order',['subset'=>[$slot=>$card]])
     @endif

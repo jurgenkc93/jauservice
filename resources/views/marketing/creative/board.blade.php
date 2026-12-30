@@ -7,6 +7,9 @@
 <section class="paper" id="proposal">
     <span class="eyebrow">Propuesta de cambio · sin gasto</span>
     <h2>{{ $preview['note'] }}</h2>
+    @if(isset($preview['design_count']))
+        <p>Crear {{ $preview['design_count'] }} composiciones de {{ array_key_first($preview['changes']) }} con el archivo original, sin cambiar la pieza ni su aprobación.</p>
+    @else
     @foreach($preview['changes'] as $key=>$next)
         <details open><summary>{{ $key }} · v{{ $cards[$key]['version'] }} → v{{ $cards[$key]['version']+1 }}</summary>
             <div class="difference">
@@ -22,12 +25,13 @@
             </div>
         </details>
     @endforeach
+    @endif
     <form method="post">@include('marketing.creative.stamp',['slot'=>null])
         <input type="hidden" name="proposal" value="{{ $preview['token'] }}">
-        @if(collect(array_keys($preview['changes']))->contains(fn($key)=>$cards[$key]['approval']!==null))
+        @if(!isset($preview['design_count']) && collect(array_keys($preview['changes']))->contains(fn($key)=>$cards[$key]['approval']!==null))
             <label><input type="checkbox" name="replace" value="1" required> Sustituir la versión aprobada y devolverla a revisión</label>
         @endif
-        <button class="primary" name="action" value="apply">Aplicar {{ count($preview['changes']) }} cambios</button>
+        <button class="primary" name="action" value="apply">{{ isset($preview['design_count'])?'Crear diseños sin gasto':'Aplicar '.count($preview['changes']).' cambios' }}</button>
         <button name="action" value="discard" formnovalidate>Descartar</button>
     </form>
 </section>
@@ -112,6 +116,11 @@
     <h3>Distribución por producto</h3>
     @foreach($visible->groupBy(fn($card)=>$card['product'] ?? 'tema:'.($card['subject'] ?? '')) as $id=>$group)
         <p>{{ $catalog['products'][$id]['name'] ?? $group->first()['subject'] ?? 'Sin producto disponible' }} · {{ $group->count() }}</p>
+    @endforeach
+    <h3>Continuidad de la parrilla</h3>
+    <p>Comprobación local de posición, dirección, composición y catálogo. Revisa personalmente rostros, perspectiva, producto, márgenes y ortografía de cada imagen.</p>
+    @foreach($supervision as $key=>$notes)
+        @foreach($notes as $note)<p class="notice"><a href="#{{ $key }}">{{ $key }}</a> · {{ $note }}</p>@endforeach
     @endforeach
     <h3>Identidad y legibilidad</h3>
     <p>{{ $logo?'Logo oficial autorizado':'Revisar logo oficial' }} · {{ count($brand->profile['visual']['colors'] ?? [])?'Paleta de marca':'Paleta neutra provisional' }}</p>

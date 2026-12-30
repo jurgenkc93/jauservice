@@ -7,6 +7,8 @@ use App\Models\CreativeCampaign;
 use App\Models\MarketingCampaign;
 use App\Services\BrandHistory;
 use App\Services\Creative\BatchQueue;
+use App\Services\Creative\ArtDirection;
+use App\Services\Creative\DesignEditor;
 use App\Services\Creative\Generation;
 use App\Services\Creative\CommercialValidator;
 use App\Services\Creative\CreativeRevision;
@@ -126,7 +128,7 @@ final class EditorialController
             $brief = GridPlanner::brief($brand, $strategy, $grid, $catalog, $context);
             $owner = ['owner_id' => auth()->id(), 'brand_id' => $brand->id];
             $campaign = $plan ?? MarketingCampaign::create($owner + ['strategy' => $strategy]);
-            $item = $campaign->grids()->create($owner + ['brief' => $brief, 'cards' => Studio::cards($brief)]);
+            $item = $campaign->grids()->create($owner + ArtDirection::initialize($brand,$brief,$context));
             Audit::write('creative.plan', ['entity' => 'creative_campaign', 'resource' => $item->id]);
 
             return redirect()->route('creative.show', [$brand, $item->uuid]);
@@ -248,10 +250,20 @@ final class EditorialController
 
                 return redirect()->route('creative.show', [$brand, $grid->uuid])->withFragment('feed');
             }
+            if(isset($preview['design_count'])){
+                $slot=array_key_first($preview['changes']);
+                $r->merge(['version'=>$cards[$slot]['version'],'count'=>$preview['design_count']]);
+                $result=DesignEditor::change($brand,$grid,$r,$slot,'design_variants');
+                session()->forget($key);
+                return $result;
+            }
             foreach ($preview['changes'] as $slot => $next) {
                 $old = $cards[$slot];
                 abort_if($old['state'] === 'queued' || BatchQueue::uncertain($grid, $slot), 409);
                 Dispatch::check(! $old['approval'] || $r->boolean('replace'), 'Confirma la sustitución de la versión aprobada.');
+                if(isset($grid->brief['master'])){
+                    $next=ArtDirection::direct($grid->brief,$cards,$order,$slot,$next);
+                }
                 $cards[$slot] = ['version' => $old['version'] + 1, 'approval' => null, 'state' => 'review', 'selected' => $old['selected']] + $next;
             }
             $grid->cards = $cards;
@@ -273,7 +285,23 @@ final class EditorialController
                 $direction = $r->input('direction');
                 $note = $direction ? 'Dirección '.GridPlanner::DIRECTIONS[$direction] : $r->input('note');
                 $targets = $individual ? [$slot] : $r->input('targets', array_values(Studio::feed($order, $cards)));
-                $changes = CreativeRevision::propose($grid, $targets, $note, $direction, $individual);
+                $text=Str::lower(Str::ascii($note));
+                if(isset($grid->brief['master']))ArtDirection::checkInstruction($grid->brief['master'],$note);
+                if($individual && preg_match('/\b(tres|dos|una|[123])\s+(?:composiciones|composicion|disenos)\b/',$text,$match)){
+                    $designCount=['tres'=>3,'dos'=>2,'una'=>1][$match[1]]??(int)$match[1];
+                    $source=$cards[$slot];
+                    Dispatch::check($source['image'] && empty($source['asset']) && $source['state']!=='queued'
+                        && count(Studio::variantsByPiece($cards)[substr($slot,0,-1)])+$designCount<=count(Studio::VARIANTS),
+                        'Se requiere una fotografía generada y suficientes espacios para las alternativas.');
+                    $changes=[$slot=>$source];
+                }elseif($individual && preg_match('/(cambia|corrige|actualiza).{0,24}precio/',$text) && !str_contains($text,'inferior')){
+                    $source=$cards[$slot];
+                    $product=CommercialValidator::catalog($brand)['products'][$source['product']??'']??null;
+                    Dispatch::check(!empty($product['display']),'Se necesita una modalidad con precio autorizado. Revisa el catálogo.');
+                    $changes=[$slot=>array_replace($source,['show_price'=>true,'source_hash'=>$product['hash'],'product_name'=>$product['name'],'note'=>$note])];
+                }else{
+                    $changes = CreativeRevision::propose($grid, $targets, $note, $direction, $individual);
+                }
             }
             foreach ($changes as $next) {
                 Dispatch::check(mb_strlen($next['titular']) <= Studio::LIMITS['titular'] && mb_strlen($next['cta'] ?? '') <= 40,
@@ -281,6 +309,7 @@ final class EditorialController
             }
             $preview = ['revision' => $grid->revision, 'brand' => $brand->revision, 'owner' => auth()->id(),
                 'changes' => $changes, 'note' => $note, 'token' => Str::random(40)];
+            if(isset($designCount))$preview['design_count']=$designCount;
             session()->put($key, $preview);
 
             return redirect()->route('creative.show', [$brand, $grid->uuid])->with('studio_preview',$grid->uuid)->withFragment('proposal');

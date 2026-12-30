@@ -21,6 +21,7 @@ class CreativeCampaignTest extends TestCase
     use Concerns\CreativeBatches;
     use Concerns\EditorialStudio;
     use Concerns\GenerationStudio;
+    use Concerns\CompositionStudio;
 
     private Brand $brand;
 

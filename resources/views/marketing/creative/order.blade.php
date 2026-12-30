@@ -1,6 +1,7 @@
 <h3>Generar con IA</h3>
+<small>Una imagen nueva o una variante de texto requiere revisar el coste y autorizar el envío externo. El cambio de composición es local.</small>
 @foreach(['image'=>'imagen','text'=>'texto'] as $kind=>$label)
-    @php($target = $kind==='image'?$card['target']:($card['text_target']??'gemini'))
+    @php $target = $kind==='image'?$card['target']:($card['text_target']??'gemini'); @endphp
     @if($target==='local')
         <small>{{ ucfirst($label) }} · Solo bocetos. Cambia el proveedor en opciones avanzadas.</small>
     @else
@@ -18,7 +19,12 @@
 <p>Esta prueba queda pendiente de ejecución manual por el administrador.</p>
 @foreach(['image','text'] as $kind)
 @continue(($kind==='image'?$card['target']:($card['text_target']??'gemini'))==='local')
-@php($quote=\App\Services\Creative\Dispatch::quote($subset,$kind,$item->brief))
+@php
+    $diagnosticBrief = $item->brief + ['master' => $master];
+    $candidate = \App\Services\Creative\ArtDirection::direct($diagnosticBrief, $item->cards, $item->order(), $slot, $item->cards[$slot]);
+    $subset = [$slot => $candidate];
+    $quote = \App\Services\Creative\Dispatch::quote($subset, $kind, $diagnosticBrief);
+@endphp
 <form method="post">
     @include('marketing.creative.stamp')
     <input type="hidden" name="digest" value="{{ $quote['digest'] }}">
@@ -26,7 +32,7 @@
     <b>{{ $kind==='image'?'Fondo':'Redacción' }} · {{ count($subset) }} solicitudes como máximo</b>
     @foreach($quote['lines'] as $key=>$line)
     <p>{{ $key }} · {{ $line['provider'] }} · {{ $line['model'] }} {{ $line['ready']?'':'· Sin configurar' }}</p>
-    <small>{{ \App\Services\Creative\Dispatch::prompt($item->brief,$subset[$key],$kind) }}</small>
+    <small>{{ \App\Services\Creative\Dispatch::prompt($diagnosticBrief,$subset[$key],$kind) }}</small>
     @endforeach
     <input type="hidden" name="calls" value="{{ count($subset) }}">
     @if($quote['total']===null)

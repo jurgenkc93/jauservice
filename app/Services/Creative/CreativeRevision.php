@@ -51,6 +51,9 @@ final class CreativeRevision
     public static function propose(CreativeCampaign $grid, array $targets, string $note, ?string $direction, bool $individual): array
     {
         $changes = [];
+        $master=$grid->brief['master']??null;
+        if($master) ArtDirection::checkInstruction($master,$note);
+        $order=$grid->order();
         $cards = $grid->cards;
         $groups = Studio::variantsByPiece($cards);
         foreach ($grid->order() as $i => $piece) {
@@ -64,7 +67,12 @@ final class CreativeRevision
                 if ($direction) {
                     $new['layout'] = GridPlanner::layout($direction, $i, ! empty($old['show_price']));
                 } else {
-                    $new = self::interpret($old, $note, $i);
+                    $patch=Composition::interpret($note,$old,$cards[($order[$i-1]??'').'A']['composition']??null);
+                    if($patch && $master && isset($old['composition'])){
+                        $new['composition']=Composition::patch($old['composition'],$patch,$master,$old);
+                    }else{
+                        $new = self::interpret($old, $note, $i);
+                    }
                 }
                 if (! isset($old['layout']) && ! $direction && array_diff_key($new, ['layout' => 1]) == $old && ! preg_match('/claro|oscuro|variedad|contraste|teléfono|computadora|precio/iu', $note)) {
                     continue;
@@ -76,8 +84,12 @@ final class CreativeRevision
                 if ($new['scene'] !== $old['scene']) {
                     self::resetImage($new);
                 }
-                $new['prompt'] = GridPlanner::prompt($new);
-                $changes[$key] = $new;
+                if($master && $master['approved']){
+                    Dispatch::check($old['goal']===$new['goal'] && (!$direction || GridPlanner::DIRECTIONS[$direction]===$master['art']),
+                        'La propuesta cambia la función o dirección aprobada. Propón el cambio en el brief maestro.');
+                }
+                $new['prompt'] = isset($new['layout'])?GridPlanner::prompt($new):$old['prompt'];
+                $changes[$key] = $master ? ArtDirection::direct($grid->brief,$cards,$order,$key,$new) : $new;
             }
         }
         Dispatch::check((bool) $changes, 'Sin cambios aplicables. Indica fondo claro u oscuro, dispositivo, escenario, variedad, precio, enfoque comercial o «Titular: …». Las aprobadas quedan fuera de cambios colectivos.');
@@ -87,7 +99,7 @@ final class CreativeRevision
 
     public static function resetImage(array &$card): void
     {
-        unset($card['asset']);
+        unset($card['asset'],$card['original'],$card['execution']);
         $card['image'] = null;
         $card['provider'] = 'Simulado';
         $card['model'] = 'Estudio v2';

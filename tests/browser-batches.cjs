@@ -60,13 +60,7 @@ const captures=require('node:fs').mkdtempSync('tmp/browser-test-batches-');
         const lease=both.find(x=>x.status==='reserved');
         const sent=await call('send',lease);
         assert.equal(sent.model,'simulado');
-        const image=await page.evaluate(()=>{
-            const canvas=document.createElement('canvas');
-            canvas.width=640;canvas.height=800;
-            const ctx=canvas.getContext('2d');
-            ctx.fillStyle='#206289';ctx.fillRect(0,0,640,800);
-            return canvas.toDataURL().split(',')[1];
-        });
+        const image=require('node:fs').readFileSync('docs/capturas/estudio-253/fuente-simulada.png').toString('base64');
         const response={...lease,image,status:'ok'};
         const delivered=await Promise.all([call('result',response),call('result',response,peer)]);
         assert(delivered.every(r=>r.status==='done'));
@@ -91,6 +85,30 @@ const captures=require('node:fs').mkdtempSync('tmp/browser-test-batches-');
             assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
             await page.screenshot({path:captures+'/avance-'+width+'.png'});
         }
+        await page.goto(page.url().split('#')[0]+'#P01A');
+        const card=page.locator('#P01A');
+        await card.locator('[data-look=compare]').click();
+        assert(await card.locator('.art-view img').isVisible());
+        assert.equal(await card.locator('.art-view canvas').getAttribute('data-mockup'),'none');
+        for(const width of [390,1440]){
+            await page.setViewportSize({width,height:1000});
+            assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+            await card.locator('.art-view').screenshot({path:captures+'/comparar-'+width+'.png'});
+        }
+        await card.locator('[data-look=sketch]').click();
+        await card.locator('[data-sketch][data-drawn]').waitFor();
+        await card.locator('[data-look=final]').click();
+        await card.locator('.composition-editor > summary').click();
+        await card.locator('[data-prop=preset]').selectOption('minimal');
+        await card.locator('canvas[data-preset=minimal]').waitFor();
+        await Promise.all([page.waitForNavigation(),card.locator('[value=design]').click()]);
+        await card.locator('canvas[data-preset=minimal]').waitFor();
+        await Promise.all([page.waitForNavigation(),card.locator('[value=design_variants]').click()]);
+        await page.waitForSelector('#P01C canvas[data-drawn]');
+        assert.equal(await page.locator('#batch-progress .batch-row').count(),6);
+        const [source]=await Promise.all([page.waitForEvent('download'),page.locator('#P01C [download]').click()]);
+        assert(require('node:fs').readFileSync(await source.path()).toString('base64')===image);
+        console.log('OK · original, diseño, comparador, boceto y variante sin consumo. '+captures);
         console.log('OK · 6 variantes, dos procesos, una reserva, entrega concurrente, conciliación pendiente, cuatro cancelaciones, aviso y PNG.');
     } finally {await browser.close();}
 })().catch(e=>{console.error(e.stack.split('\n').filter(x=>x.includes('browser-batches.cjs')||x.includes('locator(')||x.includes('Timeout')).join('\n'));process.exitCode=1;});

@@ -79,6 +79,9 @@ final class CreativeHistory
             $this->layouts[$id] ??= [$card['product'] ?? null, $card['layout']];
         }
         $this->prompts[Str::lower(trim($card['prompt']))] = true;
+        if(isset($card['intent'],$card['layout'])){
+            $this->prompts[Str::lower(trim(GridPlanner::prompt($card)))]=true;
+        }
         $this->scenes[$card['scene']] ??= self::tokens($card['scene']);
         if ($copy) {
             foreach (['titular', 'apoyo', 'cta', 'palabra'] as $key) {

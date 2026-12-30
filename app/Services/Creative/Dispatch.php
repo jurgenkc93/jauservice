@@ -72,6 +72,9 @@ final class Dispatch
         $slot = $data['slot'];
         self::check(! BatchQueue::uncertain($campaign, $slot), 'Concilia el resultado incierto antes de repetir.');
         self::check(! BatchQueue::replacement($cards[$slot], $kind) || $data['replace'], 'Confirma explícitamente la sustitución de esta versión.');
+        ArtDirection::prepare($brand,$campaign,[$slot]);
+        $cards=$campaign->cards;
+        ArtDirection::validate($brand,$campaign,$cards[$slot],$kind);
         $subset = [$data['slot'] => $cards[$data['slot']]];
         self::check(count($subset) == $data['calls'] && count($subset) <= config('creative.max_calls'), 'Límite de solicitudes excedido.');
         $quote = self::quote($subset, $kind, $campaign->brief);
@@ -85,6 +88,7 @@ final class Dispatch
             $prompt = self::prompt($campaign->brief, $card, $kind);
             self::checkPrompt($prompt);
             Budget::manual($brand, $campaign, $line);
+            $card['execution']=ArtDirection::trace($brand,$campaign,$card,$line,$kind);
             $card['version']++;
             $card['state'] = 'queued';
             $card['approval'] = null;

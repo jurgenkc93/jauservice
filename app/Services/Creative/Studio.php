@@ -41,7 +41,7 @@ final class Studio
         Dispatch::check($letter !== null, 'Esta publicación ya tiene cuatro variantes. Puedes regenerar una de ellas.');
         $original = $cards[$source];
         $card = Arr::only($original, [...array_keys(self::LIMITS), 'date', 'goal', 'scene', 'target', 'text_target', 'moment', 'cta',
-            'subject', 'product', 'source_hash', 'promotion', 'show_price', 'copy_model', 'estrategia']);
+            'subject', 'product', 'product_name', 'source_hash', 'promotion', 'show_price', 'copy_model', 'estrategia']);
         $card += [
             'concept' => $letter, 'based_on' => $source, 'source_version' => $original['version'],
             'version' => 1, 'generation' => 1, 'selected' => false, 'approval' => null,
@@ -149,7 +149,7 @@ final class Studio
                 }
                 if (! $legacy) {
                     $cards[$slot]['text_target'] = $brief['text_provider'] ?? 'gemini';
-                    $cards[$slot] += Arr::only($p, ['product', 'subject', 'source_hash', 'show_price', 'layout', 'cta','moment','promotion']);
+                    $cards[$slot] += Arr::only($p, ['product', 'product_name', 'subject', 'source_hash', 'show_price', 'layout', 'cta','moment','promotion']);
                     $cards[$slot]['layout'] = GridPlanner::variantLayout($p, $concept, $i);
                     $cards[$slot]['prompt'] = GridPlanner::prompt($cards[$slot]);
                     $cards[$slot]['model'] = 'Estudio v2';
@@ -195,7 +195,7 @@ final class Studio
     public static function fingerprint(Brand $brand, array $card, array $review, $logo): string
     {
         $proof = [$brand->revision, $logo?->sha256, $card['version'], $review['scope'], 'compositor-v1'];
-        if (isset($card['layout']) || ! empty($card['product'])) {
+        if (isset($card['layout']) || isset($card['composition']) || ! empty($card['product'])) {
             $proof[4] = 'compositor-v2';
             $proof[] = Arr::except($card, ['state', 'selected', 'approval', 'request']);
         }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Brand;
 use App\Models\CreativeCampaign;
 use App\Services\Creative\BatchQueue;
+use App\Services\Creative\ArtDirection;
 use App\Services\Creative\Budget;
 use App\Services\Creative\Dispatch;
 use App\Services\Creative\Gemini;
@@ -132,6 +133,7 @@ final class CreativeJobController
                         ->where('expires_at', '>', now())->exists(), 409);
                     abort_if($job->budget_month && $job->budget_month !== Budget::month($brand), 409);
                     abort_unless(Budget::withinCaps($brand, $campaign, $job, true), 409);
+                    ArtDirection::validate($brand,$campaign,$card,$job->kind);
                     $quote = Dispatch::quote([$job->slot => $card], $job->kind, $campaign->brief);
                     abort_unless($quote['lines'][$job->slot] == $card['request'] && $quote['known'] <= config('creative.max_usd_cents'), 409);
                     $lease = bin2hex(random_bytes(32));
@@ -179,11 +181,18 @@ final class CreativeJobController
                     unset($card['asset']);
                     $card['image'] = $path;
                     $card['mime'] = $size['mime'];
+                    $card['original'] = ['width'=>$size[0],'height'=>$size[1],'at'=>now()->toIso8601String(),
+                        'version'=>$card['version'],'slot'=>$job->slot,'prompt'=>$card['prompt'],'provider'=>$job->provider,
+                        'model'=>$job->model,'estimated'=>$job->reserved_usd_cents,'trace'=>$card['execution']??null,
+                        'checks'=>['decoded'=>true,'dimensions'=>true,'human_review'=>true]];
                     $card['provider'] = $job->provider;
                     $card['model'] = $job->model;
                     $card['cost'] = $job->reserved_usd_cents;
                 }
                 $card['state'] = $success ? 'review' : 'error';
+                if ($success && $job->kind === 'text' && isset($campaign->brief['master'])) {
+                    $card=ArtDirection::direct($campaign->brief,$cards,$campaign->order(),$job->slot,$card);
+                }
                 $cards[$job->slot] = $card;
                 $campaign->update(['cards' => $cards, 'revision' => $campaign->revision + 1]);
                 $state = $success ? 'done' : 'error';

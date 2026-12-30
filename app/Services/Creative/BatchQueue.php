@@ -153,6 +153,7 @@ final class BatchQueue
     {
         abort_unless($job->state === 'reserved' && ! $job->sent_at && now()->lt($job->expires_at), 409);
         abort_unless(self::valid($brand, $grid, $job), 409);
+        ArtDirection::validate($brand,$grid,$grid->cards[$job->slot],$job->kind);
         $provider = $job->provider === 'gemini' ? new Gemini : new OpenAI;
         $prompt = Dispatch::prompt($grid->brief, $grid->cards[$job->slot], $job->kind);
         $body = $provider->body($job->model, $prompt, $job->kind);

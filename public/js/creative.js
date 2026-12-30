@@ -152,6 +152,12 @@
             rows.forEach((row,i)=>ctx.fillText(row,x,y+i*size*1.04,width));
             return rows.length*size*1.04;
         };
+        if(image && card.composition && !card.legacy_art && card.composition.mode!=='template'){
+            StudioCanvas.render(ctx,card,logo,image,palette,board.dataset.cta);
+            return;
+        }
+        ctx.canvas.dataset.engine='template';
+        ctx.canvas.dataset.mockup='none';
         if(card.layout){
             const l=card.layout;
             const backdrop=['#f7f5ed',navy,sky][l.tone],fg=ink(backdrop);
@@ -206,7 +212,8 @@
                 rect(38,y+h-71,1004,59,'#000000ba',15);
                 type(card.scene,64,y+h-58,950,28,1,'#fff',500);
             }
-            if(l.device!=='ninguno'){
+            if(l.device!=='ninguno' && (!image || card.legacy_art) && card.composition?.layers?.mockup?.visible!==false){
+                ctx.canvas.dataset.mockup='illustrated';
                 const phone=l.device==='teléfono',w=phone?245:620,x=(1080-w)/2;
                 rect(x-14,y+28,w+28,453,'#18212a',36);
                 rect(x,y+44,w,417,'#fff',22);
@@ -322,14 +329,36 @@
     async function draw(canvas){
         const el=canvas.dataset.thumb?document.getElementById(canvas.dataset.thumb):canvas.closest('.proposal');
         const card=JSON.parse(canvas.dataset.change||el.dataset.card);
-        if(canvas.dataset.layout)card.layout=JSON.parse(canvas.dataset.layout);
+        if(canvas.dataset.layout){
+            card.layout=JSON.parse(canvas.dataset.layout);
+            if(card.composition && !card.legacy_art)card.composition.preset=({A:'price_focus',B:'lifestyle',C:'device_showcase',D:'full_bleed',E:'editorial_left',F:'light_commercial'})[card.layout.direction];
+        }
+        if(canvas.dataset.sketch!==undefined){
+            Object.assign(card,card.sketch||{});
+            card.price=null;
+            card.terms=null;
+            card.image=null;
+            delete card.asset;
+        }
         try{
             const [,,logo]=await ready;
             if(card.image&&!photos.has(card.image))photos.set(card.image,load(card.image));
+            if(card.composition?.font==='Fraunces')await document.fonts.load('800 72px Fraunces');
             const ctx=canvas.getContext('2d');
+            if(!card.image || card.composition?.mode==='template' || card.legacy_art){
+                canvas.height=Math.round(canvas.width*1.25);
+                delete canvas.dataset.warning;
+            }
             ctx.setTransform(canvas.width/1080,0,0,canvas.height/1350,0,0);
             render(ctx,card,el.id,logo,await photos.get(card.image));
             canvas.dataset.drawn='1';
+            if(!canvas.dataset.thumb && card.image){
+                const image=await photos.get(card.image);
+                const size=el.querySelector('[data-resolution]');
+                if(size)size.textContent=image.naturalWidth+' × '+image.naturalHeight+' px';
+                const warn=el.querySelector('[data-design-warning]');
+                if(warn)warn.textContent=canvas.dataset.warning||'Revisa la fotografía, el contraste y los textos antes de aprobar.';
+            }
             if(canvas.dataset.warning&&!canvas.dataset.layout&&!canvas.dataset.change){
                 const report=document.getElementById('legibility');
                 if(!report.textContent.includes(el.id+' · ')){
@@ -339,10 +368,10 @@
             }
             if(!canvas.dataset.thumb){
                 const button=el.querySelector('[data-png]');
-                button.disabled=false;
+                button.disabled=!!canvas.dataset.change;
                 button.onclick=()=>canvas.toBlob(blob=>download(blob,el.id+'-v'+card.version+'.png'),'image/png');
                 const approval=el.querySelector('button[value=approve]');
-                if(approval)approval.disabled=false;
+                if(approval)approval.disabled=!!canvas.dataset.change;
             }
         }catch{
             canvas.replaceWith('No se pudo cargar el arte. Comprueba el recurso privado.');
@@ -350,6 +379,7 @@
     }
     for(const el of articles){
         const card=JSON.parse(el.dataset.card);
+        StudioCanvas.controls(el,card,draw);
         const approval=el.querySelector('button[value=approve]');
         if(approval)approval.disabled=true;
         const txt=[card.titular,card.apoyo,card.price,card.terms,card.texto,(card.cta||board.dataset.cta)+' '+card.palabra,

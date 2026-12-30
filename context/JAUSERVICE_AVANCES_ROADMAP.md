@@ -1,8 +1,19 @@
 # JauService · Avances de automatización multimarca
 
-**30 de diciembre de 2026 · Fase 2.5 en curso · 2.5.2 probada localmente, pendiente de aceptación alojada y creativa**
+**30 de diciembre de 2026 · Fase 2.5 en curso · 2.5.3 implementada en local, pendiente de aceptación artística con P01A**
 
-### Corte actual · Experiencia de usuario y automatización
+### Corte actual · Composición gráfica y dirección compartida
+
+[Informe, pruebas y despliegue futuro](../docs/JAUSERVICE_ESTUDIO_FASE_02_5_3.md) · [Comparación de cinco diseños](../docs/capturas/estudio-253/comparativa.png) · [Transferencia para ChatGPT y Elías Vértice](JAUSERVICE_TRANSFERENCIA_2_5_3.md)
+
+- El estado inicial de main coincidía con la referencia local origin/main en `5d71c0f`. Se mantuvieron los mecanismos de 2.5.2. El titular confirma la generación individual real con OpenAI en C01. La validación del piloto presupuestario y la conciliación se comprueban por separado.
+- A–C. Vista de original, boceto, arte y comparación. Composición híbrida a lienzo completo, plantilla compatible y modalidad generativa opcional. Doce disposiciones, capas y formatos 4:5, 1:1 y 9:16. Sin cambios en los originales privados.
+- D. Hasta tres alternativas adicionales por publicación que tenga espacios disponibles. Comparten el archivo y mantienen las aprobaciones. Restauración por propuesta y correcciones de precio desde catálogo.
+- E–F. Brief maestro versionado, intención por pieza, contexto de vecinas, trazabilidad y supervisión local. Instrucciones acotadas y memoria de decisiones por marca. El aprendizaje permanente exige aprobación. La autoridad de los agentes está prevista para 2.6.
+- SQLite pasó 303 pruebas. En MySQL 8.4.13 pasaron 39 del estudio y se omitió una exclusiva de SQLite. Navegador con datos aislados. Cinco PNG de 1080 × 1350 y comprobación del original byte por byte. Ensayo realizado con un recorte de la florería del mosaico y entorno extendido localmente.
+- Siguiente hito. Revisar una copia local autorizada de P01A y la exportación correspondiente. Aceptar la composición y el ritmo conjunto con Elías y el titular antes de ampliar la prueba real. Sin despliegue, migración nueva, saldo consumido, publicación ni cambios en n8n.
+
+### Corte anterior · 2.5.2 · Experiencia de usuario y automatización
 
 [Entrega 2.5.2](../docs/JAUSERVICE_ESTUDIO_FASE_02_5_2.md) · [Transferencia para ChatGPT y Elías Vértice](JAUSERVICE_TRANSFERENCIA_2_5_2.md) · [JSON independiente e inactivo](../docs/n8n/JS-MKT-002-Estudio.json)
 
