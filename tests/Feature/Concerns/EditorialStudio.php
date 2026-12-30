@@ -16,7 +16,7 @@ trait EditorialStudio
         $input = $extra + ['name' => 'Campaña de prueba', 'objective' => 'Promover ventas', 'starts' => today()->toDateString(),
             'ends' => today()->addDays(30)->toDateString()];
         $this->post($base, $input)->assertOk()->assertSee('Revisa la estrategia');
-        $this->post($base, $input + ['count' => $count, 'accept' => 1])->assertRedirect();
+        $this->post($base, $input + ['count' => $count, 'variants'=>2, 'provider'=>'gemini', 'accept' => 1])->assertRedirect();
         $this->campaign = CreativeCampaign::latest('id')->firstOrFail();
         $this->url = $base.'/'.$this->campaign->uuid;
     }
@@ -294,6 +294,10 @@ trait EditorialStudio
         $this->assertNotEmpty($review($promo)['errors']);
         $post('approve', $promo)->assertRedirect();
         $this->assertEmpty($review($promo)['errors']);
+        $this->assisted(3, ['direction'=>'F']);
+        $this->assertEquals($promo['promotion'], $this->campaign->cards['P01A']['promotion']);
+        $this->assertArrayNotHasKey('promotion', $this->campaign->cards['P02A']);
+        $this->assisted(3);
         $this->assertNotEmpty($review($promo + ['date' => today()->addDays(2)->toDateString()])['errors']);
         $post('revoke', $promo)->assertRedirect();
         $this->assertNotEmpty($review($promo)['errors']);

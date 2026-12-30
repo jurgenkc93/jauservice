@@ -106,3 +106,27 @@
 @container (min-width:960px){.studio .piece-options.variants-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @container (max-width:610px){.studio .piece-options{grid-template-columns:1fr}.studio .tile .add-variant button{font-size:11px;min-height:34px}.studio .tile .add-variant{margin:auto 2px 0}}
 @container (max-width:610px){.studio .grid-row{grid-template-columns:1fr;gap:8px}.studio .grid-row small{display:inline-block;margin:0 0 0 6px}}
+
+.studio .art{position:relative}
+.studio .badges{position:absolute;inset:5px 5px auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px;pointer-events:none}
+.studio .badges span{background:#172b43;color:white;font-size:clamp(10px,1.6cqw,13px);font-weight:600;line-height:1.25;padding:4px 7px;border-radius:7px}
+.studio .badges [data-review]{background:#fff;color:#152d40;box-shadow:0 1px 5px #152d4044}
+.studio .badges [data-image="Generada"]{background:#08634d}
+.studio .badges [data-image="Pendiente"],.studio .badges [data-image="Generando"]{background:#1d509d}
+.studio .badges [data-image="Error"],.studio .badges [data-image="Resultado incierto"]{background:#932842}
+.studio .metrics:has(>span){grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:8px}
+.studio .metrics>span{padding:12px;border-radius:10px;background:#eef4f8;font-size:14px}
+.studio .metrics>span b{font-size:18px}
+.studio .tracking progress{width:100%;accent-color:#08634d}
+.studio .tracking .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.studio .tracking .actions a{font-weight:600;text-decoration:underline;color:#164e7a}
+.studio #budget:target{outline:2px solid #1d509d}
+.studio .proposal .fields{grid-template-columns:1fr}
+
+@container (max-width:610px){
+    .studio .tile .art{padding-top:43px;background:#eef4f8}
+    .studio .badges{inset:3px 1px auto;justify-content:center;gap:1px}
+    .studio .badges span{font-size:10px;padding:3px;max-width:100%;white-space:normal}
+    .studio .badges [data-image="Resultado incierto"]{font-size:9px}
+    .studio .badges [data-review]{display:block}
+}

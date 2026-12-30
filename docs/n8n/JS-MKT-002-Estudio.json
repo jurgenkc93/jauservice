@@ -1,0 +1,399 @@
+{
+  "name": "JS-MKT-002 · Estudio creativo por marca",
+  "active": false,
+  "nodes": [
+    {
+      "id": "a46c472f-6424-4b49-ac80-85679f726948",
+      "name": "Prueba manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "f7ec364d-9f7d-446c-b7c3-34e10d281a35",
+      "name": "Cada 2 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dcb02e32-78af-42cd-a4a2-b5ea92fbc6de",
+      "name": "Configurar cola",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const origin = 'https://jauservice.invalid';\nconst providers = ['openai', 'gemini'];\nif (!/^https:\\/\\/[a-z0-9.-]+\\.[a-z]{2,}$/.test(origin) || origin.endsWith('.invalid')) throw new Error('Configura el origen HTTPS autorizado.');\nreturn [{json:{origin,providers}}];"
+      }
+    },
+    {
+      "id": "81aec744-23aa-4447-8556-6a1764898eb4",
+      "name": "Reservar siguiente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        530,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.origin + '/api/creative/next' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ {providers:$json.providers} }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "1ccdf10b-c643-4d26-8fe7-c7da3dae5da4",
+      "name": "Continuar solo con reserva",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const {status,job,brand,lease} = $input.first().json;\nif (status === 'empty' || status === 'busy') return [];\nif (status !== 'reserved' || !job || !brand || !lease) throw new Error('Reserva no válida.');\nreturn [{json:{job,brand,lease}}];"
+      }
+    },
+    {
+      "id": "c4bd2a8e-330c-43e7-84ca-6ac6a5b45936",
+      "name": "Registrar envío",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1000,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configurar cola').first().json.origin + '/api/creative/send' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "92c55d34-3e18-4d9b-be2b-ad03e857942c",
+      "name": "Destino autorizado",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1300,
+        0
+      ],
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 2,
+        "output": "={{ ['gemini', 'openai'].indexOf($json.provider) }}"
+      }
+    },
+    {
+      "id": "85c39938-f6ff-4350-8d4d-f3c836171500",
+      "name": "Gemini · imagen o texto",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1550,
+        -145
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent($json.model) + ':generateContent' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 240000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": false
+    },
+    {
+      "id": "af967e97-37fc-425c-8934-99485cc975cd",
+      "name": "OpenAI · imagen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1550,
+        145
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/images/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 240000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": false
+    },
+    {
+      "id": "dcb52e63-38d5-4a8e-8ab1-0e455c3fee5e",
+      "name": "Normalizar sin publicar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const {job,brand,lease} = $('Reservar siguiente').first().json;\nconst {kind,provider} = $('Registrar envío').first().json;\nconst response = $input.first().json;\nlet result = {job,brand,lease,status:'uncertain'};\ntry {\n  const parts = response.candidates?.[0]?.content?.parts || [];\n  if (!response.error && kind === 'text' && provider === 'gemini') {\n    const copy = JSON.parse(parts.find(p => p.text && !p.thought).text);\n    if (copy?.estrategia && copy?.titular) result = {...result,status:'ok',copy};\n  } else if (!response.error && kind === 'image') {\n    const image = provider === 'openai' ? response.data?.[0]?.b64_json : parts.find(p => p.inlineData && !p.thought)?.inlineData.data;\n    if (typeof image === 'string' && image.length && image.length <= 8400000) result = {...result,status:'ok',image};\n  }\n} catch { /* Sin prueba de entrega no se libera la reserva. */ }\nreturn [{json:result}];"
+      }
+    },
+    {
+      "id": "96d7bf29-0fe7-4042-9b48-239c9edb9cfa",
+      "name": "Entregar el mismo resultado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2100,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configurar cola').first().json.origin + '/api/creative/result' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  },
+  "connections": {
+    "Prueba manual": {
+      "main": [
+        [
+          {
+            "node": "Configurar cola",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cada 2 minutos": {
+      "main": [
+        [
+          {
+            "node": "Configurar cola",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configurar cola": {
+      "main": [
+        [
+          {
+            "node": "Reservar siguiente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reservar siguiente": {
+      "main": [
+        [
+          {
+            "node": "Continuar solo con reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Continuar solo con reserva": {
+      "main": [
+        [
+          {
+            "node": "Registrar envío",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar envío": {
+      "main": [
+        [
+          {
+            "node": "Destino autorizado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Destino autorizado": {
+      "main": [
+        [
+          {
+            "node": "Gemini · imagen o texto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "OpenAI · imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini · imagen o texto": {
+      "main": [
+        [
+          {
+            "node": "Normalizar sin publicar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI · imagen": {
+      "main": [
+        [
+          {
+            "node": "Normalizar sin publicar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar sin publicar": {
+      "main": [
+        [
+          {
+            "node": "Entregar el mismo resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

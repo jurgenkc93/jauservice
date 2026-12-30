@@ -17,7 +17,7 @@ final class BatchAuthorization
         $line = Dispatch::quote([$slot => $card], $kind, $grid->brief)['lines'][$slot];
         $review = Studio::analyze($grid->cards, $slot, $catalog ?? CommercialValidator::catalog($brand), $grid->brief);
         $data = [$brand->uuid, $brand->revision, $brand->status, $brand->controls(), $grid->owner_id,
-            $plan?->uuid, $plan?->strategy, $grid->uuid, $grid->service, $grid->brief, $slot, $kind,
+            $plan?->uuid, $plan?->strategy, $grid->uuid, Generation::access($brand, $grid)['service'], $grid->brief, $slot, $kind,
             Studio::fingerprint($brand, $card, $review, Studio::logo($brand)), $line,
             Budget::rule($brand, $line['provider']), config('creative.max_calls'), config('creative.max_usd_cents')];
 
@@ -30,6 +30,7 @@ final class BatchAuthorization
         abort_unless($plan && $plan->brand_id === $brand->id && $plan->owner_id === $grid->owner_id, 409);
         $kind = $input['kind'];
         $mode = $input['mode'];
+        $replace = in_array($mode, ['replace', 'regenerate'], true);
         $slots = $input['slots'] ?? [];
         $cards = [];
         $retries = [];
@@ -42,6 +43,9 @@ final class BatchAuthorization
                 ->where('state', 'error')->whereNotNull('released_at')->keyBy('slot');
         }
         foreach ($grid->cards as $slot => $card) {
+            if ($mode === 'missing' && ($kind === 'image' ? $card['target'] : ($card['text_target'] ?? 'gemini')) === 'local') {
+                continue;
+            }
             if ($card['state'] === 'queued' || BatchQueue::uncertain($grid, $slot)) {
                 continue;
             }
@@ -50,30 +54,33 @@ final class BatchAuthorization
                 if ($replacement || ! isset($retries[$slot]) || $retries[$slot]->version !== $card['version'] || $retries[$slot]->attempt >= 3) {
                     continue;
                 }
-            } elseif ($mode !== 'replace' && $replacement) {
+            } elseif ($replace && (! $replacement || ($mode === 'regenerate' && $card['approval']))) {
+                continue;
+            } elseif (! $replace && $replacement) {
                 continue;
             } elseif ($mode !== 'missing' && ! in_array($slot, $slots, true)) {
                 continue;
             }
             $last = $jobs->where('kind', $kind)->firstWhere('slot', $slot);
             $attempt = $last && $last->state === 'error' && $last->version === $card['version'] ? $last->attempt + 1 : 1;
-            if ($attempt > 3 && $mode !== 'replace') {
+            if ($attempt > 3 && ! $replace) {
                 continue;
             }
-            $attempts[$slot] = $mode === 'replace' ? 1 : $attempt;
+            $attempts[$slot] = $replace ? 1 : $attempt;
             $cards[$slot] = $card;
         }
         Dispatch::check(count($cards) > 0, 'No hay variantes elegibles. Comprueba aprobaciones, intentos y resultados inciertos.');
-        if (in_array($mode, ['selected', 'replace'], true)) {
+        if (in_array($mode, ['selected', 'replace', 'regenerate'], true)) {
             Dispatch::check(count($cards) === count($slots) && ($mode !== 'replace' || count($slots) === 1),
-                'La selección cambió o requiere una regeneración individual.');
+                'Revisa la selección. Para regenerar varias, elige solo resultados sin aprobar.');
         }
         $quote = Dispatch::quote($cards, $kind, $grid->brief);
-        if (! $grid->token_hash || ! $grid->expires_at?->isFuture() || ! Dispatch::contextAllowed($brand, $grid->brief, $kind)) {
-            $issues[] = 'Falta acceso creativo vigente, permiso de marca o habilitación externa.';
+        $issues = Generation::obstacles($brand, $grid, $kind);
+        if (count($cards) > config('creative.max_calls')) {
+            $issues[] = 'Selecciona hasta '.config('creative.max_calls').' solicitudes por vez.';
         }
-        if (count($cards) > config('creative.max_calls') || $quote['known'] > config('creative.max_usd_cents')) {
-            $issues[] = 'El lote supera el límite de llamadas o de gasto.';
+        if ($quote['known'] > config('creative.max_usd_cents')) {
+            $issues[] = 'El importe supera el máximo autorizado por lote de '.Budget::usd(config('creative.max_usd_cents')).'. Reduce la selección.';
         }
         $lines = [];
         $catalog = CommercialValidator::catalog($brand);
@@ -81,8 +88,15 @@ final class BatchAuthorization
             $prompt = Dispatch::prompt($grid->brief, $cards[$slot], $kind);
             Dispatch::checkPrompt($prompt);
             $provider = $line['provider'];
-            if (! $line['ready'] || ! preg_match('/^[a-z0-9.-]{2,100}$/D', $line['model']) || ! $line['cents']) {
-                $issues[] = "Falta configurar el proveedor, modelo o tarifa de $provider.";
+            $label = Generation::LABELS[$provider];
+            if (! $line['ready']) {
+                $issues[] = "$label aún no está habilitado para este recurso.";
+            }
+            if (! preg_match('/^[a-z0-9.-]{2,100}$/D', $line['model'])) {
+                $issues[] = "Revisa el modelo configurado para $label.";
+            }
+            if (! $line['cents']) {
+                $issues[] = "Falta una tarifa verificable de $label. No se puede estimar el gasto.";
             }
             $totals[$provider] = ($totals[$provider] ?? 0) + $line['cents'];
             $lines[$slot] = $line + ['version' => $cards[$slot]['version'], 'prompt' => $prompt,
@@ -90,16 +104,24 @@ final class BatchAuthorization
         }
         $budgets = [];
         foreach ($totals as $provider => $amount) {
-            $limit = Budget::limit($brand, $provider);
-            $used = Budget::committed($brand, $provider, $confirm);
-            if (! Budget::accepted($brand, $provider)) {
-                $issues[] = "Lotes de $provider bloqueados hasta validar el piloto real de la fase 2.4 y habilitar el servicio.";
+            $limit = min(Budget::limit($brand, $provider), Generation::settings($brand)['caps'][$provider] ?? PHP_INT_MAX);
+            $balance = Budget::balance($brand, $provider, $confirm);
+            $used = $balance['spent'] + $balance['reserved'];
+            $label = Generation::LABELS[$provider];
+            if (! Budget::pilot($brand, $provider)) {
+                $issues[] = "Antes de automatizar con $label, genera una imagen de prueba y verifica el resultado y el cobro con el titular.";
             }
-            if (! $limit || $used + $amount > $limit) {
-                $issues[] = "Sin presupuesto mensual suficiente para $provider.";
+            if (! $limit) {
+                $issues[] = "Falta autorizar el presupuesto mensual de $label.";
+            } elseif ($used + $amount > $limit) {
+                $issues[] = "Sin presupuesto mensual suficiente para $label. Revisa el saldo y las reservas.";
             }
-            $budgets[$provider] = compact('limit', 'used', 'amount');
+            if ($balance['unknown']) {
+                $issues[] = "Hay importes sin confirmar en $label. Concilia los cobros antes de continuar.";
+            }
+            $budgets[$provider] = compact('limit', 'used', 'amount') + $balance;
         }
+        $issues = array_merge($issues, Budget::issues($brand, $grid, $lines, $confirm));
         $total = $quote['total'];
         $month = Budget::month($brand);
         $uuid = $confirm ? $input['uuid'] : (string) Str::uuid();
@@ -119,7 +141,8 @@ final class BatchAuthorization
         Dispatch::check(! $preview['issues'], implode(' ', $preview['issues']));
         abort_unless(hash_equals($preview['signature'], $input['signature']) && now()->timestamp < $preview['until']
             && $preview['total'] === (int) $input['budget'], 409, 'Repite la vista previa.');
-        $until = now()->addDay()->min($grid->expires_at);
+        $access = Generation::access($brand, $grid);
+        $until = now()->addDay()->min($access['until']);
         DB::table('creative_batches')->insert(['uuid' => $preview['uuid'], 'grid_id' => $grid->id,
             'authorization' => $preview['signature'], 'estimate' => $preview['total'], 'authorized_until' => $until,
             'created_at' => now(), 'updated_at' => now()]);
@@ -132,7 +155,7 @@ final class BatchAuthorization
         $grid->cards = $cards;
         foreach ($preview['lines'] as $slot => $line) {
             DB::table('creative_jobs')->insert([
-                'uuid' => (string) Str::uuid(), 'campaign_id' => $grid->id, 'service' => $grid->service,
+                'uuid' => (string) Str::uuid(), 'campaign_id' => $grid->id, 'service' => $access['service'],
                 'batch' => $preview['uuid'], 'kind' => $preview['kind'], 'slot' => $slot,
                 'version' => $cards[$slot]['version'], 'brand_revision' => $brand->revision,
                 'provider' => $line['provider'], 'model' => $line['model'], 'reserved_usd_cents' => $line['cents'],

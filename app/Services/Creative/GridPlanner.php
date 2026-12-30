@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 final class GridPlanner
 {
-    public const DIRECTIONS = ['A' => 'Comercial', 'B' => 'Aspiracional', 'C' => 'Demostrativa', 'D' => 'Mixta'];
+    public const DIRECTIONS = ['A' => 'Comercial', 'B' => 'Aspiracional', 'C' => 'Demostrativa', 'D' => 'Mixta', 'E' => 'Educativa', 'F' => 'Promocional'];
 
     public const STRATEGY = ['audience' => 'Público', 'offer' => 'Propuesta de valor', 'strategy' => 'Estrategia',
         'indicator' => 'Indicador', 'cta' => 'Llamado a la acción', 'distribution' => 'Distribución editorial'];
@@ -68,7 +68,7 @@ final class GridPlanner
     public static function direction(string $text, string $fallback): string
     {
         $text = Str::lower(Str::ascii($text));
-        foreach (['aspiracional' => 'B', 'demostrativ' => 'C', 'comercial' => 'A', 'mixta' => 'D'] as $word => $value) {
+        foreach (['educativ' => 'E', 'promocional' => 'F', 'aspiracional' => 'B', 'demostrativ' => 'C', 'comercial' => 'A', 'mixta' => 'D'] as $word => $value) {
             if (str_contains($text, $word)) {
                 return $value;
             }
@@ -79,7 +79,7 @@ final class GridPlanner
 
     public static function layout(string $direction, int $i, bool $commercial): array
     {
-        $style = $direction === 'D' ? ($commercial ? 'A' : ($i % 2 ? 'B' : 'C')) : $direction;
+        $style = $direction === 'D' ? ($commercial ? 'A' : ($i % 2 ? 'B' : 'C')) : (['E' => 'C', 'F' => 'A'][$direction] ?? $direction);
 
         return ['direction' => $direction, 'style' => $style, 'tone' => ($i + ord($style)) % 3,
             'device' => $style === 'C' ? (intdiv($i, 2) % 2 ? 'teléfono' : 'computadora') : 'ninguno',
@@ -107,6 +107,7 @@ final class GridPlanner
     {
         $l = $card['layout'];
         $style = ['A' => 'Producto en primer plano', 'B' => 'Escena cotidiana con luz natural', 'C' => 'Demostración de uso en contexto'][$l['style']];
+        $style .= ['E' => '. Explicar una acción con una secuencia de gestos', 'F' => '. Presentación de escaparate con foco en la oferta sin cifras ni descuentos'][$l['direction']] ?? '';
         $device = $l['device'] === 'ninguno' ? '' : ' Mostrar '.$l['device'].' sin texto.';
 
         return 'Fotografía realista vertical 4:5 sin letras, logotipos ni marcas de agua. '.$style.'. '.(! empty($l['detail']) ? 'Encuadre cerrado sobre un detalle. ' : '').
@@ -118,9 +119,15 @@ final class GridPlanner
     {
         $count = $grid['count'];
         $instructions = trim(($strategy['instructions'] ?? '').' '.($grid['notes'] ?? ''));
+        $history = new CreativeHistory($brand, $context);
+        $explore = ! empty($grid['explore']);
         $direction = $grid['direction'] ?? 'auto';
         if ($direction === 'auto') {
             $direction = self::direction($instructions, $strategy['direction'] ?? 'D');
+            if ($explore) {
+                $directions = array_keys(self::DIRECTIONS);
+                $direction = $directions[(array_search($history->last ?? $direction, $directions, true) + 1) % count($directions)];
+            }
         }
         $products = array_intersect_key($catalog['products'], array_flip($strategy['products'] ?? []));
         $subjects = collect(preg_split('/\R/u', $strategy['subjects'] ?? ''))->map(fn ($s) => trim($s))
@@ -167,22 +174,25 @@ final class GridPlanner
             }
             $name = $product['name'] ?? $subject ?? $brand->name;
             $goal = $commercial ? 'Comercial' : ($i % 2 ? 'Beneficio' : 'Demostración');
-            $layout = self::layout($direction, $i, $commercial);
-            $scene = $scenes[$i % count($scenes)].' · '.$name;
+            $offset = $history->stats['grids'] + ($explore ? 1 : 0);
+            $layout = self::layout($direction, $i + $offset, $commercial);
+            [$moment,$action] = $history->plan($i, $id, $layout, $explore);
+            $scene = $scenes[($i + $offset) % count($scenes)].' · '.$name;
             $date = $start->addDays((int) round($i * $days / max(1, $count - 1)))->toDateString();
             $dates[] = $date;
-            $word = ['INFO', 'DETALLES', 'GUÍA', 'INICIO', 'CONSULTA', 'DUDAS'][$i % 6];
-            $hook = $commercial ? Str::limit($name, 54, '') : $hooks[$i % count($hooks)];
-            $support = $product && isset($product['facts'][0]) && mb_strlen($product['facts'][0]) <= 90
-                ? $product['facts'][0] : ['Conoce las opciones y consulta los detalles.', 'Cuéntanos qué es importante para ti.',
-                    'Pregunta por una forma de usarlo en tu día a día.', 'Comparte tu idea con nosotros.',
-                    'Conversa con nosotros antes de elegir.', 'Escríbenos tu pregunta.'][$i % 6];
+            $word = $history->pick(['INFO', 'DETALLES', 'GUÍA', 'INICIO', 'CONSULTA', 'DUDAS'], $i);
+            $headline = $history->pick($hooks, $i);
+            $hook = $commercial ? Str::limit($name, 54, '') : $headline;
+            $facts = array_filter($product['facts'] ?? [], fn ($v) => filled($v) && mb_strlen($v) <= 90);
+            $support = $history->pick($facts ?: ['Conoce las opciones y consulta los detalles.', 'Cuéntanos qué es importante para ti.',
+                'Pregunta por una forma de usarlo en tu día a día.', 'Comparte tu idea con nosotros.',
+                'Conversa con nosotros antes de elegir.', 'Escríbenos tu pregunta.'], $i);
             $piece = [
                 'objetivo' => $goal, 'visual' => $scene, 'date' => $date, 'layout' => $layout,
                 'product' => $id, 'subject' => $subject, 'source_hash' => $product['hash'] ?? null,
                 'show_price' => $commercial && $subject === null,
                 'titular' => $hook, 'apoyo' => $support, 'palabra' => $word,
-                'texto' => $hooks[$i % count($hooks)].' Conoce '.$name.'. '.$strategy['cta'].' con la palabra '.$word.' para hablar de '.
+                'texto' => $headline.' Conoce '.$name.'. '.$strategy['cta'].' con la palabra '.$word.' para hablar de '.
                     ['tus necesidades', 'las opciones disponibles', 'cómo funciona', 'el primer paso', 'los detalles', 'tus dudas'][intdiv($i, 6) % 6].'.',
                 'respuesta_sugerida' => '¿Qué te gustaría conocer sobre '.Str::limit($name, 110).'?',
             ];
@@ -197,11 +207,21 @@ final class GridPlanner
             }
             $piece['layout'] = $draft['layout'];
             $piece['show_price'] = $draft['show_price'];
-            $piece['visual'] = Str::limit($draft['scene'], 350, '');
+            $piece['moment'] = $moment;
+            $piece['visual'] = Str::limit($draft['scene'], 230, '').'. '.$action;
             $piece['objetivo'] = $draft['goal'];
             $piece['titular'] = Str::limit($draft['titular'], 54, '');
             if (isset($draft['cta'])) {
                 $piece['cta'] = Str::limit($draft['cta'], 40, '');
+            }
+            $history->record($piece);
+            if ($commercial && $product && $direction === 'F') {
+                $eligible = collect($catalog['promotions'])->filter(fn ($promo) => $promo->approved_at && $promo->approved_by && $promo->product === $id
+                    && $promo->brand_catalog_id === $product['link'] && $promo->source_hash === $product['hash']
+                    && $promo->starts_on <= min($date, $catalog['today']) && $promo->ends_on >= max($date, $catalog['today']));
+                if ($eligible->count() === 1) {
+                    $piece['promotion'] = $eligible->first()->id;
+                }
             }
             $pieces[] = $piece;
         }
@@ -209,7 +229,9 @@ final class GridPlanner
         return array_replace($strategy, $grid, compact('pieces', 'dates', 'direction'), [
             'grid_name' => $grid['grid_name'] ?? 'Parrilla del '.$grid['starts'],
             'indicator' => $strategy['indicator'] ?? 'Conversaciones iniciadas', 'roles' => 'v2',
-            'compare' => $grid['compare'] ?? 'concepts', 'provider' => $grid['provider'] ?? 'gemini',
+            'compare' => $grid['compare'] ?? 'concepts', 'provider' => $grid['provider'] ?? 'openai',
+            'text_provider' => $grid['text_provider'] ?? 'gemini', 'diversity' => $history->stats,
+            'layers' => ['photo', 'mockup', 'logo', 'titular', 'apoyo', 'price', 'conditions', 'cta'],
             'channel' => $grid['channel'] ?? $strategy['channel'] ?? 'Ambos',
             'context_revision' => $brand->revision, 'art_suggestions' => isset($context['visual']), 'reference' => $reference['id'], 'reference_assets' => $references,
             'preference_ids' => $visual->merge($context['copy']['preferences'] ?? [])->pluck('uuid')->unique()->values()->all(),

@@ -55,12 +55,13 @@
             <div class="tile" draggable="true" data-piece="{{ $piece }}" data-position="{{ $loop->index }}">
                 <button type="button" class="art" data-open="{{ $key }}" aria-label="Ampliar {{ $key }} y editar">
                     <canvas width="360" height="450" data-thumb="{{ $key }}"></canvas>
+                    <span class="badges"><span data-image="{{ $snapshot['labels'][$key]['image'] }}">{{ $snapshot['labels'][$key]['image'] }}</span><span data-review>{{ $states[$cards[$key]['state']] }}</span></span>
                 </button>
                 <div><b>{{ $loop->iteration }} · {{ substr($key,-1) }}</b>
                 @if(count($groups[$piece])>1)
                     <button type="button" class="see-options" data-open="{{ $key }}">{{ count($groups[$piece]) }} variantes</button>
                 @endif
-                <span class="{{ $cards[$key]['state'] }}">{{ $states[$cards[$key]['state']] }}</span></div>
+                <span>Texto · {{ $snapshot['labels'][$key]['text'] }}</span></div>
                 @include('marketing.creative.add-variant',['slot'=>$key,'compact'=>true])
                 <div class="tile-actions">
                     <button type="button" data-shift="-1" aria-label="Adelantar {{ $piece }}" @disabled($loop->first)>←</button>
@@ -74,7 +75,7 @@
     </form>
 </section>
 <section data-panel="compare" id="compare">
-    <p>La estrategia, los textos y la oferta se conservan en las cuatro direcciones. Estas vistas previas locales no solicitan imágenes.</p>
+    <p>La estrategia, los textos y la oferta se conservan en estas direcciones. Estas vistas previas locales no solicitan imágenes.</p>
     <div class="directions">
     @foreach($directions as $code=>$label)
         <section class="paper"><h3>{{ $code }} · {{ $label }}</h3>
@@ -92,6 +93,9 @@
     </div>
 </section>
 <section data-panel="analysis" id="analysis" class="paper">
+    @if($d=$brief['diversity'] ?? null)
+        <p>Plan inicial · {{ $d['grids'] }} parrillas consultadas · {{ $d['approved'] }} aprobaciones · {{ $d['feedback'] }} observaciones · {{ $d['exact'] }} prompts idénticos · {{ $d['similar'] }} escenas similares · {{ $d['reused'] }} situaciones reutilizadas.</p>
+    @endif
     <span class="eyebrow">Analista · Variante del feed</span>
     <h2>{{ $blocking->count() }} publicaciones con bloqueos</h2>
     <div class="metrics">

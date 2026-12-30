@@ -6,6 +6,7 @@ use App\Models\Brand;
 use App\Models\CreativeCampaign;
 use App\Services\Creative\BatchAuthorization;
 use App\Services\Creative\BatchQueue;
+use App\Services\Creative\GenerationStatus;
 use App\Services\Creative\Studio;
 use App\Support\Audit;
 use Illuminate\Http\Request;
@@ -17,8 +18,8 @@ final class CreativeBatchController
     private function selection(Request $request): array
     {
         return $request->validate([
-            'kind' => 'required|in:image,text', 'mode' => 'required|in:selected,missing,replace,retry',
-            'slots' => 'required_if:mode,selected,replace|array|list|max:'.(count(Studio::VARIANTS) * max(3, config('creative.grid_capacity'))),
+            'kind' => 'required|in:image,text', 'mode' => 'required|in:selected,missing,replace,retry,regenerate',
+            'slots' => 'required_if:mode,selected,replace,regenerate|array|list|max:'.(count(Studio::VARIANTS) * max(3, config('creative.grid_capacity'))),
             'slots.*' => 'string|distinct|regex:/^P[0-9]{2,6}['.implode('', Studio::VARIANTS).']$/D',
             'retry' => 'required_if:mode,retry|uuid',
         ]);
@@ -72,8 +73,9 @@ final class CreativeBatchController
             $item = $this->grid($brand, $campaign, true);
             BatchQueue::sweep($brand, $item);
             $batches = self::history($item);
+            $snapshot = GenerationStatus::snapshot($item);
 
-            return response()->view('marketing.creative.progress', compact('brand', 'item', 'batches'))
+            return response()->view('marketing.creative.progress', compact('brand', 'item', 'batches', 'snapshot'))
                 ->header('Cache-Control', 'private, no-store');
         }, 3);
     }
@@ -91,7 +93,7 @@ final class CreativeBatchController
             if ($input['operation'] === 'confirm') {
                 $data = $this->selection($request) + $request->validate([
                     'signature' => 'required|string|size:64', 'until' => 'required|integer', 'consent' => 'accepted',
-                    'budget' => 'required|integer|between:1,6000000', 'replace' => 'required_if:mode,replace|accepted_if:mode,replace',
+                    'budget' => 'required|integer|between:1,6000000', 'replace' => 'required_if:mode,replace,regenerate|accepted_if:mode,replace,regenerate',
                 ]);
                 if ($batch) {
                     abort_unless(hash_equals($batch->authorization, $data['signature']), 409);
@@ -104,11 +106,12 @@ final class CreativeBatchController
                     abort_unless($batch, 404);
                     BatchQueue::cancel($item, $id);
                 } else {
-                    $data = $request->validate(['job' => 'required|uuid', 'actual' => 'required|integer|between:0,1000000000',
+                    $data = $request->validate(['job' => 'required|uuid', 'actual' => 'required_without:usd|prohibits:usd|integer|between:0,1000000000',
+                        'usd' => ['required_without:actual', 'numeric', 'between:0,10000000', 'decimal:0,2'],
                         'reference' => 'required|string|min:4|max:120', 'verified' => 'accepted']);
-                    $amount = (int) $data['actual'];
+                    $amount = isset($data['usd']) ? (int) round($data['usd'] * 100) : (int) $data['actual'];
                     $query = $batch ? BatchQueue::jobs($item)->whereIn('state', ['uncertain', 'done'])
-                        : BatchQueue::unsettledManual($item);
+                        : BatchQueue::manualLedger($item);
                     $query->where('batch', $id)->where('uuid', $data['job'])->whereNull('actual_usd_cents');
                     $job = (clone $query)->lockForUpdate()->first();
                     abort_unless($job, 409);

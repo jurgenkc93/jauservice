@@ -1,0 +1,2275 @@
+[Wed Dec 30 01:42:05 2026] PHP 8.2.12 Development Server (http://127.0.0.1:18080) started
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63639 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63639 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63640 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63640 [200]: GET /js/telemetry.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63640 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63641 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63641 [200]: GET /vendor/bootstrap/bootstrap.min.css
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63642 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63643 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63642 [200]: GET /vendor/family-chart/family-chart.css
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63644 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63643 [200]: GET /vendor/flatpickr/flatpickr.min.css
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63645 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63644 [200]: GET /css/workspace.css
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63641 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63646 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63645 [200]: GET /css/tasks.css
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63642 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63647 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63646 [200]: GET /js/app.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63643 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63648 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63647 [200]: GET /css/task-comments.css
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63644 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63649 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63648 [200]: GET /css/collaborators.css
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63645 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63650 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63649 [200]: GET /css/task-drag.css
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63646 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63651 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63650 [200]: GET /css/workspace-live.css
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63647 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63652 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63651 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63648 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63652 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63649 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63650 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63651 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63653 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63653 [200]: GET /js/person-details.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63654 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63655 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63654 [200]: GET /js/family-chart.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63656 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63655 [200]: GET /vendor/bootstrap/bootstrap.bundle.min.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63653 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63656 [200]: GET /vendor/d3/d3.min.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63654 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63655 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63652 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63657 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63657 [200]: GET /vendor/family-chart/family-chart.min.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63658 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63658 [200]: GET /vendor/flatpickr/flatpickr.min.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63657 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63659 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63658 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63659 [200]: GET /vendor/flatpickr/es.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63656 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63659 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63660 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63660 [200]: GET /js/family-dates.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63661 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63661 [200]: GET /js/family-registration.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63660 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63661 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63662 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63662 [200]: GET /vendor/jspdf/jspdf.umd.min.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63663 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63663 [200]: GET /js/business-ticket.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63664 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63664 [200]: GET /js/business-sales.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63665 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63663 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63665 [200]: GET /js/account-settings.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63666 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63664 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63666 [200]: GET /js/family-collaboration.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63662 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63667 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63665 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63667 [200]: GET /js/profile-photo.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63666 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63667 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63668 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63668 [200]: GET /js/business-closings.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63669 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63670 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63668 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63669 [200]: GET /js/business-persistence.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63670 [200]: GET /js/canvas-cropper.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63669 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63671 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63670 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63672 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63671 [200]: GET /js/business-image.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63672 [200]: GET /js/user-management.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63673 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63674 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63673 [200]: GET /js/workspace-api.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63674 [200]: GET /js/collaborators.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63671 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63672 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63675 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63676 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63673 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63675 [200]: GET /js/tasks.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63674 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63676 [200]: GET /js/workspace.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63675 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63676 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63677 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63677 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63677 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63678 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63678 [200]: GET /js/family-dates.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63679 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63680 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63679 [200]: GET /js/person-store.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63680 [200]: GET /js/family-chart-view.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63678 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63679 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63680 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63681 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63681 [200]: GET /js/family-network.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63682 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63683 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63682 [200]: GET /js/family-chart-data.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63683 [200]: GET /js/family-chart-filters.js
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63681 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63682 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63683 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63684 Accepted
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63684 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63684 Closing
+[Wed Dec 30 01:42:07 2026] 127.0.0.1:63685 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63685 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63686 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63686 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63687 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63687 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63689 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63689 [200]: GET /js/telemetry.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63689 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63690 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63690 [200]: GET /vendor/bootstrap/bootstrap.min.css
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63691 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63692 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63691 [200]: GET /vendor/family-chart/family-chart.css
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63693 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63692 [200]: GET /vendor/flatpickr/flatpickr.min.css
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63694 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63693 [200]: GET /css/workspace.css
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63690 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63695 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63694 [200]: GET /js/app.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63691 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63696 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63695 [200]: GET /css/tasks.css
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63692 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63697 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63696 [200]: GET /css/task-comments.css
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63693 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63698 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63697 [200]: GET /css/collaborators.css
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63694 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63699 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63698 [200]: GET /css/task-drag.css
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63695 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63701 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63699 [200]: GET /css/workspace-live.css
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63696 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63702 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63701 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63697 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63702 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63698 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63703 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63699 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63703 [200]: GET /js/person-details.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63701 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63703 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63704 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63704 [200]: GET /js/family-chart.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63704 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63702 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63705 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63705 [200]: GET /vendor/bootstrap/bootstrap.bundle.min.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63706 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63706 [200]: GET /vendor/d3/d3.min.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63705 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63707 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63707 [200]: GET /vendor/family-chart/family-chart.min.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63708 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63709 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63708 [200]: GET /vendor/flatpickr/flatpickr.min.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63709 [200]: GET /vendor/flatpickr/es.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63706 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63707 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63708 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63709 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63710 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63710 [200]: GET /js/family-dates.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63711 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63711 [200]: GET /js/family-registration.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63710 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63712 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63711 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63712 [200]: GET /vendor/jspdf/jspdf.umd.min.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63713 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63713 [200]: GET /js/business-ticket.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63714 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63714 [200]: GET /js/business-sales.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63713 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63715 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63715 [200]: GET /js/account-settings.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63714 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63712 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63715 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63716 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63716 [200]: GET /js/family-collaboration.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63716 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63717 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63717 [200]: GET /js/profile-photo.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63718 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63717 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63718 [200]: GET /js/business-closings.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63719 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63719 [200]: GET /js/business-persistence.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63718 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63720 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63720 [200]: GET /js/canvas-cropper.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63719 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63721 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63721 [200]: GET /js/business-image.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63722 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63720 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63722 [200]: GET /js/user-management.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63723 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63721 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63723 [200]: GET /js/workspace-api.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63722 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63723 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63724 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63724 [200]: GET /js/collaborators.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63725 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63725 [200]: GET /js/tasks.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63724 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63725 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63726 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63726 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63727 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63726 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63727 [200]: GET /js/workspace.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63727 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63728 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63728 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63729 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63728 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63729 [200]: GET /js/html-format.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63729 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63730 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63731 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63732 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63730 [200]: GET /js/family-dates.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63731 [200]: GET /js/person-store.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63732 [200]: GET /js/family-chart-view.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63730 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63731 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63732 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63733 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63733 [200]: GET /js/family-network.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63734 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63735 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63734 [200]: GET /js/family-chart-data.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63735 [200]: GET /js/family-chart-filters.js
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63733 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63734 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63735 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63736 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63736 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63737 Accepted
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63737 Closing
+[Wed Dec 30 01:42:08 2026] 127.0.0.1:63738 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63738 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63739 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63736 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63740 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63739 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63741 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63740 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63742 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63741 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63743 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63742 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63739 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63744 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63743 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63740 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63744 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63741 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63743 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63744 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63742 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63745 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63745 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63745 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63746 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63746 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63747 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63747 [200]: GET /js/telemetry.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63748 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63749 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63748 [200]: GET /vendor/bootstrap/bootstrap.min.css
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63750 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63749 [200]: GET /vendor/family-chart/family-chart.css
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63747 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63751 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63750 [200]: GET /vendor/flatpickr/flatpickr.min.css
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63752 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63751 [200]: GET /css/workspace.css
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63753 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63752 [200]: GET /css/tasks.css
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63748 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63749 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63754 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63753 [200]: GET /css/task-comments.css
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63750 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63755 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63754 [200]: GET /css/collaborators.css
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63751 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63756 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63755 [200]: GET /css/task-drag.css
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63752 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63757 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63756 [200]: GET /css/workspace-live.css
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63753 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63758 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63757 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63754 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63759 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63758 [200]: GET /js/app.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63755 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63759 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63756 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63757 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63758 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63760 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63760 [200]: GET /vendor/bootstrap/bootstrap.bundle.min.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63760 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63761 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63761 [200]: GET /vendor/d3/d3.min.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63762 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63763 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63762 [200]: GET /vendor/family-chart/family-chart.min.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63764 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63763 [200]: GET /vendor/flatpickr/flatpickr.min.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63765 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63764 [200]: GET /vendor/flatpickr/es.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63765 [200]: GET /js/family-dates.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63761 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63762 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63766 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63759 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63763 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63764 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63765 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63767 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63766 [200]: GET /js/person-details.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63768 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63767 [200]: GET /js/family-chart.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63768 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63766 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63767 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63768 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63769 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63769 [200]: GET /js/family-registration.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63770 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63771 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63769 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63770 [200]: GET /vendor/jspdf/jspdf.umd.min.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63771 [200]: GET /js/business-ticket.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63771 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63772 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63773 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63774 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63772 [200]: GET /js/business-sales.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63773 [200]: GET /js/account-settings.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63774 [200]: GET /js/family-collaboration.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63775 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63770 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63775 [200]: GET /js/profile-photo.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63772 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63773 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63774 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63775 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63776 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63776 [200]: GET /js/business-closings.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63777 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63776 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63777 [200]: GET /js/business-persistence.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63777 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63778 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63779 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63780 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63778 [200]: GET /js/canvas-cropper.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63779 [200]: GET /js/business-image.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63780 [200]: GET /js/user-management.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63781 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63782 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63781 [200]: GET /js/family-dates.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63778 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63783 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63782 [200]: GET /js/workspace-api.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63779 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63780 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63784 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63783 [200]: GET /js/collaborators.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63785 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63784 [200]: GET /js/person-store.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63781 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63786 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63785 [200]: GET /js/family-chart-view.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63782 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63787 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63786 [200]: GET /js/tasks.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63783 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63788 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63787 [200]: GET /js/workspace.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63784 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63789 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63788 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63785 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63789 [200]: GET /js/html-format.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63786 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63787 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63788 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63789 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63790 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63790 [200]: GET /js/family-network.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63791 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63791 [200]: GET /js/family-chart-data.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63792 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63790 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63792 [200]: GET /js/family-chart-filters.js
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63791 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63792 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63793 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63793 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63793 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63794 Accepted
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63794 Closing
+[Wed Dec 30 01:42:09 2026] 127.0.0.1:63795 Accepted
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63795 Closing
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63796 Accepted
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63796 Closing
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63797 Accepted
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63798 Accepted
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63797 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63799 Accepted
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63798 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63800 Accepted
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63799 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63801 Accepted
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63800 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63797 Closing
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63803 Accepted
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63801 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63798 Closing
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63803 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63799 Closing
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63801 Closing
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63803 Closing
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63800 Closing
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63804 Accepted
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63804 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63804 Closing
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63805 Accepted
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63805 Closing
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63806 Accepted
+[Wed Dec 30 01:42:10 2026] 127.0.0.1:63806 Closing
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63807 Accepted
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63808 Accepted
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63807 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63808 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63809 Accepted
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63810 Accepted
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63809 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63812 Accepted
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63810 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63807 Closing
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63808 Closing
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63813 Accepted
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63812 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63813 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63809 Closing
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63812 Closing
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63813 Closing
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63810 Closing
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63814 Accepted
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63814 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63814 Closing
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63815 Accepted
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63815 Closing
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63816 Accepted
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63816 Closing
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63817 Accepted
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63817 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63818 Accepted
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63819 Accepted
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63818 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63820 Accepted
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63819 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63817 Closing
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63821 Accepted
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63820 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63822 Accepted
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63821 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63818 Closing
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63822 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63819 Closing
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63821 Closing
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63822 Closing
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63820 Closing
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63823 Accepted
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63823 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63823 Closing
+[Wed Dec 30 01:42:11 2026] 127.0.0.1:63824 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63824 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63825 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63825 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63826 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63827 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63826 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63828 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63827 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63825 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63829 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63828 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63830 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63829 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63826 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63831 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63830 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63827 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63832 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63831 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63828 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63832 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63830 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63831 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63832 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63829 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63833 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63833 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63833 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63834 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63834 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63835 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63836 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63835 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63837 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63836 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63838 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63837 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63839 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63838 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63835 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63840 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63839 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63836 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63841 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63840 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63837 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63842 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63841 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63838 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63842 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63840 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63841 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63842 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63839 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63843 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63843 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63843 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63844 Accepted
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63844 Closing
+[Wed Dec 30 01:42:12 2026] 127.0.0.1:63845 Accepted
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63845 Closing
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63846 Accepted
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63847 Accepted
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63846 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63848 Accepted
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63847 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63849 Accepted
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63848 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63850 Accepted
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63849 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63846 Closing
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63851 Accepted
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63850 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63847 Closing
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63852 Accepted
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63851 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63848 Closing
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63853 Accepted
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63852 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63849 Closing
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63853 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63851 Closing
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63852 Closing
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63853 Closing
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63850 Closing
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63854 Accepted
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63854 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:13 2026] 127.0.0.1:63854 Closing
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63855 Accepted
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63855 Closing
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63856 Accepted
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63856 Closing
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63857 Accepted
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63857 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63858 Accepted
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63859 Accepted
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63858 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63860 Accepted
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63859 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63857 Closing
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63861 Accepted
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63860 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63862 Accepted
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63861 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63858 Closing
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63863 Accepted
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63862 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63859 Closing
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63864 Accepted
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63863 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63860 Closing
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63864 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63862 Closing
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63863 Closing
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63864 Closing
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63861 Closing
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63865 Accepted
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63865 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:14 2026] 127.0.0.1:63865 Closing
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63866 Accepted
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63866 Closing
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63867 Accepted
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63867 Closing
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63868 Accepted
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63869 Accepted
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63868 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63870 Accepted
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63869 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63871 Accepted
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63870 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63872 Accepted
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63871 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63868 Closing
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63873 Accepted
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63872 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63869 Closing
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63874 Accepted
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63873 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63870 Closing
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63875 Accepted
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63874 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63871 Closing
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63875 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63873 Closing
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63874 Closing
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63875 Closing
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63872 Closing
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63876 Accepted
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63876 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63876 Closing
+[Wed Dec 30 01:42:15 2026] 127.0.0.1:63877 Accepted
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63877 Closing
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63878 Accepted
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63878 Closing
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63879 Accepted
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63879 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63880 Accepted
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63881 Accepted
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63880 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63882 Accepted
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63881 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63879 Closing
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63883 Accepted
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63882 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63884 Accepted
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63883 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63880 Closing
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63885 Accepted
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63884 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63881 Closing
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63886 Accepted
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63885 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63882 Closing
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63886 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63884 Closing
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63885 Closing
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63886 Closing
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63883 Closing
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63887 Accepted
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63887 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63887 Closing
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63888 Accepted
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63888 Closing
+[Wed Dec 30 01:42:16 2026] 127.0.0.1:63889 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63889 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63890 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63890 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63891 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63892 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63891 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63893 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63892 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63890 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63894 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63893 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63895 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63894 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63891 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63896 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63895 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63892 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63897 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63896 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63893 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63897 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63895 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63896 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63897 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63894 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63898 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63898 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63898 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63899 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63899 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63900 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63900 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63901 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63902 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63901 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63903 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63902 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63904 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63903 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63905 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63904 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63901 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63906 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63905 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63902 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63907 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63906 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63903 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63908 Accepted
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63907 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63904 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63908 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63906 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63907 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63908 Closing
+[Wed Dec 30 01:42:17 2026] 127.0.0.1:63905 Closing
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63909 Accepted
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63909 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63909 Closing
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63910 Accepted
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63910 Closing
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63912 Accepted
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63912 Closing
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63914 Accepted
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63914 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63915 Accepted
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63916 Accepted
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63915 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63917 Accepted
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63916 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63914 Closing
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63918 Accepted
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63917 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63919 Accepted
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63918 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63915 Closing
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63920 Accepted
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63919 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63916 Closing
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63921 Accepted
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63920 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63917 Closing
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63921 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63919 Closing
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63920 Closing
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63921 Closing
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63918 Closing
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63922 Accepted
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63922 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63922 Closing
+[Wed Dec 30 01:42:18 2026] 127.0.0.1:63923 Accepted
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63923 Closing
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63924 Accepted
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63924 Closing
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63925 Accepted
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63925 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63926 Accepted
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63926 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63927 Accepted
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63925 Closing
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63928 Accepted
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63927 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63929 Accepted
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63928 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63926 Closing
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63930 Accepted
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63929 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63931 Accepted
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63930 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63927 Closing
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63932 Accepted
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63931 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63928 Closing
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63932 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63930 Closing
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63931 Closing
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63932 Closing
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63929 Closing
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63933 Accepted
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63933 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:19 2026] 127.0.0.1:63933 Closing
+[Wed Dec 30 01:42:22 2026] 127.0.0.1:63956 Accepted
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:63956 Closing
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64005 Accepted
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64005 Closing
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64006 Accepted
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64006 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64007 Accepted
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64008 Accepted
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64007 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64009 Accepted
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64008 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64006 Closing
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64010 Accepted
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64009 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64011 Accepted
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64010 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64007 Closing
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64012 Accepted
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64011 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64008 Closing
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64013 Accepted
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64012 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64009 Closing
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64013 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64011 Closing
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64012 Closing
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64013 Closing
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64010 Closing
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64014 Accepted
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64014 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64014 Closing
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64015 Accepted
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64015 Closing
+[Wed Dec 30 01:42:23 2026] 127.0.0.1:64016 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64016 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64017 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64017 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64017 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64018 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64018 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64019 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64020 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64021 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64019 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64020 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64018 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64022 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64021 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64023 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64022 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64024 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64023 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64019 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64020 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64024 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64022 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64023 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64024 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64021 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64025 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64025 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64025 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64026 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64026 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64027 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64028 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64027 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64029 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64028 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64030 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64029 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64031 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64030 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64027 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64032 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64031 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64028 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64033 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64032 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64029 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64034 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64033 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64030 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64034 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64032 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64033 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64034 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64031 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64035 Accepted
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64035 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64035 Closing
+[Wed Dec 30 01:42:24 2026] 127.0.0.1:64068 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64068 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64069 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64070 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64069 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64070 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64071 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64072 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64071 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64073 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64072 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64069 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64070 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64074 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64073 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64075 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64074 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64071 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64076 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64075 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64072 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64076 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64074 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64075 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64076 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64073 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64077 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64077 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64077 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64078 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64078 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64079 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64080 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64079 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64081 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64080 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64082 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64081 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64083 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64082 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64079 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64084 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64083 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64080 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64084 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64081 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64083 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64084 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64082 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64085 Accepted
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64085 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64085 Closing
+[Wed Dec 30 01:42:25 2026] 127.0.0.1:64086 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:64086 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62671 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62671 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62673 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62673 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62674 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62671 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62675 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62676 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62673 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62677 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62674 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62675 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62676 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62677 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62674 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62676 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62677 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62675 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62683 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62683 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62683 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62684 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62684 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62686 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62686 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62687 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62688 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62687 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62693 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62688 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62686 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62694 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62693 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62695 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62694 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62687 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62695 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62688 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62694 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62695 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62693 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62696 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62696 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62696 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62697 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62697 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62718 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62718 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62721 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62727 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62721 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62729 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62727 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62718 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62730 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62729 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62731 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62730 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62721 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62731 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62727 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62730 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62731 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62729 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62856 Accepted
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62856 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62856 Closing
+[Wed Dec 30 01:42:26 2026] 127.0.0.1:62907 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62907 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62911 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62911 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62912 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62913 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62912 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62914 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62913 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62911 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62915 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62914 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62916 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62915 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62912 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62917 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62916 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62913 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62918 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62917 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62914 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62918 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62916 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62917 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62918 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62915 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62919 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62919 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62919 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62952 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62952 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62953 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62953 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62954 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62955 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62954 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62956 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62955 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62953 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62957 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62956 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62958 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62957 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62954 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62958 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62955 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62957 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62958 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62956 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62963 Accepted
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62963 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62963 Closing
+[Wed Dec 30 01:42:27 2026] 127.0.0.1:62992 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62992 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62993 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62993 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62994 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62995 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62994 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62996 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62995 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62993 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62997 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62996 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62998 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62997 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62994 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62998 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62995 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62997 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62998 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:62996 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63001 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63001 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63001 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63032 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63032 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63033 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63033 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63034 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63035 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63034 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63036 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63035 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63033 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63037 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63036 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63038 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63037 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63034 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63038 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63035 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63037 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63038 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63036 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63046 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63046 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63046 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63074 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63074 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63075 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63075 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63076 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63077 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63076 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63078 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63077 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63075 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63079 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63078 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63080 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63079 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63076 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63081 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63080 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63077 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63082 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63081 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63078 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63082 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63080 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63081 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63082 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63079 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63083 Accepted
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63083 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63083 Closing
+[Wed Dec 30 01:42:28 2026] 127.0.0.1:63116 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63116 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63117 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63117 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63117 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63118 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63118 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63119 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63120 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63119 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63121 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63120 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63118 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63122 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63121 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63123 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63122 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63119 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63124 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63123 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63120 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63124 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63122 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63123 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63124 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63121 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63125 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63125 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63125 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63158 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63158 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63159 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63159 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63160 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63161 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63160 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63162 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63161 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63163 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63162 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63164 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63163 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63160 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63165 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63164 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63161 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63166 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63165 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63162 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63167 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63166 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63163 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63167 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63165 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63166 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63167 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63164 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63168 Accepted
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63168 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:63168 Closing
+[Wed Dec 30 01:42:29 2026] 127.0.0.1:53734 Accepted
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:53734 Closing
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59786 Accepted
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59786 Closing
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59787 Accepted
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59787 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59788 Accepted
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59789 Accepted
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59788 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59790 Accepted
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59789 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59787 Closing
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59791 Accepted
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59790 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59792 Accepted
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59791 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59788 Closing
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59793 Accepted
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59792 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59789 Closing
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59794 Accepted
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59793 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59790 Closing
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59794 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59792 Closing
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59793 Closing
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59794 Closing
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59791 Closing
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59795 Accepted
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59795 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59795 Closing
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59828 Accepted
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59828 Closing
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59829 Accepted
+[Wed Dec 30 01:42:30 2026] 127.0.0.1:59830 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59829 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59831 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59830 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59832 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59831 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59833 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59832 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59829 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59834 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59833 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59830 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59835 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59834 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59831 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59836 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59835 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59832 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59836 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59834 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59835 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59836 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59833 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59837 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59837 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59837 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59598 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59598 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59599 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59599 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59600 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59601 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59600 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59602 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59601 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59599 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59603 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59602 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59604 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59603 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59600 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59605 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59604 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59601 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59606 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59605 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59602 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59606 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59604 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59605 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59606 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59603 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59607 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59607 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59607 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59641 Accepted
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59641 Closing
+[Wed Dec 30 01:42:31 2026] 127.0.0.1:59642 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59642 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59643 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59644 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59643 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59645 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59644 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59646 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59645 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59647 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59646 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59643 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59648 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59647 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59644 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59649 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59648 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59645 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59650 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59649 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59646 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59650 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59648 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59649 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59650 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59647 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59651 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59651 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59651 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59652 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59652 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59653 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59653 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59670 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59670 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59670 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59671 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59671 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59672 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59671 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59672 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59673 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59674 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59673 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59675 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59674 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59672 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59676 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59675 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59677 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59676 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59673 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59677 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59675 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59676 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59677 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59674 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59678 Accepted
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59678 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59678 Closing
+[Wed Dec 30 01:42:32 2026] 127.0.0.1:59679 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59679 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59680 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59681 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59680 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59681 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59682 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59683 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59682 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59684 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59683 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59680 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59681 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59685 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59684 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59686 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59685 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59682 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59687 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59686 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59683 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59687 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59685 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59686 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59687 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59684 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59688 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59688 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59688 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59722 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59722 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59723 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59723 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59724 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59725 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59724 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59725 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59723 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59724 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59725 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59726 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59726 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59727 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59728 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59729 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59726 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59727 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59728 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59729 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59730 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59730 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59728 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59729 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59730 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59727 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59731 Accepted
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59731 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59731 Closing
+[Wed Dec 30 01:42:33 2026] 127.0.0.1:59764 Accepted
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59764 Closing
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59765 Accepted
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59765 Closing
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59766 Accepted
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59767 Accepted
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59766 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59768 Accepted
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59767 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59769 Accepted
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59768 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59770 Accepted
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59769 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59766 Closing
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59771 Accepted
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59770 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59767 Closing
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59772 Accepted
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59771 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59768 Closing
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59773 Accepted
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59772 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59769 Closing
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59773 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59771 Closing
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59772 Closing
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59773 Closing
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59770 Closing
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59774 Accepted
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59774 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59774 Closing
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59775 Accepted
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59775 Closing
+[Wed Dec 30 01:42:34 2026] 127.0.0.1:59776 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59776 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59777 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59777 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59778 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59779 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59778 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59780 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59779 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59777 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59781 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59780 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59782 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59781 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59778 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59783 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59782 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59779 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59784 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59783 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59780 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59784 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59782 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59783 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59784 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59781 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59786 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59786 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59786 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59791 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59791 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59793 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59793 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59794 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59795 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59794 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59796 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59795 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59793 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59797 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59796 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59798 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59797 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59794 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59799 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59798 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59795 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59800 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59799 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59796 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59800 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59798 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59799 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59800 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59797 Closing
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59801 Accepted
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59801 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:35 2026] 127.0.0.1:59801 Closing
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59840 Accepted
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59840 Closing
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59841 Accepted
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59841 [200]: GET /js/telemetry.js
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59841 Closing
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59842 Accepted
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59842 [200]: GET /vendor/bootstrap/bootstrap.min.css
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59843 Accepted
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59844 Accepted
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59843 [200]: GET /vendor/family-chart/family-chart.css
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59845 Accepted
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59844 [200]: GET /vendor/flatpickr/flatpickr.min.css
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59846 Accepted
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59845 [200]: GET /css/workspace.css
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59842 Closing
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59847 Accepted
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59846 [200]: GET /js/app.js
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59843 Closing
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59848 Accepted
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59847 [200]: GET /css/tasks.css
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59844 Closing
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59849 Accepted
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59848 [200]: GET /css/task-comments.css
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59845 Closing
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59850 Accepted
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59849 [200]: GET /css/collaborators.css
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59846 Closing
+[Wed Dec 30 01:42:36 2026] 127.0.0.1:59851 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59850 [200]: GET /css/task-drag.css
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59847 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59852 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59851 [200]: GET /css/workspace-live.css
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59848 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59853 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59852 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59849 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59853 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59850 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59851 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59852 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59854 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59855 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59854 [200]: GET /js/person-details.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59855 [200]: GET /js/family-chart.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59854 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59855 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59856 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59856 [200]: GET /vendor/bootstrap/bootstrap.bundle.min.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59857 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59857 [200]: GET /vendor/d3/d3.min.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59856 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59853 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59858 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59859 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59860 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59861 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59858 [200]: GET /vendor/family-chart/family-chart.min.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59862 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59859 [200]: GET /vendor/flatpickr/flatpickr.min.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59860 [200]: GET /vendor/flatpickr/es.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59861 [200]: GET /js/family-dates.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59862 [200]: GET /js/family-registration.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59858 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59859 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59860 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59861 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59863 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59862 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59863 [200]: GET /js/family-chart-view.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59864 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59863 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59864 [200]: GET /js/family-dates.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59865 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59864 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59865 [200]: GET /js/person-store.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59865 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59866 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59866 [200]: GET /vendor/jspdf/jspdf.umd.min.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59857 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59867 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59867 [200]: GET /js/business-ticket.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59867 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59868 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59868 [200]: GET /js/business-sales.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59869 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59869 [200]: GET /js/account-settings.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59870 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59868 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59870 [200]: GET /js/family-collaboration.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59871 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59869 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59871 [200]: GET /js/profile-photo.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59870 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59871 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59872 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59873 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59872 [200]: GET /js/business-closings.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59873 [200]: GET /js/business-persistence.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59874 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59875 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59874 [200]: GET /js/canvas-cropper.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59876 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59875 [200]: GET /js/business-image.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59872 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59873 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59877 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59876 [200]: GET /js/user-management.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59878 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59877 [200]: GET /js/workspace-api.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59874 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59879 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59878 [200]: GET /js/collaborators.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59875 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59879 [200]: GET /js/tasks.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59866 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59876 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59880 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59877 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59880 [200]: GET /js/workspace.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59878 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59879 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59880 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59881 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59881 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59881 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59882 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59882 [200]: GET /js/family-network.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59883 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59883 [200]: GET /js/family-chart-data.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59884 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59882 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59884 [200]: GET /js/family-chart-filters.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59883 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59884 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59885 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59885 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59885 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59886 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59886 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59887 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59887 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59888 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59888 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59889 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59889 [200]: GET /js/telemetry.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59889 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59890 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59890 [200]: GET /vendor/bootstrap/bootstrap.min.css
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59891 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59892 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59891 [200]: GET /vendor/family-chart/family-chart.css
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59893 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59892 [200]: GET /vendor/flatpickr/flatpickr.min.css
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59894 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59893 [200]: GET /css/workspace.css
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59890 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59895 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59894 [200]: GET /js/app.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59891 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59896 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59895 [200]: GET /css/tasks.css
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59892 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59897 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59896 [200]: GET /css/task-comments.css
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59893 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59898 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59897 [200]: GET /css/collaborators.css
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59894 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59899 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59898 [200]: GET /css/task-drag.css
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59895 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59900 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59899 [200]: GET /css/workspace-live.css
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59896 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59901 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59900 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59897 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59901 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59898 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59902 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59899 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59902 [200]: GET /js/person-details.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59900 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59902 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59903 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59903 [200]: GET /js/family-chart.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59903 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59901 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59904 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59904 [200]: GET /vendor/bootstrap/bootstrap.bundle.min.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59905 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59905 [200]: GET /vendor/d3/d3.min.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59904 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59906 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59906 [200]: GET /vendor/family-chart/family-chart.min.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59907 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59908 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59907 [200]: GET /vendor/flatpickr/flatpickr.min.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59909 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59908 [200]: GET /vendor/flatpickr/es.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59906 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59909 [200]: GET /js/family-dates.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59905 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59910 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59907 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59910 [200]: GET /js/family-registration.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59908 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59911 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59909 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59912 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59911 [200]: GET /vendor/jspdf/jspdf.umd.min.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59912 [200]: GET /js/business-ticket.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59910 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59913 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59914 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59915 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59912 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59913 [200]: GET /js/family-chart-view.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59914 [200]: GET /js/family-dates.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59915 [200]: GET /js/person-store.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59911 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59913 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59914 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59915 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59916 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59916 [200]: GET /js/business-sales.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59917 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59917 [200]: GET /js/account-settings.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59916 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59918 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59917 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59918 [200]: GET /js/family-collaboration.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59918 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59919 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59919 [200]: GET /js/profile-photo.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59920 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59921 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59919 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59920 [200]: GET /js/business-closings.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59922 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59921 [200]: GET /js/business-persistence.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59922 [200]: GET /js/canvas-cropper.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59923 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59920 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59923 [200]: GET /js/business-image.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59921 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59924 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59922 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59924 [200]: GET /js/user-management.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59925 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59923 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59926 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59925 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59926 [200]: GET /js/workspace-api.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59924 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59927 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59928 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59925 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59927 [200]: GET /js/collaborators.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59928 [200]: GET /js/tasks.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59926 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59929 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59930 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59929 [200]: GET /js/workspace.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59930 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59927 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59928 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59931 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59931 [200]: GET /js/html-format.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59929 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59932 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59930 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59933 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59931 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59932 [200]: GET /js/family-network.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59933 [200]: GET /js/family-chart-data.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59934 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59934 [200]: GET /js/family-chart-filters.js
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59932 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59933 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59934 Closing
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59935 Accepted
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59935 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:37 2026] 127.0.0.1:59936 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59936 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59937 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59937 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59938 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59935 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59939 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59938 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59940 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59939 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59941 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59940 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59942 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59941 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59938 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59943 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59942 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59939 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59943 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59940 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59942 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59943 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59941 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59944 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59944 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59944 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59945 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59945 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59947 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59947 [200]: GET /js/telemetry.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59948 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59948 [200]: GET /vendor/bootstrap/bootstrap.min.css
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59949 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59947 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59950 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59949 [200]: GET /vendor/family-chart/family-chart.css
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59951 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59950 [200]: GET /vendor/flatpickr/flatpickr.min.css
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59952 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59951 [200]: GET /css/workspace.css
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59948 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59953 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59952 [200]: GET /js/app.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59949 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59954 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59953 [200]: GET /css/tasks.css
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59950 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59955 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59954 [200]: GET /css/task-comments.css
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59951 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59956 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59955 [200]: GET /css/collaborators.css
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59952 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59957 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59956 [200]: GET /css/task-drag.css
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59953 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59958 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59957 [200]: GET /css/workspace-live.css
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59954 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59959 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59958 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59955 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59959 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59956 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59957 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59958 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59960 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59960 [200]: GET /js/person-details.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59961 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59961 [200]: GET /js/family-chart.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59960 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59961 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59959 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59962 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59962 [200]: GET /vendor/bootstrap/bootstrap.bundle.min.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59963 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59963 [200]: GET /vendor/d3/d3.min.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59964 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59962 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59964 [200]: GET /vendor/family-chart/family-chart.min.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59965 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59966 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59965 [200]: GET /vendor/flatpickr/flatpickr.min.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59967 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59966 [200]: GET /vendor/flatpickr/es.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59964 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59968 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59967 [200]: GET /js/family-dates.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59963 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59968 [200]: GET /js/family-registration.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59965 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59966 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59967 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59968 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59969 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59969 [200]: GET /vendor/jspdf/jspdf.umd.min.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59970 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59970 [200]: GET /js/business-ticket.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59971 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59971 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59972 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59970 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59973 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59974 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59972 [200]: GET /js/family-dates.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59973 [200]: GET /js/person-store.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59971 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59974 [200]: GET /js/family-chart-view.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59969 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59972 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59973 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59974 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59975 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59975 [200]: GET /js/business-sales.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59976 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59977 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59975 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59976 [200]: GET /js/account-settings.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59977 [200]: GET /js/family-collaboration.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59978 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59978 [200]: GET /js/profile-photo.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59976 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59979 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59977 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59980 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59979 [200]: GET /js/business-closings.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59981 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59980 [200]: GET /js/business-persistence.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59978 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59982 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59981 [200]: GET /js/canvas-cropper.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59983 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59982 [200]: GET /js/business-image.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59979 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59984 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59983 [200]: GET /js/user-management.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59980 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59985 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59984 [200]: GET /js/workspace-api.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59981 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59986 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59985 [200]: GET /js/collaborators.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59982 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59987 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59986 [200]: GET /js/tasks.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59983 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59988 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59987 [200]: GET /js/workspace.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59984 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59989 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59988 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59985 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59989 [200]: GET /js/html-format.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59986 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59987 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59990 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59988 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59990 [200]: GET /js/family-network.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59989 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59990 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59991 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59992 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59991 [200]: GET /js/family-chart-data.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59992 [200]: GET /js/family-chart-filters.js
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59991 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59992 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59993 Accepted
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59993 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59993 Closing
+[Wed Dec 30 01:42:38 2026] 127.0.0.1:59995 Accepted
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:59995 Closing
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:59997 Accepted
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:59997 Closing
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:59998 Accepted
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:59998 Closing
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:59999 Accepted
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60000 Accepted
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:59999 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60001 Accepted
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60000 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60002 Accepted
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60001 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60003 Accepted
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60002 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:59999 Closing
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60005 Accepted
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60003 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60000 Closing
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60005 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60001 Closing
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60003 Closing
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60005 Closing
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60002 Closing
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60006 Accepted
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60006 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60006 Closing
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60007 Accepted
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60007 Closing
+[Wed Dec 30 01:42:39 2026] 127.0.0.1:60008 Accepted
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60008 Closing
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60009 Accepted
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60009 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60010 Accepted
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60011 Accepted
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60010 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60012 Accepted
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60011 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60009 Closing
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60013 Accepted
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60012 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60014 Accepted
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60013 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60010 Closing
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60014 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60011 Closing
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60013 Closing
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60014 Closing
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60012 Closing
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60015 Accepted
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60015 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60015 Closing
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60016 Accepted
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60016 Closing
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60017 Accepted
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60017 Closing
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60018 Accepted
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60018 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60019 Accepted
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60020 Accepted
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60019 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60021 Accepted
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60020 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60018 Closing
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60022 Accepted
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60021 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60023 Accepted
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60022 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60019 Closing
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60023 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60020 Closing
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60022 Closing
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60023 Closing
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60021 Closing
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60024 Accepted
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60024 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60024 Closing
+[Wed Dec 30 01:42:40 2026] 127.0.0.1:60025 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60025 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60026 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60027 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60026 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60028 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60027 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60029 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60028 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60030 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60029 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60026 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60031 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60030 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60027 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60032 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60031 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60028 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60033 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60032 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60029 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60033 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60031 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60032 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60033 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60030 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60034 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60034 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60034 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60035 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60035 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60036 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60037 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60036 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60037 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60038 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60039 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60038 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60040 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60039 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60036 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60037 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60041 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60040 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60042 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60041 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60038 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60043 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60042 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60039 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60043 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60041 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60042 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60043 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60040 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60044 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60044 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60044 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60045 Accepted
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60045 Closing
+[Wed Dec 30 01:42:41 2026] 127.0.0.1:60046 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60046 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60047 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60048 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60047 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60048 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60049 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60050 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60049 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60051 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60050 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60047 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60048 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60052 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60051 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60053 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60052 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60049 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60054 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60053 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60050 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60054 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60052 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60053 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60054 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60051 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60055 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60055 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60055 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60056 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60056 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60057 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60057 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60058 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60059 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60058 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60060 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60059 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60061 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60060 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60062 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60061 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60058 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60063 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60062 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60059 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60064 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60063 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60060 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60065 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60064 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60061 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60065 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60063 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60064 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60065 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60062 Closing
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60066 Accepted
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60066 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:42 2026] 127.0.0.1:60066 Closing
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60068 Accepted
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60068 Closing
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60069 Accepted
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60069 Closing
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60070 Accepted
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60071 Accepted
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60070 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60072 Accepted
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60071 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60073 Accepted
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60072 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60074 Accepted
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60073 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60070 Closing
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60075 Accepted
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60074 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60071 Closing
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60076 Accepted
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60075 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60072 Closing
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60077 Accepted
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60076 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60073 Closing
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60077 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60075 Closing
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60076 Closing
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60077 Closing
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60074 Closing
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60078 Accepted
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60078 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:43 2026] 127.0.0.1:60078 Closing
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60079 Accepted
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60079 Closing
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60080 Accepted
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60080 Closing
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60081 Accepted
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60081 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60082 Accepted
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60083 Accepted
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60082 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60084 Accepted
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60083 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60081 Closing
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60085 Accepted
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60084 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60086 Accepted
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60085 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60082 Closing
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60087 Accepted
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60086 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60083 Closing
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60088 Accepted
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60087 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60084 Closing
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60088 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60086 Closing
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60087 Closing
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60088 Closing
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60085 Closing
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60089 Accepted
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60089 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60089 Closing
+[Wed Dec 30 01:42:44 2026] 127.0.0.1:60090 Accepted
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60090 Closing
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60091 Accepted
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60092 Accepted
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60091 [200]: GET /css/jobs.css
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60092 [200]: GET /css/marketing.css
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60093 Accepted
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60094 Accepted
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60093 [200]: GET /css/sidebar.css
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60095 Accepted
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60094 [200]: GET /css/creative.css
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60091 Closing
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60092 Closing
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60096 Accepted
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60095 [200]: GET /img/jauservice-logo.png
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60097 Accepted
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60096 [200]: GET /js/marketing.js
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60093 Closing
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60098 Accepted
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60097 [200]: GET /js/creative.js
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60094 Closing
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60098 [200]: GET /js/sidebar.js
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60096 Closing
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60097 Closing
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60098 Closing
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60095 Closing
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60099 Accepted
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60099 [200]: GET /fonts/dm-sans-latin-wght-normal.woff2
+[Wed Dec 30 01:42:45 2026] 127.0.0.1:60099 Closing

@@ -11,6 +11,11 @@ trait CreativeBatches
     private function allowBatches(?string $first = null, int $limit = 200): void
     {
         // Pruebas exclusivamente en bases desechables. Una imagen simulada no cambia la configuración.
+        if ($first) {
+            $batch = DB::table('creative_jobs')->where('uuid',$first)->value('batch');
+            $this->postJson($this->url.'/lotes', ['operation'=>'reconcile','uuid'=>$batch,'job'=>$first,
+                'usd'=>'0.10','reference'=>'Comprobante simulado','verified'=>1])->assertRedirect();
+        }
         $fixture = $this->campaign->replicate(['uuid', 'token_hash', 'service', 'expires_at']);
         $fixture->save();
         $rules = [];
@@ -108,7 +113,7 @@ trait CreativeBatches
         $this->sendJob($lease)->assertOk();
         $this->travel(11)->minutes();
         $this->nextJob()->assertJsonPath('status','empty');
-        $this->get($this->url.'/lotes')->assertSee('Resultado incierto')->assertSee('Reservado 10');
+        $this->get($this->url.'/lotes')->assertSee('Resultado incierto')->assertSee('Reservado 0.10 USD');
         $this->deliver(['status'=>'ok','image'=>$this->png()]+$lease)->assertJsonPath('status','uncertain');
         $this->assertNull($this->campaign->refresh()->cards['P01A']['image']);
         $this->order()->assertUnprocessable();

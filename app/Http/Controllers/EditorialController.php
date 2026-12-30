@@ -7,6 +7,7 @@ use App\Models\CreativeCampaign;
 use App\Models\MarketingCampaign;
 use App\Services\BrandHistory;
 use App\Services\Creative\BatchQueue;
+use App\Services\Creative\Generation;
 use App\Services\Creative\CommercialValidator;
 use App\Services\Creative\CreativeRevision;
 use App\Services\Creative\Dispatch;
@@ -38,6 +39,7 @@ final class EditorialController
     public function createView(Brand $brand, ?MarketingCampaign $plan, ?array $draft = null)
     {
         $catalog = CommercialValidator::catalog($brand);
+        $generation = Generation::settings($brand);
         $links = CommercialValidator::links($brand);
         $families = Gate::allows('manage-catalog') ? DB::table('service_catalogs')->whereNotIn('id', $links->pluck('catalog_id')->filter())->get(['id', 'label']) : [];
         $flags = $brand->controls();
@@ -48,7 +50,7 @@ final class EditorialController
         $campaignGrids = $plan && !request()->boolean('editar') && !request()->boolean('nueva')
             ? CreativeMenu::gridPage($brand, $plan)->fragment('campaign-grids') : null;
 
-        return response()->view('marketing.creative.index', compact('campaignGrids', 'canUseInventory', 'inventory', 'brand', 'plan', 'catalog', 'links', 'families', 'draft'))
+        return response()->view('marketing.creative.index', compact('generation', 'campaignGrids', 'canUseInventory', 'inventory', 'brand', 'plan', 'catalog', 'links', 'families', 'draft'))
             ->header('Cache-Control', 'private, no-store');
     }
 
@@ -59,9 +61,10 @@ final class EditorialController
             Gate::authorize('integrate', $brand);
             abort_if($r->has('brand_revision') && $brand->revision !== $r->integer('brand_revision'), 409);
             $rules = ['starts' => 'required|date_format:Y-m-d', 'ends' => 'required|date_format:Y-m-d|after_or_equal:starts',
-                'channel' => 'nullable|in:Instagram,Facebook,Ambos', 'direction' => 'nullable|in:auto,A,B,C,D'];
+                'channel' => 'nullable|in:Instagram,Facebook,Ambos', 'direction' => 'nullable|in:auto,A,B,C,D,E,F'];
             $catalog = CommercialValidator::catalog($brand);
             $context = GridPlanner::context($brand);
+            $generation = Generation::settings($brand);
             if ($plan) {
                 $plan = MarketingCampaign::where('brand_id', $brand->id)->where('owner_id', auth()->id())->lockForUpdate()->findOrFail($plan->id);
                 if ($r->has('strategy_revision') || $r->boolean('update_strategy')) {
@@ -90,6 +93,8 @@ final class EditorialController
                     Dispatch::check(! array_diff($ids, array_keys($catalog['products'])), 'No se pudo verificar el inventario.');
                 }
                 $strategy = GridPlanner::strategy($input, $context, $catalog['products']);
+                $strategy['provider'] = $generation['image'];
+                $strategy['text_provider'] = $generation['text'];
                 if ($plan) {
                     $r->validate(['accept' => 'accepted']);
                     Dispatch::check(! DB::table('creative_jobs')->whereIn('campaign_id', $plan->grids()->select('id'))
@@ -107,9 +112,13 @@ final class EditorialController
                 $strategy = $plan->strategy;
             }
             $grid = $r->validate($rules + ['grid_name' => 'nullable|string|max:90', 'count' => 'required|integer|min:1|max:'.config('creative.grid_capacity'),
-                'notes' => 'nullable|string|max:500', 'compare' => 'nullable|in:concepts,providers', 'provider' => 'nullable|in:gemini,openai']);
+                'notes' => 'nullable|string|max:500', 'compare' => 'nullable|in:concepts,providers', 'provider' => 'nullable|in:gemini,openai,local',
+                'text_provider'=>'nullable|in:gemini,local','explore'=>'sometimes|boolean']);
             $grid['count'] = (int) $grid['count'];
-            $grid['variants'] = self::variantCount($r);
+            $grid['variants'] = $r->has('variants') ? self::variantCount($r) : $generation['variants'];
+            $grid['provider'] ??= $generation['image'];
+            $grid['text_provider'] ??= $generation['text'];
+            Dispatch::check(($grid['compare'] ?? '') !== 'providers' || ($grid['variants'] === 2 && $grid['provider'] !== 'local'), 'Elige dos variantes y un proveedor de imágenes para comparar proveedores.');
             $grid['grid_name'] ??= 'Parrilla '.(($plan?->grids()->count() ?? 0) + 1).' · '.$grid['starts'];
             if ($plan && isset($strategy['starts'],$strategy['ends'])) {
                 Dispatch::check($grid['starts'] >= $strategy['starts'] && $grid['ends'] <= $strategy['ends'], 'Elige fechas dentro de la campaña.');
@@ -259,7 +268,7 @@ final class EditorialController
                 $changes = [$slot => CreativeRevision::restore($grid, $slot, $r->integer('restore'))];
                 $note = 'Recuperar versión '.$r->integer('restore');
             } else {
-                $r->validate(['note' => 'required_without:direction|nullable|string|max:240', 'direction' => 'nullable|in:A,B,C,D',
+                $r->validate(['note' => 'required_without:direction|nullable|string|max:240', 'direction' => 'nullable|in:A,B,C,D,E,F',
                     'targets' => 'sometimes|array|list', 'targets.*' => 'string|distinct|max:8']);
                 $direction = $r->input('direction');
                 $note = $direction ? 'Dirección '.GridPlanner::DIRECTIONS[$direction] : $r->input('note');

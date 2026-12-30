@@ -45,27 +45,57 @@ final class CreativeJobController
         try {
             abort_if((int) $r->header('Content-Length') > ($operation === 'result' ? 8500000 : 1024), 413);
             $token = $r->bearerToken();
-            abort_unless(is_string($token) && preg_match('/^mkt_[a-f0-9]{64}$/D', $token), 401);
+            abort_unless(is_string($token) && preg_match('/^mk[ta]_[a-f0-9]{64}$/D', $token), 401);
             abort_unless($r->isJson(), 422);
             $hash = hash('sha256', $token);
-            $brandId = CreativeCampaign::where('token_hash', $hash)->value('brand_id');
+            $worker = str_starts_with($token, 'mka_');
+            $brandId = $worker ? DB::table('creative_brand_settings')->where('token_hash', $hash)->value('brand_id')
+                : CreativeCampaign::where('token_hash', $hash)->value('brand_id');
             abort_unless($brandId, 401);
-            $value = DB::transaction(function () use ($r, $operation, $hash, $brandId) {
+            $value = DB::transaction(function () use ($r, $operation, $hash, $brandId, $worker) {
                 $claim = $operation === 'claim';
                 $brand = Brand::lockForUpdate()->findOrFail($brandId);
-                $campaign = CreativeCampaign::where('brand_id', $brandId)->where('token_hash', $hash)->lockForUpdate()->first();
-                abort_unless($campaign && $campaign->expires_at?->isFuture(), 401);
+                $providerList = $r->input('providers', ['gemini']);
+                if ($operation === 'next') {
+                    abort_unless(is_array($providerList) && array_is_list($providerList) && count($providerList) >= 1 && count($providerList) <= 2
+                        && collect($providerList)->every(fn ($p) => in_array($p, ['gemini', 'openai'], true)), 422);
+                }
+                if ($worker) {
+                    abort_if($claim, 403);
+                    $credential = DB::table('creative_brand_settings')->where('brand_id', $brandId)
+                        ->where('owner_id', $brand->project->user_id)->where('token_hash', $hash)->first();
+                    abort_unless($credential && $credential->service && now()->lt($credential->expires_at), 401);
+                    $service = $credential->service;
+                    $allowedJobs = DB::table('creative_jobs')->where('service', $service)->whereNotNull('scope_hash')
+                        ->whereIn('campaign_id', CreativeCampaign::where('brand_id', $brandId)->where('owner_id', $credential->owner_id)
+                            ->whereNull('service')->select('id'));
+                    if ($operation === 'next') {
+                        if ((clone $allowedJobs)->whereIn('state', ['reserved', 'sent'])->where('expires_at', '>', now())->exists()) {
+                            return ['status' => 'busy'];
+                        }
+                        $id = $allowedJobs->whereIn('state', BatchQueue::LIVE)->whereIn('provider', $providerList)
+                            ->orderBy('created_at')->orderBy('uuid')->value('campaign_id');
+                        if (! $id) {
+                            return ['status' => 'empty'];
+                        }
+                    } else {
+                        abort_unless(is_string($r->input('job')) && Str::isUuid($r->input('job')), 422);
+                        $id = $allowedJobs->where('uuid', $r->input('job'))->value('campaign_id');
+                        abort_unless($id, 404);
+                    }
+                    $campaign = CreativeCampaign::where('brand_id', $brandId)->whereNull('service')->lockForUpdate()->findOrFail($id);
+                } else {
+                    $campaign = CreativeCampaign::where('brand_id', $brandId)->where('token_hash', $hash)->lockForUpdate()->first();
+                    abort_unless($campaign && $campaign->expires_at?->isFuture(), 401);
+                    $service = $campaign->service;
+                }
                 $owner = $brand->project->owner;
                 abort_unless($owner && $owner->id === $campaign->owner_id && $owner->can('integrate', $brand), 403);
                 if ($operation === 'next') {
-                    $providers = $r->input('providers', ['gemini']);
-                    abort_unless(is_array($providers) && array_is_list($providers) && count($providers) >= 1 && count($providers) <= 2
-                        && collect($providers)->every(fn ($p) => in_array($p, ['gemini', 'openai'], true)), 422);
-
-                    return BatchQueue::next($brand, $campaign, $providers);
+                    return BatchQueue::next($brand, $campaign, $providerList);
                 }
                 abort_unless(is_string($r->input('job')) && Str::isUuid($r->input('job')), 422);
-                $query = DB::table('creative_jobs')->where('campaign_id', $campaign->id)->where('service', $campaign->service)->where('uuid', $r->input('job'));
+                $query = DB::table('creative_jobs')->where('campaign_id', $campaign->id)->where('service', $service)->where('uuid', $r->input('job'));
                 $job = (clone $query)->lockForUpdate()->first();
                 abort_unless($job, 404);
                 $auto = $job->scope_hash !== null;
@@ -101,6 +131,7 @@ final class CreativeJobController
                     abort_if(DB::table('creative_jobs')->where('campaign_id', $campaign->id)->whereIn('state', ['reserved', 'sent'])
                         ->where('expires_at', '>', now())->exists(), 409);
                     abort_if($job->budget_month && $job->budget_month !== Budget::month($brand), 409);
+                    abort_unless(Budget::withinCaps($brand, $campaign, $job, true), 409);
                     $quote = Dispatch::quote([$job->slot => $card], $job->kind, $campaign->brief);
                     abort_unless($quote['lines'][$job->slot] == $card['request'] && $quote['known'] <= config('creative.max_usd_cents'), 409);
                     $lease = bin2hex(random_bytes(32));
@@ -122,7 +153,7 @@ final class CreativeJobController
                         'copy.estrategia' => 'required|array:audiencia,objetivo,propuesta,indicador'];
                     if (! empty($campaign->brief['art_suggestions']) && $brand->controls()['visual']) {
                         $rules['copy'] .= ',direccion';
-                        $rules['copy.direccion'] = 'sometimes|string|in:A,B,C,D';
+                        $rules['copy.direccion'] = 'sometimes|string|in:A,B,C,D,E,F';
                     }
                     foreach (['audiencia', 'objetivo', 'propuesta', 'indicador'] as $field) {
                         $rules['copy.estrategia.'.$field] = 'required|string|max:250';

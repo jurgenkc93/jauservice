@@ -1,15 +1,23 @@
+<h3>Generar con IA</h3>
+@foreach(['image'=>'imagen','text'=>'texto'] as $kind=>$label)
+    @php($target = $kind==='image'?$card['target']:($card['text_target']??'gemini'))
+    @if($target==='local')
+        <small>{{ ucfirst($label) }} · Solo bocetos. Cambia el proveedor en opciones avanzadas.</small>
+    @else
+        <form method="post" action="{{ route('creative.batches.preview',[$brand,$item->uuid]) }}">
+            @csrf
+            <input type="hidden" name="kind" value="{{ $kind }}">
+            <input type="hidden" name="mode" value="{{ \App\Services\Creative\BatchQueue::replacement($card,$kind)?'replace':'selected' }}">
+            <input type="hidden" name="slots[]" value="{{ $slot }}">
+            <button title="Revisar generación de {{ $slot }}">{{ \App\Services\Creative\BatchQueue::replacement($card,$kind)?'Regenerar':'Generar' }} {{ $label }} · {{ \App\Services\Creative\Generation::LABELS[$target] }}</button>
+        </form>
+    @endif
+@endforeach
 @if(config('creative.enabled') && $item->token_hash && $item->expires_at?->isFuture())
-@if(config('creative.batches') && !\App\Services\Creative\BatchQueue::replacement($card,'image'))
-    <form method="post" action="{{ route('creative.batches.preview',[$brand,$item->uuid]) }}">
-        @csrf
-        <input type="hidden" name="kind" value="image">
-        <input type="hidden" name="mode" value="selected">
-        <input type="hidden" name="slots[]" value="{{ $slot }}">
-        <button>Revisar generación de {{ $slot }} · 1 imagen</button>
-    </form>
-@endif
-<details><summary>Solicitud real para esta variante</summary>
+<details><summary>Diagnóstico · Generar imagen de prueba</summary>
+<p>Esta prueba queda pendiente de ejecución manual por el administrador.</p>
 @foreach(['image','text'] as $kind)
+@continue(($kind==='image'?$card['target']:($card['text_target']??'gemini'))==='local')
 @php($quote=\App\Services\Creative\Dispatch::quote($subset,$kind,$item->brief))
 <form method="post">
     @include('marketing.creative.stamp')
@@ -25,13 +33,13 @@
         <label><input type="checkbox" required name="unknown" value="1"> Acepto el coste desconocido y el límite de solicitudes</label>
     @endif
     @if($quote['known'])
-        <label>Reserva para tarifas conocidas en centavos USD<input name="budget" required type="number" value="{{ $quote['known'] }}" min="{{ $quote['known'] }}"></label>
+        <label>Reserva estimada · {{ \App\Services\Creative\Budget::usd($quote['known']) }}<input name="budget" required type="hidden" value="{{ $quote['known'] }}" min="{{ $quote['known'] }}"></label>
     @endif
     @if(\App\Services\Creative\BatchQueue::replacement($subset[$slot], $kind))
         <label><input type="checkbox" required name="replace" value="1"> Confirmo sustituir {{ $slot }} v{{ $subset[$slot]['version'] }} y retirar su aprobación</label>
     @endif
     <label><input type="checkbox" name="consent" value="1" required> Revisé los datos públicos y autorizo este gasto y destino</label>
-    <button name="action" value="queue">Reservar {{ $kind==='image'?'imagen':'texto' }}</button>
+    <button name="action" value="queue">Generar {{ $kind==='image'?'imagen':'texto' }}</button>
 </form>
 @endforeach
 </details>

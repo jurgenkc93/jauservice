@@ -58,7 +58,7 @@ const base = 'http://127.0.0.1:18080';
         }
         await page.setViewportSize({width:1440,height:940});
         await page.click('[data-tab=compare]');
-        assert.equal(await page.locator('.directions canvas').count(),48);
+        assert.equal(await page.locator('.directions canvas').count(),72);
         await page.click('[data-tab=analysis]');
         await page.waitForSelector('.metrics');
         await page.click('[data-tab=feed]');
@@ -205,6 +205,8 @@ const base = 'http://127.0.0.1:18080';
         await other.fill('#brief [name=starts]','2027-02-01');
         await other.fill('#brief [name=ends]','2027-02-28');
         await other.click('#brief button.primary');
+        await other.click('#brief details > summary:first-child');
+        assert.equal(await other.locator('#brief [name=provider]').inputValue(),'openai');
         await other.fill('#brief [name=subjects]','Bordado\nAjustes de prendas');
         assert.equal(await other.locator('#brief [name="products[]"]').count(),0);
         assert.equal(await other.locator('#brief [name=variants]').inputValue(),'1');

@@ -77,6 +77,9 @@ try{
     }
     check(Schema::hasTable('brand_preferences') && Schema::hasTable('brand_ai_policies') && Schema::hasTable('brand_changes'),'Missing marketing controls.');
     function rollbackMemoryAndQuoteLink(): void {
+        check(Schema::hasTable('creative_brand_settings'),'Missing generation settings.');
+        runMigration('migrate:rollback',['--step'=>1]);
+        check(!Schema::hasTable('creative_brand_settings'),'Generation settings rollback failed.');
         check(Schema::hasTable('creative_posts') && Schema::hasTable('catalog_promotions'),'Missing studio schema.');
         runMigration('migrate:rollback',['--step'=>1]);
         check(!Schema::hasTable('creative_posts') && !Schema::hasTable('brand_catalogs'),'Studio rollback failed.');
@@ -114,7 +117,7 @@ try{
     check(DB::table('brand_versions')->count()===1 && DB::table('brands')->value('revision')==9,'Baseline changed revision.');
     check(json_decode(DB::table('brand_members')->value('permissions'),true)===['update'],'Migration changed membership.');
     // Simular una instalación 2.3 con una aprobación y un trabajo manual en tránsito.
-    runMigration('migrate:rollback',['--step'=>3]);
+    runMigration('migrate:rollback',['--step'=>4]);
     $service=(string)Illuminate\Support\Str::uuid();
     $grid=DB::table('creative_campaigns')->insertGetId([
         'uuid'=>(string)Illuminate\Support\Str::uuid(),'owner_id'=>$owner->id,'brand_id'=>$brand,'revision'=>7,

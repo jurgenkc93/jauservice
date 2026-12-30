@@ -1,6 +1,19 @@
 # JauService · Avances de automatización multimarca
 
-**29 de diciembre de 2026 · Fase 2.5 en curso · 2.5.2 implementada y probada en local**
+**30 de diciembre de 2026 · Fase 2.5 en curso · 2.5.2 probada localmente, pendiente de aceptación alojada y creativa**
+
+### Corte actual · Experiencia de usuario y automatización
+
+[Entrega 2.5.2](../docs/JAUSERVICE_ESTUDIO_FASE_02_5_2.md) · [Transferencia para ChatGPT y Elías Vértice](JAUSERVICE_TRANSFERENCIA_2_5_2.md) · [JSON independiente e inactivo](../docs/n8n/JS-MKT-002-Estudio.json)
+
+- Al iniciar, main y la referencia local origin/main coincidían en `95e33cc`. El titular informa de pruebas reales de OpenAI. Este corte no consultó la infraestructura alojada. Los datos de ramas, credenciales y pilotos de las secciones anteriores son históricos.
+- Se separaron generación y aprobación, se incorporaron preferencias y topes por marca, se habilitó el recorrido de autorización individual y múltiple con recogida automática opcional, y se añadió seguimiento en el feed. La nueva conexión compartida respeta la prioridad de la dedicada. Se conserva JS-MKT-001 para diagnóstico y el requisito de piloto por proveedor.
+- La planificación rota situaciones y mide similitud local. Seis direcciones artísticas y hasta cuatro variantes por publicación. Una inicial por defecto. En la simulación de dos parrillas consecutivas de doce no hubo prompts ni situaciones en común.
+- SQLite pasó 298 pruebas y 5 815 aserciones. MySQL 8.4.13 pasó 34 pruebas del módulo con una exclusiva de SQLite omitida. Pasaron ambos ciclos de migración, navegador en escritorio y móvil, dos procesos compitiendo por el último saldo y los contratos offline de n8n.
+- Falta aceptar el resultado artístico, verificar el piloto individual y sus cobros, y validar en alojamiento la importación independiente, el sondeo, el retorno y los límites. Una migración nueva, sin variables adicionales. Sin cambios remotos, consumo de proveedor ni publicación en esta revisión.
+- El siguiente desarrollo previsto es 2.5.3 para composición por capas y memoria avanzada. Los agentes especializados quedan en 2.6.
+
+## Registro histórico al 29 de diciembre de 2026
 
 [Roadmap visual y plan comercial](JauService_Roadmap.html) · [Guía del estudio](../docs/JAUSERVICE_ESTUDIO_FASE_02_5_1.md) · [Lotes](../docs/JAUSERVICE_LOTES_FASE_02_5.md) · [Auditoría de lectura](JAUSERVICE_AUDITORIA_N8N_MCP.md)
 

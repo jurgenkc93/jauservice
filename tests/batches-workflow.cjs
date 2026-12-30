@@ -1,6 +1,7 @@
 // Solo funciones locales. Ningún nodo HTTP se ejecuta.
 const assert = require('node:assert/strict');
-const workflow = require('../docs/n8n/JS-MKT-002-Lotes.json');
+for (const studio of [false,true]) {
+const workflow = require('../docs/n8n/JS-MKT-002-'+(studio?'Estudio':'Lotes')+'.json');
 const {nodes,settings,connections} = workflow;
 const find = name => nodes.find(n=>n.name===name);
 const run = (name,input,upstream={}) => Function('$input','$',find(name).parameters.jsCode)(
@@ -9,14 +10,21 @@ assert.equal(workflow.active,false);
 assert.equal(nodes.length,11);
 assert.equal(Object.values(connections).flatMap(v=>v.main.flat()).length,11);
 assert.equal(nodes.filter(n=>n.type.endsWith('scheduleTrigger')).length,1);
-assert(nodes.find(n=>n.type.endsWith('scheduleTrigger')).disabled);
+assert.equal(!!nodes.find(n=>n.type.endsWith('scheduleTrigger')).disabled,!studio);
 assert(nodes.every(n=>!n.credentials));
 assert.equal(settings.saveDataErrorExecution,'none');
 assert.equal(settings.saveDataSuccessExecution,'none');
 assert.equal(settings.saveManualExecutions,false);
 assert.equal(settings.saveExecutionProgress,false);
 assert.throws(()=>run('Configurar cola',{}));
-assert(find('OpenAI · alternativa apagada').disabled);
+if (studio) {
+    assert(!find('OpenAI · imagen').disabled);
+    assert(find('Configurar cola').parameters.jsCode.includes("['openai', 'gemini']"));
+    for (const [from, edges] of Object.entries(connections)) {
+        assert(find(from));
+        for(const edge of edges.main.flat()) assert(find(edge.node));
+    }
+} else assert(find('OpenAI · alternativa apagada').disabled);
 for(const node of nodes.filter(n=>n.type.endsWith('httpRequest'))){
     const p=node.parameters;
     assert.equal(p.method,'POST');
@@ -41,3 +49,4 @@ for(const r of [{error:'timeout'},{error:{code:429}},{},response({text:'invalid'
     assert.deepEqual(map(r),{...claim,status:'uncertain'});
 }
 console.log('JS-MKT-002 · contrato local, cola vacía, proveedores ficticios y errores correctos.');
+}

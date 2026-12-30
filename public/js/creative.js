@@ -1,4 +1,23 @@
-(() => {
+(function mount() {
+    for (const service of document.querySelectorAll('#service,#brand-service')) {
+        service.onsubmit = async event => {
+            if (!['grant','connect'].includes(event.submitter.value)) return;
+            event.preventDefault();
+            const data = new FormData(service,event.submitter);
+            event.submitter.disabled = true;
+            try {
+                const response = await fetch(service.getAttribute('action') || location.pathname,{method:'POST',body:data,headers:{Accept:'application/json'}});
+                if (!response.ok) throw Error();
+                const issued = document.querySelector(service.id==='service'?'#issued':'#brand-issued');
+                issued.querySelector('input').value = (await response.json()).token;
+                issued.hidden = false;
+                service.hidden = true;
+                const clear = () => issued.querySelector('input').value = '';
+                window.addEventListener('pagehide',clear);
+                issued.querySelector('button').onclick = () => {clear();location.reload();};
+            } catch { event.submitter.disabled=false; alert('Actualiza la parrilla y revisa la autorización.'); }
+        };
+    }
     const brief = document.querySelector('#brief');
     if (brief) {
         brief.querySelector('[data-clear-products]')?.addEventListener('click', () => {
@@ -24,11 +43,12 @@
             total.hidden = !count.validity.valid;
             total.textContent = n + (n === 1 ? ' propuesta local' : ' propuestas locales') + ' · Sin gasto';
             const providers = compare.querySelector('[value="providers"]');
-            providers.disabled = variants.value !== '2';
+            providers.disabled = variants.value !== '2' || brief.elements.provider.value === 'local';
             if (providers.disabled) compare.value = 'concepts';
         };
         count?.addEventListener('input',updateTotal);
         variants?.addEventListener('change',updateTotal);
+        brief.elements.provider?.addEventListener('change',updateTotal);
         updateTotal();
         brief.querySelectorAll('[data-size]').forEach(button=>button.onclick=()=>{
             count.value=button.dataset.size;
@@ -37,51 +57,49 @@
         brief.addEventListener('invalid',e=>{const d=e.target.closest('details');if(d)d.open=true;},true);
         return;
     }
-    const service = document.querySelector('#service');
-    if (service) service.onsubmit = async event => {
-        if (event.submitter.value !== 'grant') return;
-        event.preventDefault();
-        const data = new FormData(service,event.submitter);
-        event.submitter.disabled = true;
-        try {
-            const response = await fetch(location.pathname,{method:'POST',body:data,headers:{Accept:'application/json'}});
-            if (!response.ok) throw Error();
-            const issued = document.querySelector('#issued');
-            issued.querySelector('input').value = (await response.json()).token;
-            issued.hidden = false;
-            service.hidden = true;
-            const clear = () => issued.querySelector('input').value = '';
-            window.addEventListener('pagehide',clear);
-            issued.querySelector('button').onclick = () => {clear();location.reload();};
-        } catch { alert('Actualiza la parrilla y revisa la autorización.'); }
-    };
     const progress = document.querySelector('#batch-progress');
     if (progress) {
+        const studio = progress.closest('.studio');
+        const signal = root => root.querySelector('[data-signal]')?.dataset.signal;
+        let dirty = false;
+        studio.addEventListener('input', () => dirty = true);
+        const blocked = () => dirty || studio.querySelector('#proposal,#issued:not([hidden]),#brand-issued:not([hidden])') ||
+            studio.querySelector('input:focus,textarea:focus,select:focus');
+        const refresh = async () => {
+            const response = await fetch(location.pathname,{cache:'no-store',redirect:'error'});
+            if (!response.ok) throw Error();
+            const next = new DOMParser().parseFromString(await response.text(),'text/html').querySelector('.studio');
+            if (!next || !signal(next)) throw Error();
+            if (blocked()) return false;
+            const y = window.scrollY;
+            observer.disconnect();
+            window.removeEventListener('hashchange',view);
+            studio.replaceWith(next);
+            mount();
+            requestAnimationFrame(()=>window.scrollTo(0,y));
+            return true;
+        };
         const poll = async () => {
-            if (!progress.querySelector('[data-pending]')) return;
-            if (!document.hidden && !progress.querySelector('details[open]') && !progress.contains(document.activeElement)) {
+            if (!progress.isConnected || !progress.querySelector('[data-pending]')) return;
+            if (!document.hidden) {
                 try {
                     const response = await fetch(progress.dataset.url, {cache:'no-store',redirect:'error'});
                     if (!response.ok) throw Error();
-                    const body = await response.text();
-                    if (!progress.querySelector('details[open]') && !progress.contains(document.activeElement)) {
-                        progress.innerHTML = body;
+                    const doc = new DOMParser().parseFromString(await response.text(),'text/html');
+                    if (!signal(doc)) throw Error();
+                    if (signal(doc)!==signal(progress)) {
+                        if (!blocked() && await refresh()) return;
+                        document.querySelector('#live-notice').hidden=false;
+                        if (dirty) return;
                     }
                     document.querySelector('#progress-error').hidden = true;
                 } catch {
                     document.querySelector('#progress-error').hidden = false;
                 }
             }
-            setTimeout(poll,15000);
+            setTimeout(poll,12000);
         };
-        progress.addEventListener('click', event => {
-            const link = event.target.closest('[data-refresh-grid]');
-            if (!link || event.ctrlKey || event.metaKey) return;
-            event.preventDefault();
-            location.hash = link.hash;
-            location.reload();
-        });
-        poll();
+        setTimeout(poll,3000);
     }
     const board = document.querySelector('.proposals');
     if (!board) return;
@@ -340,6 +358,7 @@
     }
     function view(){
         const hash=location.hash.slice(1);
+        if(hash==='budget' || hash==='connection') document.querySelector('#'+hash+' details').open=true;
         const focus=articles.find(el=>el.id===hash);
         const active=focus?'posts':['posts','compare','analysis'].includes(hash)?hash:'feed';
         document.querySelectorAll('[data-panel]').forEach(el=>el.hidden=el.dataset.panel!==active);

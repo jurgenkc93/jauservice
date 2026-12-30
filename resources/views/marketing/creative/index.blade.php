@@ -50,7 +50,7 @@
             <label>Publicaciones<input type="number" name="count" list="sizes" min="1" max="{{ config('creative.grid_capacity') }}" value="{{ old('count',12) }}" required></label>
             <label>Variantes iniciales por publicación<select name="variants" required>
                 @foreach(\App\Services\Creative\Studio::VARIANTS as $letter)
-                    <option value="{{ $loop->iteration }}" @selected((int) old('variants',1)===$loop->iteration)>{{ $loop->iteration }} · {{ $loop->first ? 'A' : 'A–'.$letter }}</option>
+                    <option value="{{ $loop->iteration }}" @selected((int) old('variants',$generation['variants'])===$loop->iteration)>{{ $loop->iteration }} · {{ $loop->first ? 'A' : 'A–'.$letter }}</option>
                 @endforeach
             </select></label>
             <datalist id="sizes">@foreach([3,6,9,12,15] as $size)<option value="{{ $size }}">@endforeach</datalist>
@@ -73,7 +73,10 @@
     </div>
     @unless($adding)
         <label>Indicaciones adicionales · Opcional<textarea name="instructions" maxlength="500" placeholder="Por ejemplo, usa fondos claros y una dirección demostrativa">{{ old('instructions',$strategy['instructions'] ?? '') }}</textarea></label>
-        <details @if($draft || $editing) open @endif><summary>{{ $draft ? 'Estrategia propuesta' : 'Configuración avanzada' }}</summary>
+        @if($draft)
+            <p class="notice">{{ $strategy['strategy'] }} · {{ $strategy['audience'] }} · {{ $strategy['cta'] }}</p>
+        @endif
+        <details @if($editing || $errors->any()) open @endif><summary>{{ $draft ? 'Estrategia propuesta y configuración avanzada' : 'Configuración avanzada' }}</summary>
         @foreach(\App\Services\Creative\GridPlanner::STRATEGY as $key=>$label)
             <label>{{ $label }}<input name="{{ $key }}" maxlength="{{ $key==='cta'?40:500 }}" placeholder="Automático" value="{{ old($key,$strategy[$key] ?? '') }}"></label>
         @endforeach
@@ -131,7 +134,7 @@
     @if($adding || $draft)
         <label>Nombre de la parrilla<input name="grid_name" maxlength="90" placeholder="Automático por número y fecha" value="{{ old('grid_name') }}"></label>
         <label>Tipo de comparación<select name="compare"><option value="concepts">Conceptos creativos</option><option value="providers" @selected(old('compare')==='providers')>Comparar proveedores (2 variantes)</option></select></label>
-        <label>Proveedor previsto<select name="provider"><option value="gemini">Gemini</option><option value="openai" @selected(old('provider')==='openai')>OpenAI</option></select></label>
+        @include('marketing.creative.providers',['imageField'=>'provider','textField'=>'text_provider','imageValue'=>old('provider',$generation['image']),'textValue'=>old('text_provider',$generation['text'])])
     @endif
     </details>
     @if($editing)
@@ -139,6 +142,7 @@
         <label><input type="checkbox" name="accept" required value="1"> Conservar las parrillas actuales y aplicar la estrategia a las próximas.</label>
         <button class="primary">Guardar estrategia</button>
     @elseif($adding || $draft)
+        <label><input type="checkbox" name="explore" value="1" @checked(request()->boolean('explorar'))> Explorar una nueva dirección creativa</label>
         <label>Indicaciones para la parrilla · Opcional<textarea name="notes" maxlength="500">{{ old('notes') }}</textarea></label>
         <button class="primary" name="accept" value="1">{{ $plan ? 'Preparar parrilla' : 'Aceptar estrategia y preparar parrilla' }}</button>
     @else
@@ -174,6 +178,7 @@
 </section>
 @endif
 @if(!$draft)
+    @include('marketing.creative.settings')
     @include('marketing.creative.commercial')
 @endif
 @endsection

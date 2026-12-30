@@ -10,8 +10,8 @@ final class BatchQueue
 {
     public const LIVE = ['waiting', 'reserved', 'sent'];
 
-    public const STATES = ['waiting' => 'Pendiente', 'reserved' => 'Reservado', 'sent' => 'Enviado',
-        'done' => 'Completado', 'error' => 'Error', 'cancelled' => 'Cancelado', 'uncertain' => 'Resultado incierto',
+    public const STATES = ['waiting' => 'Pendiente', 'reserved' => 'Pendiente', 'sent' => 'Generando',
+        'done' => 'Generada', 'error' => 'Error', 'cancelled' => 'Cancelada', 'uncertain' => 'Resultado incierto',
         'charged' => 'Conciliado con cargo'];
 
     public static function jobs(CreativeCampaign $grid)
@@ -32,6 +32,13 @@ final class BatchQueue
         return DB::table('creative_jobs')->where('campaign_id', $grid->id)->whereNull('scope_hash')
             ->whereNotNull('lease_hash')->whereNull('actual_usd_cents')
             ->whereIn('state', ['error', 'expired', 'cancelled', 'revoked']);
+    }
+
+    public static function manualLedger(CreativeCampaign $grid)
+    {
+        return DB::table('creative_jobs')->where('campaign_id', $grid->id)->whereNull('scope_hash')
+            ->whereNull('actual_usd_cents')->whereNotNull('lease_hash')
+            ->whereIn('state', ['done', 'error', 'expired', 'cancelled', 'revoked']);
     }
 
     public static function replacement(array $card, string $kind): bool
@@ -90,14 +97,16 @@ final class BatchQueue
         $card = $grid->cards[$job->slot] ?? null;
         $batch = DB::table('creative_batches')->where('grid_id', $grid->id)->where('uuid', $job->batch)->first();
 
-        return $batch && now()->lt($batch->authorized_until) && $grid->service === $job->service
-            && $grid->expires_at?->isFuture() && $brand->status === 'active'
+        $access = Generation::access($brand, $grid);
+
+        return $batch && now()->lt($batch->authorized_until) && $access['service'] === $job->service
+            && $access['until']?->isFuture() && $brand->status === 'active'
             && $plan && $plan->owner_id === $grid->owner_id && $plan->brand_id === $brand->id
             && $brand->revision === $job->brand_revision && $card && $card['state'] === 'queued'
             && $job->version === $card['version'] && Dispatch::contextAllowed($brand, $grid->brief, $job->kind)
             && Budget::accepted($brand, $job->provider)
             && ($receiving || ($job->budget_month === Budget::month($brand)
-                && Budget::committed($brand, $job->provider, true) <= Budget::limit($brand, $job->provider)))
+                && Budget::withinCaps($brand, $grid, $job, true)))
             && hash_equals($job->scope_hash, BatchAuthorization::scope($brand, $grid, $job->slot, $job->kind));
     }
 
@@ -121,7 +130,7 @@ final class BatchQueue
     public static function next(Brand $brand, CreativeCampaign $grid, array $providers): array
     {
         self::sweep($brand, $grid);
-        $queue = self::jobs($grid)->where('service', $grid->service);
+        $queue = self::jobs($grid)->where('service', Generation::access($brand, $grid)['service']);
         if (DB::table('creative_jobs')->where('campaign_id', $grid->id)->whereIn('state', ['reserved', 'sent'])
             ->where('expires_at', '>', now())->exists()) {
             return ['status' => 'busy'];

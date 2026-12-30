@@ -3,7 +3,7 @@
 @php
     $brief=$item->brief;
     $groups=\App\Services\Creative\Studio::variantsByPiece($cards);
-    $states=['review'=>'Por revisar','draft'=>'Borrador','approved'=>'Aprobada','error'=>'Error','queued'=>'En espera'];
+    $states=['review'=>'Por revisar','draft'=>'Por revisar','approved'=>'Aprobada','error'=>'Por revisar','queued'=>'Por revisar'];
     $approved=count(array_filter($cards,fn($card)=>$card['state']==='approved'));
 @endphp
 <div class="top"><div><span class="eyebrow">{{ $brief['channel']==='Ambos'?'Instagram + Facebook':$brief['channel'] }} · 1080 × 1350</span>
@@ -12,6 +12,7 @@
 <p>{{ $brief['count'] }} {{ $brief['count']==1?'publicación':'publicaciones' }} · {{ count($cards) }} {{ count($cards)===1?'propuesta':'propuestas' }}</p>
 @if(!empty($brief['starts']))<p>Periodo · {{ $brief['starts'] }} al {{ $brief['ends'] }}</p>@endif
 <p>{{ $brief['objective'] }}</p>
+@include('marketing.creative.dashboard')
 <details class="paper"><summary>Estrategia y ficha comercial · Dante Valerio</summary>
 <p><b>Audiencia</b> · {{ $brief['audience'] }}</p><p><b>Oferta</b> · {{ $brief['offer'] }}</p>
 <p><b>Indicador</b> · {{ $brief['indicator'] }}</p>
@@ -33,7 +34,7 @@
 <small>Preguntas internas del Community Manager. Sin envío ni publicación.</small></details>
 <p class="notice">Puedes añadir variantes a una sola publicación, hasta cuatro en total por pieza. El feed conserva tu elección o muestra A.
 @if($brief['compare']==='providers') A y B comparan dos proveedores con el mismo prompt. @endif
-@if(collect($cards)->contains(fn($card)=>!$card['image'])) Los bocetos simulados no incluyen imágenes reales. @endif
+
 @if(!$logo) Falta un logotipo oficial con uso local autorizado. @endif</p>
 @include('marketing.creative.board')
 <section id="posts" data-panel="posts">
@@ -48,6 +49,7 @@
     <div class="top"><b>{{ $piece }} · {{ $letter }} @if($card['selected']) ✓ Elegida @endif</b><span class="state {{ $card['state'] }}">{{ $states[$card['state']] }} · v{{ $card['version'] }}</span></div>
     <canvas width="1080" height="1350" aria-label="{{ $card['titular'] }}"></canvas>
     <div class="body">
+    <p><b>Imagen · {{ $snapshot['labels'][$slot]['image'] }}</b> · Texto · {{ $snapshot['labels'][$slot]['text'] }}</p>
     @if(isset($card['based_on']))
         <small>Alternativa de {{ $card['based_on'] }} · v{{ $card['source_version'] }}</small>
     @endif
@@ -56,9 +58,9 @@
     @if($date = array_key_exists('date',$card) ? $card['date'] : ($brief['dates'][(int) substr($piece,1)-1] ?? null))
         <p>Fecha prevista · {{ $date }}</p>
     @endif
-    <small>{{ $card['provider'] }} · {{ $card['model'] }} · {{ $card['cost']===null?'Coste desconocido':($card['cost']?'Reserva '.number_format($card['cost']/100,2).' USD':'Sin gasto de imagen') }} · Destino {{ $card['target'] }}</small>
+    <small>{{ $card['provider'] }} · {{ $card['model'] }} · {{ $card['cost']===null?'Coste desconocido':($card['cost']?'Estimación inicial '.number_format($card['cost']/100,2).' USD':'Sin gasto de imagen') }} · Destino {{ \App\Services\Creative\Generation::LABELS[$card['target']] }}</small>
     @if(isset($card['copy_model']))
-        <small>Texto · {{ $card['copy_model'] }} · {{ $card['copy_cost']===null?'Coste desconocido':'Reserva '.number_format($card['copy_cost']/100,2).' USD' }}</small>
+        <small>Texto · {{ $card['copy_model'] }} · {{ $card['copy_cost']===null?'Coste desconocido':'Estimación inicial '.number_format($card['copy_cost']/100,2).' USD' }}</small>
         <details><summary>Estrategia propuesta</summary>
             @foreach($card['estrategia'] as $key=>$value)<p><b>{{ ucfirst($key) }}</b> · {{ $value }}</p>@endforeach
         </details>
@@ -87,7 +89,7 @@
         @endif
         @if($card['state']==='queued')
             @unless($batches->contains(fn ($b) => $b->jobs->where('slot',$slot)->where('state','sent')->isNotEmpty()))
-                <button name="action" value="cancel">Cancelar reserva</button>
+                <button name="action" value="cancel">Cancelar solicitud</button>
             @endunless
         @elseif(!$card['selected'])
             <button class="primary" name="action" value="select">Elegir variante {{ $letter }}</button>
@@ -141,7 +143,10 @@
 </section>
 @include('marketing.creative.batches')
 <section class="paper" id="dispatch">
-    <h2>Procesamiento externo</h2>
+    <h2>Configuración de generación</h2>
+    @include('marketing.creative.settings')
+    <h3 id="pilot">Generar imagen de prueba</h3>
+    <p>Para la validación inicial, conecta esta parrilla y abre el diagnóstico en una variante. El diagnóstico requiere ejecución manual por el administrador. La conexión dedicada tiene prioridad sobre la de marca.</p>
     <p>El proveedor solo recibe el prompt confirmado. No incluyas contactos, secretos ni originales. La autorización de lectura de memoria es independiente.</p>
     @if(!config('creative.enabled'))
         <p class="notice">Proveedores reales apagados. Puedes revisar y descargar las composiciones y los textos sin gasto.</p>
@@ -149,18 +154,26 @@
     @if(config('creative.enabled') || $item->token_hash)
         <form method="post" id="service">@include('marketing.creative.stamp',['slot'=>null])
         @if($item->token_hash)
-            <p>Identidad creativa válida hasta {{ $item->expires_at }}. Al revocarla se cancelan los pendientes. Los envíos en curso requieren conciliación.</p>
-            <button name="action" value="revoke">Revocar acceso creativo</button>
+            <p>Conexión dedicada hasta {{ $item->expires_at }}. Al revocarla se cancelan los pendientes. Los envíos en curso requieren conciliación.</p>
+            @if($item->expires_at?->isFuture())
+                <label><input type="checkbox" name="confirm" value="1"> Confirmo extender la conexión de esta parrilla</label>
+                <button name="action" value="renew">Renovar por 7 días</button>
+            @elseif(config('creative.enabled'))
+                <label><input type="checkbox" name="confirm" value="1"> Confirmo sustituir la conexión vencida.</label>
+                <button name="action" value="grant">Volver a conectar por 7 días</button>
+            @endif
+            <button name="action" value="revoke">Desconectar esta parrilla</button>
         @else
             <label><input type="checkbox" name="confirm" value="1" required> Autorizar a n8n durante 7 días solo para trabajos confirmados de esta parrilla</label>
-            <button name="action" value="grant">Emitir acceso creativo</button>
+            <button name="action" value="grant">Conectar servicio de generación</button>
         @endif
         </form>
         <div hidden id="issued"><label>Copia una sola vez a la credencial privada de n8n<input readonly autocomplete="off"></label><button type="button">Ocultar y continuar</button></div>
+        <details><summary>Diagnóstico de solicitudes manuales</summary>
         @foreach($jobs as $job)
-            <p>{{ $job->slot }} · {{ $job->provider }} · {{ $job->kind }} · {{ now()->gte($job->expires_at)?'Vencido · cancela para continuar':($job->state==='waiting'?'Listo para reclamar':'Reservado') }} · <code>{{ $job->uuid }}</code></p>
+            <p>{{ $job->slot }} · {{ $job->provider }} · {{ $job->kind }} · {{ now()->gte($job->expires_at)?'Vencido · cancela para continuar':($job->state==='waiting'?'Pendiente de procesamiento manual':'Reservado') }} · <code>{{ $job->uuid }}</code></p>
         @endforeach
-        <p>Los trabajos manuales usan JS-MKT-001. Los lotes se consultan arriba.</p>
+        <p>Los trabajos manuales usan JS-MKT-001. Los lotes se consultan arriba.</p></details>
     @endif
 </section>
 @endsection

@@ -1,3 +1,6 @@
+<details><summary>Opciones avanzadas de generación</summary>
+@include('marketing.creative.providers',['imageField'=>'target','textField'=>'text_target','imageValue'=>$card['target'],'textValue'=>$card['text_target'] ?? 'gemini'])
+</details>
 <label>Objetivo<input name="goal" required maxlength="90" value="{{ $card['goal'] }}"></label>
 <label>Fecha<input name="date" type="date" value="{{ $date }}"></label>
 <label>CTA<input name="cta" required maxlength="40" value="{{ $card['cta'] ?? $brief['cta'] }}"></label>

@@ -20,6 +20,7 @@ class CreativeCampaignTest extends TestCase
     use RefreshDatabase;
     use Concerns\CreativeBatches;
     use Concerns\EditorialStudio;
+    use Concerns\GenerationStudio;
 
     private Brand $brand;
 
@@ -247,7 +248,7 @@ class CreativeCampaignTest extends TestCase
     {
         $this->order()->assertUnprocessable();
         $this->enable();
-        $this->get($this->url)->assertOk()->assertSee('Solicitud real');
+        $this->get($this->url)->assertOk()->assertSee('Generar con IA');
         config(['creative.providers.gemini.ready' => false]);
         $this->order()->assertUnprocessable();
         config(['creative.providers.gemini.ready' => true]);

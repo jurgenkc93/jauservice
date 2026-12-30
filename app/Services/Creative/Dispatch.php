@@ -38,6 +38,8 @@ final class Dispatch
         $lines = [];
         foreach ($cards as $key => $card) {
             $id = $kind === 'text' ? 'text' : $card['target'];
+            $target = $kind === 'text' ? ($card['text_target'] ?? 'gemini') : $card['target'];
+            self::check($target !== 'local', 'Esta variante está configurada para preparación local. Elige un proveedor en sus opciones avanzadas.');
             $provider = config('creative.providers.'.$id);
             $cents = filter_var($provider['cents'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 1000000]]) ?: null;
             $known += $cents ?? 0;
@@ -82,7 +84,7 @@ final class Dispatch
             self::check($card['state'] !== 'queued', 'Ya hay una solicitud para esta versión.');
             $prompt = self::prompt($campaign->brief, $card, $kind);
             self::checkPrompt($prompt);
-            Budget::manual($brand, $line);
+            Budget::manual($brand, $campaign, $line);
             $card['version']++;
             $card['state'] = 'queued';
             $card['approval'] = null;

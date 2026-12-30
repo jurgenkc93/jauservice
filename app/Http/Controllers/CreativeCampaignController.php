@@ -6,6 +6,7 @@ use App\Models\Brand;
 use App\Models\CreativeCampaign;
 use App\Models\MarketingCampaign;
 use App\Services\Creative\BatchQueue;
+use App\Services\Creative\Generation;
 use App\Services\Creative\CommercialValidator;
 use App\Services\Creative\CreativeRevision;
 use App\Services\Creative\Dispatch;
@@ -93,6 +94,7 @@ final class CreativeCampaignController
     {
         $item = $this->owned($brand)->whereUuid($campaign)->firstOrFail();
         $plan = $this->plans($brand)->find($item->marketing_campaign_id);
+        $generation = Generation::settings($brand);
         $logo = Studio::logo($brand);
         $palette = ($item->brief['roles'] ?? '') === 'v1' ? Studio::palette($brand, true) : Studio::palette($brand);
         $catalog = CommercialValidator::catalog($brand);
@@ -143,14 +145,15 @@ final class CreativeCampaignController
             $reviews[$slot] = $review;
         }
         unset($card);
+        $snapshot = \App\Services\Creative\GenerationStatus::snapshot($item);
         $batches = CreativeBatchController::history($item);
-        $manualReview = BatchQueue::unsettledManual($item)->get(['uuid', 'batch', 'slot', 'version', 'provider']);
+        $manualReview = BatchQueue::manualLedger($item)->get(['uuid', 'batch', 'slot', 'version', 'provider','state']);
         $unsettled = $batches->flatMap(fn ($b) => $b->jobs->where('state','uncertain')->pluck('slot'))
-            ->merge($manualReview->pluck('slot'))->all();
+            ->merge($manualReview->where('state','!=','done')->pluck('slot'))->all();
         $jobs = DB::table('creative_jobs')->whereNull('scope_hash')->where('campaign_id', $item->id)->where('service', $item->service)
             ->whereIn('state', ['waiting', 'reserved'])->orderBy('slot')->get(['uuid', 'slot', 'state', 'expires_at', 'kind', 'provider']);
 
-        return response()->view('marketing.creative.show', compact('controls','unsettled','feed', 'history', 'catalog', 'preview', 'assets', 'brand', 'plan', 'item', 'cards', 'palette', 'logo', 'reviews', 'jobs', 'batches', 'manualReview'), 200, self::HEADERS);
+        return response()->view('marketing.creative.show', compact('snapshot','generation','controls','unsettled','feed', 'history', 'catalog', 'preview', 'assets', 'brand', 'plan', 'item', 'cards', 'palette', 'logo', 'reviews', 'jobs', 'batches', 'manualReview'), 200, self::HEADERS);
     }
 
     public function image(Request $r, Brand $brand, string $campaign, string $slot)
@@ -174,16 +177,22 @@ final class CreativeCampaignController
             $brand = Brand::lockForUpdate()->findOrFail($brand->id);
             $item = $this->owned($brand)->whereUuid($campaign)->lockForUpdate()->firstOrFail();
             abort_unless($item->revision === $r->integer('revision') && $brand->revision === $r->integer('brand_revision'), 409, 'Actualiza la parrilla.');
-            $data = $r->validate(['action' => 'required|in:grant,revoke,queue,select,edit,changes,regenerate,approve,cancel,move,apply,discard,restore,suggest,add_variant', 'slot' => 'nullable|string|max:8']);
+            $data = $r->validate(['action' => 'required|in:grant,revoke,queue,select,edit,changes,regenerate,approve,cancel,move,apply,discard,restore,suggest,add_variant,renew', 'slot' => 'nullable|string|max:8']);
             $action = $data['action'];
             $slot = $data['slot'] ?? '';
             if (in_array($action, ['move', 'changes', 'apply', 'discard', 'restore', 'suggest'], true)) {
                 return app(EditorialController::class)->change($r, $brand, $item, $action);
             }
             $token = null;
-            if (in_array($action, ['grant', 'revoke'], true)) {
+            if ($action === 'renew') {
+                $r->validate(['confirm'=>'accepted']);
+                Dispatch::check($item->token_hash && $item->expires_at?->isFuture(), 'La conexión ha vencido. Crea una nueva.');
+                $item->expires_at = now()->addDays(7);
+            } elseif (in_array($action, ['grant', 'revoke'], true)) {
+                Dispatch::check($item->service || ! BatchQueue::jobs($item)->whereIn('state', BatchQueue::LIVE)->exists(), 'Hay trabajos de marca en curso. Espera a que terminen.');
                 if ($action === 'grant') {
                     $r->validate(['confirm' => 'accepted']);
+                    Dispatch::check(! DB::table('creative_jobs')->where('campaign_id',$item->id)->whereIn('state',BatchQueue::LIVE)->exists(), 'Espera a que terminen los trabajos antes de volver a conectar.');
                     $token = 'mkt_'.bin2hex(random_bytes(32));
                 }
                 BatchQueue::cancel($item, revoke: true);
@@ -259,6 +268,9 @@ final class CreativeCampaignController
                             $input = $r->validate(['product' => 'nullable|string|max:512', 'date' => 'nullable|date_format:Y-m-d',
                                 'promotion' => 'nullable|integer', 'asset' => 'nullable|uuid', 'cta' => 'required|string|max:40',
                                 'scene' => 'required|string|max:350', 'goal' => 'required|string|max:90']);
+                            if ($r->has('target')) {
+                                $input += $r->validate(['target'=>'required|in:openai,gemini,local', 'text_target'=>'sometimes|in:gemini,local']);
+                            }
                             $catalog = CommercialValidator::catalog($brand);
                             $product = $catalog['products'][$input['product']] ?? null;
                             Dispatch::check(! $input['product'] || $product, 'El producto no está autorizado.');
