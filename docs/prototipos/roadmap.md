@@ -15,7 +15,7 @@ En la aplicación local, con sesión iniciada, abre **Negocios y trabajos → Ve
 3. Solo el plan activo aparece bajo el resumen financiero. Se muestran periodo, avance, tareas, hitos, siguiente compromiso y las primeras cuatro entradas del cronograma. Pulsa una entrada para editarla o **Abrir Gantt** para revisar todo el plan.
 4. Al activar otro se pide confirmar el cambio y se conserva el anterior inactivo. Si se desactiva o elimina el activo, se oculta el resumen. El botón Roadmaps permanece disponible.
 
-La integración se limita a los entornos local y de pruebas. Usa almacenamiento temporal del navegador por pestaña, cuenta, espacio y negocio. Recargar conserva los cambios de la pestaña si el navegador admite `sessionStorage`. Estos planes no se comparten con colaboradores ni se sincronizan. Los datos de ejemplo del HTML independiente no se incorporan a la ficha. Ambos recorridos utilizan el mismo componente de Gantt. La prueba `node tests/business-roadmaps.cjs` utiliza una ficha simulada con los scripts del espacio de trabajo, sin abrir una conexión a la base.
+El acceso a Roadmaps está disponible en todos los entornos para usuarios con sesión y acceso al negocio. La vista sigue siendo un prototipo. Usa almacenamiento temporal del navegador por pestaña, cuenta, espacio y negocio. Recargar conserva los cambios de la pestaña si el navegador admite `sessionStorage`. Estos planes no se comparten con colaboradores ni se sincronizan. Los datos de ejemplo del HTML independiente no se incorporan a la ficha. Ambos recorridos utilizan el mismo componente de Gantt. La prueba `node tests/business-roadmaps.cjs` utiliza una ficha simulada con los scripts del espacio de trabajo, sin abrir una conexión a la base.
 
 ## Cómo probar el ejemplo independiente
 

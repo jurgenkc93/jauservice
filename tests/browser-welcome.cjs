@@ -158,7 +158,8 @@ const catalog = {
             await card('desarrollo').locator('.package-contact').click();
             await page.waitForURL('**/#contacto');
             assert.equal(await find('.hero .text-link').getAttribute('href'), '#contacto');
-            assert.equal(await find('#contacto form').count(), 0);
+            assert.equal(await find('#contacto form').count(), 1);
+            assert.ok(await find('#formulario-proyecto button[type="submit"]').isVisible());
             assert.equal(await find('#contacto strong').innerText(), '+52 272 128 1028');
             const start = find('#contacto a');
             assert.ok(await start.isVisible());
@@ -184,7 +185,7 @@ const catalog = {
         assert.equal(await plain.locator('details[open]').count(),1);
         await whatsapp(plain.locator('.talk'));
         await whatsapp(plain.locator('#informacion .package-contact').first());
-        assert.equal(await plain.locator('#contacto form').count(), 0);
+        assert.equal(await plain.locator('#contacto form').count(), 1);
         await whatsapp(plain.locator('#contacto a'));
         await plain.close();
 
@@ -202,7 +203,7 @@ const catalog = {
         await page.waitForURL(base+'/');
         assert.equal(await find('#headline').isVisible(),true);
         assert.deepEqual(errors,[]);
-        console.log('Catalog at 360/768/1440, keyboard, reduced motion, filters, package cards without comparison controls, terms, WhatsApp links, no JS and private routes passed.');
+        console.log('Catalog at 360/768/1440, keyboard, reduced motion, filters, package cards without comparison controls, terms, WhatsApp links, contact form, no JS and private routes passed.');
     } finally {
         await browser.close();
     }

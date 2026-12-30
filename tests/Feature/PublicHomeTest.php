@@ -30,10 +30,26 @@ class PublicHomeTest extends TestCase
         $this->get('/inicio')->assertOk()->assertViewIs('workspace');
     }
 
+    public function test_roadmap_assets_load_for_signed_in_users_in_production(): void
+    {
+        $user = User::factory()->create(['is_admin' => true]);
+        $this->app->detectEnvironment(fn () => 'production');
+
+        try {
+            $this->assertTrue($this->app->environment('production'));
+            $this->get('/login')->assertOk()->assertDontSee('js/business-roadmaps.js')
+                ->assertDontSee('js/roadmap-planner.js');
+            $this->actingAs($user)->get('/inicio')->assertOk()
+                ->assertSee('css/business-roadmaps.css')
+                ->assertSeeInOrder(['js/roadmap-planner.js', 'js/business-roadmaps.js', 'js/business-sales.js']);
+        } finally {
+            $this->app->detectEnvironment(fn () => 'testing');
+        }
+    }
+
     public function test_clarity_and_google_tag_manager_are_only_loaded_on_the_public_landing(): void
     {
         $this->seed(ServiceCatalogSeeder::class);
-        config(['catalog.project_form_enabled' => true]);
         $html = $this->get('/?utm_source=test')->assertOk()
             ->assertSeeInOrder([
                 '<head>', "'gtm.start'", "event:'gtm.js'", 'https://www.googletagmanager.com/gtm.js?id=',
@@ -129,7 +145,7 @@ class PublicHomeTest extends TestCase
         }
     }
 
-    public function test_public_catalog_links_to_business_whatsapp_without_a_quote_form(): void
+    public function test_public_catalog_offers_business_whatsapp_and_project_contact(): void
     {
         $this->seed(ServiceCatalogSeeder::class);
         $response = $this->get('/')->assertOk()
@@ -142,7 +158,8 @@ class PublicHomeTest extends TestCase
         $this->assertStringContainsString('Me interesa Miniapp web de Sitios Editables.', $html);
         $this->assertStringContainsString('Quiero solicitar una llamada gratuita para el Brief inicial.', $html);
         $this->assertSame(2, substr_count($html, 'href="#contacto">Cuéntame tu proyecto'));
-        $this->assertStringNotContainsString('<form', $html);
+        $this->assertSame(1, substr_count($html, '<form id="formulario-proyecto"'));
+        $this->assertStringContainsString('action="'.route('public.contact').'"', $html);
         $this->assertStringContainsString('+52 272 128 1028', $html);
         $this->assertStringContainsString('Iniciar conversación en WhatsApp', $html);
     }

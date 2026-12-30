@@ -5,13 +5,12 @@
     $gtmId = 'GTM-TG6XCXHT';
     $number = $catalog['whatsapp'];
     $phone = '+'.substr($number, 0, 2).' '.substr($number, 2, 3).' '.substr($number, 5, 3).' '.substr($number, 8);
-    $showProjectForm = $catalog['project_form_enabled'];
     $contactUrl = static fn (string $message) => 'https://wa.me/'.$number.'?text='.rawurlencode($message);
     $general = 'Hola, JauService. Me gustaría platicar sobre mi proyecto.';
     $estimate = 'Precios en pesos mexicanos (MXN). Los plazos son estimados y empiezan cuando se confirma el alcance y se recibe el material.';
 @endphp
 <!doctype html>
-<html lang="es-MX" @if ($showProjectForm && (session('projectSent') || $errors->project->any())) class="contact-return" @endif>
+<html lang="es-MX" @if (session('projectSent') || $errors->project->any()) class="contact-return" @endif>
 <head>
     <meta charset="utf-8">
     @if ($trackLanding)
@@ -249,15 +248,12 @@
     </section>
 
     @unless ($editing)
-    <section class="wrap block contact{{ $showProjectForm ? '' : ' whatsapp-only' }}" id="contacto" aria-labelledby="contact-title">
+    <section class="wrap block contact" id="contacto" aria-labelledby="contact-title">
         <div>
             <p class="eyebrow"><i></i>Contacto</p>
             <h2 id="contact-title">Cuéntame tu proyecto</h2>
-            @if ($showProjectForm)
-                <p class="lead">¿Qué problema quieres resolver? ¿Quién usará el sitio o sistema? Si tienes una fecha en mente, cuéntanos cuándo lo necesitas.</p>
-            @endif
+            <p class="lead">¿Qué problema quieres resolver? ¿Quién usará el sitio o sistema? Si tienes una fecha en mente, cuéntanos cuándo lo necesitas.</p>
         </div>
-        @if ($showProjectForm)
         <form id="formulario-proyecto" class="project-form" method="post" action="{{ route('public.contact') }}" aria-labelledby="contact-title" data-clarity-mask="true">
             @csrf
             <div>
@@ -287,22 +283,13 @@
                 <p class="form-error" role="alert" @unless($errors->project->has('delivery')) hidden @endunless>{{ $errors->project->first('delivery') }}</p>
             </div>
         </form>
-        <div class="business-contact">
+        <div class="business-contact whatsapp-contact">
             <p>¿Prefieres WhatsApp?</p>
-            <a class="text-link" href="{{ $contactUrl($general) }}" target="_blank" rel="noopener noreferrer">
-                {{ $phone }}
-                <svg aria-hidden="true"><use href="#out"/></svg>
-            </a>
-        </div>
-        @else
-        <div class="whatsapp-contact">
-            <p>WhatsApp</p>
             <strong>{{ $phone }}</strong>
             <a class="btn primary" href="{{ $contactUrl($general) }}" target="_blank" rel="noopener noreferrer" aria-label="Iniciar conversación en WhatsApp">
                 Iniciar conversación <svg aria-hidden="true"><use href="#out"/></svg>
             </a>
         </div>
-        @endif
     </section>
     @endunless
 </main>

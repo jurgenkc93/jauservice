@@ -30,7 +30,6 @@ class ProjectContactTest extends TestCase
         Storage::fake('catalog');
         $this->seed(ServiceCatalogSeeder::class);
         config([
-            'catalog.project_form_enabled' => true,
             'mail.default' => 'smtp',
             'mail.from' => ['address' => 'office@example.test', 'name' => 'Equipo'],
             'mail.mailers.smtp' => [
@@ -40,13 +39,14 @@ class ProjectContactTest extends TestCase
         ]);
     }
 
-    public function test_disabled_project_form_does_not_accept_direct_submissions(): void
+    public function test_contact_accepts_submissions_without_a_form_switch(): void
     {
-        config(['catalog.project_form_enabled' => false]);
-        Mail::fake();
-        $this->postJson('/contacto', self::INQUIRY)->assertNotFound();
-        Mail::assertNothingSent();
-        Mail::assertNothingQueued();
+        $outbox = new ArrayTransport;
+        Mail::mailer('smtp')->setSymfonyTransport($outbox);
+
+        $this->get('/')->assertOk()->assertSee('id="formulario-proyecto"', false);
+        $this->postJson('/contacto', self::INQUIRY)->assertOk()->assertExactJson(['sent' => true]);
+        $this->assertCount(1, $outbox->messages());
     }
 
     public function test_guest_can_send_a_project_to_only_the_corporate_inbox(): void

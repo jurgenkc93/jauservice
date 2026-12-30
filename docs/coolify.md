@@ -19,7 +19,6 @@ MAIL_USERNAME=contacto@jauservice.com
 MAIL_PASSWORD=
 MAIL_FROM_ADDRESS=contacto@jauservice.com
 MAIL_FROM_NAME=JauService
-PROJECT_FORM_ENABLED=true
 ```
 
 Al recrear el contenedor, el entrypoint limpia y regenera la caché con las variables de ejecución. En local usa MAIL_MAILER=log. El formulario no confirma entregas con ese controlador.
@@ -42,7 +41,7 @@ Al recrear el contenedor, el entrypoint limpia y regenera la caché con las vari
 | 4 | Conexión fallida | Servidor, salida de red, puerto y TLS |
 | 5 | Remitente rechazado | Dirección o alias autorizado por la cuenta |
 
-Por defecto, **Cuéntame tu proyecto** muestra únicamente el número empresarial y el enlace a WhatsApp. El formulario y el envío por `POST /contacto` quedan desactivados. Para reactivarlos, configura `PROJECT_FORM_ENABLED=true`. El formulario envía los mensajes a `contacto@jauservice.com` y usa el correo del visitante como `Reply-To`. En modo `log` o `array`, o si el envío falla, conserva el texto y ofrece WhatsApp como alternativa. El límite es de cinco intentos válidos por minuto por dirección IP.
+**Cuéntame tu proyecto** ofrece el formulario de contacto y WhatsApp en todos los entornos. La ruta `POST /contacto` envía los mensajes a `contacto@jauservice.com` y usa el correo del visitante como `Reply-To`. En modo `log` o `array`, o si el envío falla, conserva el texto y ofrece WhatsApp como alternativa. El límite es de cinco intentos válidos por minuto por dirección IP.
 
 Las invitaciones de Mi familia se envían de forma síncrona. Si el envío falla, el enlace sigue disponible para compartirlo manualmente. El destinatario debe iniciar sesión con el mismo correo y aceptar dentro de siete días. Las cotizaciones mantienen sus canales de WhatsApp y enlace compartido.
 
