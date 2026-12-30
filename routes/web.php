@@ -26,6 +26,7 @@ Route::middleware(['auth','throttle:90,1,creative-panel'])->controller(CreativeC
     ->prefix('marketing/{brand}/parrilla')->whereNumber('brand')->name('creative.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->name('store');
+        Route::post('/catalogo/gestionar', [\App\Http\Controllers\EditorialController::class,'commercial'])->name('commercial');
         Route::get('/{campaign}', 'show')->name('show');
         Route::post('/{campaign}', 'change')->name('change');
         Route::post('/{campaign}/lotes/previa', [CreativeBatchController::class, 'preview'])->name('batches.preview');

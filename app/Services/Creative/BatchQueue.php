@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 final class BatchQueue
 {
     public const LIVE = ['waiting', 'reserved', 'sent'];
+
     public const STATES = ['waiting' => 'Pendiente', 'reserved' => 'Reservado', 'sent' => 'Enviado',
         'done' => 'Completado', 'error' => 'Error', 'cancelled' => 'Cancelado', 'uncertain' => 'Resultado incierto',
         'charged' => 'Conciliado con cargo'];
@@ -35,7 +36,7 @@ final class BatchQueue
 
     public static function replacement(array $card, string $kind): bool
     {
-        return $card['approval'] || ($kind === 'image' ? (bool) $card['image'] : isset($card['copy_model']));
+        return $card['approval'] || ($kind === 'image' ? (! empty($card['asset']) || (bool) $card['image']) : isset($card['copy_model']));
     }
 
     public static function counts($jobs): array
@@ -44,7 +45,7 @@ final class BatchQueue
             'images' => $jobs->where('state', 'done')->where('kind', 'image')->count(),
             'texts' => $jobs->where('state', 'done')->where('kind', 'text')->count(),
             'uncertain' => $jobs->where('state', 'uncertain')->count(),
-            'errors' => $jobs->whereIn('state', ['error','charged'])->count(),
+            'errors' => $jobs->whereIn('state', ['error', 'charged'])->count(),
             'cancelled' => $jobs->where('state', 'cancelled')->count()];
     }
 
@@ -88,11 +89,12 @@ final class BatchQueue
         $plan = $grid->marketingCampaign;
         $card = $grid->cards[$job->slot] ?? null;
         $batch = DB::table('creative_batches')->where('grid_id', $grid->id)->where('uuid', $job->batch)->first();
+
         return $batch && now()->lt($batch->authorized_until) && $grid->service === $job->service
             && $grid->expires_at?->isFuture() && $brand->status === 'active'
             && $plan && $plan->owner_id === $grid->owner_id && $plan->brand_id === $brand->id
             && $brand->revision === $job->brand_revision && $card && $card['state'] === 'queued'
-            && $job->version === $card['version'] && Dispatch::allowed($brand, $job->kind)
+            && $job->version === $card['version'] && Dispatch::contextAllowed($brand, $grid->brief, $job->kind)
             && Budget::accepted($brand, $job->provider)
             && ($receiving || ($job->budget_month === Budget::month($brand)
                 && Budget::committed($brand, $job->provider, true) <= Budget::limit($brand, $job->provider)))

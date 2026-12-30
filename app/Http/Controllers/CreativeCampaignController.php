@@ -5,12 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\Brand;
 use App\Models\CreativeCampaign;
 use App\Models\MarketingCampaign;
-use Illuminate\Support\Arr;
 use App\Services\Creative\BatchQueue;
+use App\Services\Creative\CommercialValidator;
+use App\Services\Creative\CreativeRevision;
 use App\Services\Creative\Dispatch;
+use App\Services\Creative\GridPlanner;
 use App\Services\Creative\Studio;
 use App\Support\Audit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -37,9 +40,8 @@ final class CreativeCampaignController
         Gate::authorize('integrate', $brand);
         $data = $request->validate(['campana' => 'sometimes|uuid']);
         $plan = isset($data['campana']) ? $this->plans($brand)->whereUuid($data['campana'])->firstOrFail() : null;
-        $pilot = Studio::pilot();
 
-        return response()->view('marketing.creative.index', compact('brand', 'pilot', 'plan'), 200, self::HEADERS);
+        return app(EditorialController::class)->createView($brand, $plan);
     }
 
     public function store(Request $request, Brand $brand)
@@ -47,6 +49,9 @@ final class CreativeCampaignController
         Gate::authorize('integrate', $brand);
         $data = $request->validate(['campana' => 'sometimes|uuid']);
         $plan = isset($data['campana']) ? $this->plans($brand)->whereUuid($data['campana'])->firstOrFail() : null;
+        if (! $request->has('pieces')) {
+            return app(EditorialController::class)->plan($request, $brand, $plan);
+        }
         $strategyRules = [
             'name' => 'required|string|max:90', 'objective' => 'required|string|max:250', 'audience' => 'required|string|max:180',
             'offer' => 'required|string|max:180', 'cta' => 'required|string|max:40',
@@ -58,7 +63,7 @@ final class CreativeCampaignController
             'dates' => 'sometimes|array|list|max:'.$request->integer('count'),
             'dates.*' => 'nullable|date_format:Y-m-d'.($request->filled('starts') ? '|after_or_equal:starts|before_or_equal:ends' : ''),
             'channel' => 'required|in:Instagram,Facebook,Ambos',
-            'count' => 'required|integer|between:1,3', 'compare' => 'required|in:concepts,providers', 'provider' => 'required|in:gemini,openai',
+            'count' => 'required|integer|min:1|max:'.config('creative.grid_capacity'), 'compare' => 'required|in:concepts,providers', 'provider' => 'required|in:gemini,openai',
             'pieces' => 'required|array|list|size:'.$request->integer('count'), 'pieces.*' => 'array:objetivo,visual,'.implode(',', array_keys(Studio::LIMITS)),
         ];
         foreach (['objetivo' => 90, 'visual' => 350] + Studio::LIMITS as $field => $max) {
@@ -66,7 +71,10 @@ final class CreativeCampaignController
         }
         $brief = $request->validate($rules + ($plan ? [] : $strategyRules));
         $strategy = $plan?->strategy ?? Arr::only($brief, array_keys($strategyRules));
-        $brief = $strategy + $brief;
+        $brief = $brief + $strategy;
+        foreach ($strategyRules as $key => $rule) {
+            $brief[$key] = $strategy[$key];
+        }
         $brief['grid_name'] ??= 'Parrilla inicial';
         $brief['roles'] = 'v1';
         $brief['indicator'] = Studio::pilot()['indicador'];
@@ -85,13 +93,43 @@ final class CreativeCampaignController
         $item = $this->owned($brand)->whereUuid($campaign)->firstOrFail();
         $plan = $this->plans($brand)->find($item->marketing_campaign_id);
         $logo = Studio::logo($brand);
-        $palette = Studio::palette($brand);
-        $catalog = Studio::catalog();
+        $palette = ($item->brief['roles'] ?? '') === 'v1' ? Studio::palette($brand, true) : Studio::palette($brand);
+        $catalog = CommercialValidator::catalog($brand);
         $cards = $item->cards;
-        ksort($cards);
+        $order = $item->order();
+        $history = DB::table('creative_post_versions')->where('grid_id', $item->id)->orderByDesc('version')
+            ->get(['slot', 'version', 'created_at'])->groupBy('slot');
+        $preview = session('studio_preview') === $item->uuid ? session('studio.'.$item->uuid) : null;
+        if ($preview && ($preview['revision'] !== $item->revision || $preview['brand'] !== $brand->revision || $preview['owner'] !== auth()->id())) {
+            $preview = null;
+        }
+        $feed = [];
+        foreach ($order as $piece) {
+            $feed[$piece] = $cards[$piece.'B']['selected'] ? $piece.'B' : $piece.'A';
+        }
+        $controls = $brand->controls();
+        $assets = $controls['visual'] && $controls['local']
+            ? $brand->assets()->whereIn('type', ['photo', 'illustration', 'reference'])->get()
+                ->filter(fn ($asset) => in_array($asset->mime, ['image/png', 'image/jpeg', 'image/webp']) &&
+                    $asset->permits('local', $controls, $brand->today()) && $asset->available(true))->keyBy('uuid')
+            : collect();
+        if ($preview) {
+            foreach ($preview['changes'] as $slot => &$next) {
+                $facts = CommercialValidator::review($next, $catalog, $item->brief);
+                $next['price'] = $facts['price'];
+                $next['terms'] = $facts['terms'];
+                $next['image'] = ! empty($next['asset']) && $assets->has($next['asset'])
+                    ? route('marketing.download', [$brand, $assets[$next['asset']]->id, 'preview' => 1])
+                    : ($next['image'] ? route('creative.image', [$brand, $campaign, $slot, 'v' => $next['version'], 'proposal' => 1]) : null);
+            }
+            unset($next);
+        }
         $reviews = [];
         foreach ($cards as $slot => &$card) {
             $review = Studio::analyze($cards, $slot, $catalog, $item->brief);
+            if (! empty($card['asset']) && (! $assets->has($card['asset']) || $assets[$card['asset']]->classification === 'reference' || $assets[$card['asset']]->obstacle($card['date'] ?? $brand->today()))) {
+                $review['errors'][] = 'El recurso original ya no está autorizado.';
+            }
             $review['fingerprint'] = Studio::fingerprint($brand, $card, $review, $logo);
             if ($card['approval'] && ($review['errors'] || $card['approval']['fingerprint'] !== $review['fingerprint'])) {
                 $card['state'] = 'review';
@@ -99,21 +137,34 @@ final class CreativeCampaignController
             if ($card['image']) {
                 $card['image'] = route('creative.image', [$brand, $campaign, $slot, 'v' => $card['version']]);
             }
+            if (! empty($card['asset']) && $assets->has($card['asset'])) {
+                $card['image'] = route('marketing.download', [$brand, $assets[$card['asset']]->id, 'preview' => 1]);
+            }
+            $card['price'] = $review['price'];
+            $card['terms'] = $review['terms'];
             $reviews[$slot] = $review;
         }
         unset($card);
         $batches = CreativeBatchController::history($item);
         $manualReview = BatchQueue::unsettledManual($item)->get(['uuid', 'batch', 'slot', 'version', 'provider']);
+        $unsettled = $batches->flatMap(fn ($b) => $b->jobs->where('state','uncertain')->pluck('slot'))
+            ->merge($manualReview->pluck('slot'))->all();
         $jobs = DB::table('creative_jobs')->whereNull('scope_hash')->where('campaign_id', $item->id)->where('service', $item->service)
             ->whereIn('state', ['waiting', 'reserved'])->orderBy('slot')->get(['uuid', 'slot', 'state', 'expires_at', 'kind', 'provider']);
 
-        return response()->view('marketing.creative.show', compact('brand', 'plan', 'item', 'cards', 'palette', 'logo', 'reviews', 'jobs', 'batches', 'manualReview'), 200, self::HEADERS);
+        return response()->view('marketing.creative.show', compact('controls','unsettled','feed', 'history', 'catalog', 'preview', 'assets', 'brand', 'plan', 'item', 'cards', 'palette', 'logo', 'reviews', 'jobs', 'batches', 'manualReview'), 200, self::HEADERS);
     }
 
     public function image(Request $r, Brand $brand, string $campaign, string $slot)
     {
         $item = $this->owned($brand)->whereUuid($campaign)->firstOrFail();
         $card = $item->cards[$slot] ?? null;
+        if ($r->has('proposal')) {
+            $pending = session('studio.'.$item->uuid);
+            abort_unless($pending && $pending['owner'] === auth()->id() && $pending['revision'] === $item->revision &&
+                $pending['brand'] === $brand->revision && $r->boolean('proposal'), 404);
+            $card = $pending['changes'][$slot] ?? null;
+        }
         abort_unless($card && $card['image'] && $r->integer('v') === $card['version'], 404);
 
         return Storage::disk(config('filesystems.brand_disk'))->response($card['image'], 'fondo', self::HEADERS + ['Content-Type' => $card['mime'], 'X-Content-Type-Options' => 'nosniff']);
@@ -125,9 +176,12 @@ final class CreativeCampaignController
             $brand = Brand::lockForUpdate()->findOrFail($brand->id);
             $item = $this->owned($brand)->whereUuid($campaign)->lockForUpdate()->firstOrFail();
             abort_unless($item->revision === $r->integer('revision') && $brand->revision === $r->integer('brand_revision'), 409, 'Actualiza la parrilla.');
-            $data = $r->validate(['action' => 'required|in:grant,revoke,queue,select,edit,changes,regenerate,approve,cancel', 'slot' => 'nullable|string|max:8']);
+            $data = $r->validate(['action' => 'required|in:grant,revoke,queue,select,edit,changes,regenerate,approve,cancel,move,apply,discard,restore,suggest', 'slot' => 'nullable|string|max:8']);
             $action = $data['action'];
             $slot = $data['slot'] ?? '';
+            if (in_array($action, ['move', 'changes', 'apply', 'discard', 'restore', 'suggest'], true)) {
+                return app(EditorialController::class)->change($r, $brand, $item, $action);
+            }
             $token = null;
             if (in_array($action, ['grant', 'revoke'], true)) {
                 if ($action === 'grant') {
@@ -167,9 +221,11 @@ final class CreativeCampaignController
                 }
                 if ($action === 'select') {
                     foreach ($cards as $key => $other) {
-                        if (substr($key, 0, 3) === substr($slot, 0, 3) && $key !== $slot) {
+                        if (substr($key, 0, -1) === substr($slot, 0, -1) && $key !== $slot) {
                             $cards[$key]['selected'] = false;
                             if ($other['approval']) {
+                                Dispatch::check($r->boolean('replace'), 'Confirma la sustitución de la propuesta aprobada.');
+                                $cards[$key]['version']++;
                                 $cards[$key]['approval'] = null;
                                 $cards[$key]['state'] = 'review';
                             }
@@ -177,13 +233,18 @@ final class CreativeCampaignController
                     }
                     $card['selected'] = true;
                 } elseif ($action === 'approve') {
-                    $review = Studio::analyze($cards, $slot, Studio::catalog(), $item->brief);
+                    $review = Studio::analyze($cards, $slot, CommercialValidator::catalog($brand), $item->brief);
+                    if (! empty($card['asset'])) {
+                        $asset = $brand->assets()->whereUuid($card['asset'])->firstOrFail();
+                        Dispatch::check($brand->controls()['visual'] && ! $asset->obstacle($card['date'] ?? $brand->today()) && $asset->classification !== 'reference' && $asset->permits('local', $brand->controls(), $brand->today()) && $asset->available(true), 'Revisa los derechos de uso.');
+                    }
                     $fingerprint = Studio::fingerprint($brand, $card, $review, Studio::logo($brand));
                     Dispatch::check($card['selected'] && $card['state'] !== 'error' && ! $review['errors'] && $r->boolean('reviewed'), 'Selecciona y verifica la propuesta y su alcance.');
                     abort_unless($r->input('fingerprint') === $fingerprint, 409);
-                    $card['approval'] = ['user' => auth()->id(), 'version' => $card['version'], 'fingerprint' => $fingerprint, 'at' => now()->toIso8601String()];
+                    $card['approval'] = ['commercial' => ['price' => $review['price'], 'terms' => $review['terms'], 'scope' => $review['scope']], 'user' => auth()->id(), 'version' => $card['version'], 'fingerprint' => $fingerprint, 'at' => now()->toIso8601String()];
                     $card['state'] = 'approved';
                 } else {
+                    Dispatch::check(! $card['approval'] || $r->boolean('replace'), 'Confirma la sustitución de la versión aprobada.');
                     $card['approval'] = null;
                     $card['version']++;
                     $card['state'] = 'review';
@@ -193,9 +254,29 @@ final class CreativeCampaignController
                             $rules[$field] = "required|string|max:$max";
                         }
                         $card = array_replace($card, $r->validate($rules));
-                    } elseif ($action === 'changes') {
-                        $card['note'] = $r->validate(['note' => 'required|string|max:240'])['note'];
-                        $card['state'] = 'draft';
+                        if ($r->has('product')) {
+                            $input = $r->validate(['product' => 'nullable|string|max:512', 'date' => 'nullable|date_format:Y-m-d',
+                                'promotion' => 'nullable|integer', 'asset' => 'nullable|uuid', 'cta' => 'required|string|max:40',
+                                'scene' => 'required|string|max:350', 'goal' => 'required|string|max:90']);
+                            $catalog = CommercialValidator::catalog($brand);
+                            $product = $catalog['products'][$input['product']] ?? null;
+                            Dispatch::check(! $input['product'] || $product, 'El producto no está autorizado.');
+                            Dispatch::check(empty($input['promotion']) || ($catalog['promotions'][$input['promotion']]->product ?? '') === $input['product'], 'Revisa la promoción.');
+                            if (! empty($input['date']) && ! empty($item->brief['starts'])) {
+                                Dispatch::check($input['date'] >= $item->brief['starts'] && $input['date'] <= $item->brief['ends'], 'Fecha fuera de la parrilla.');
+                            }
+                            if (! empty($input['asset'])) {
+                                $asset = $brand->assets()->whereUuid($input['asset'])->whereIn('type', ['photo', 'illustration', 'reference'])->firstOrFail();
+                                Dispatch::check($brand->controls()['visual'] && $asset->permits('local', $brand->controls(), $brand->today()) &&
+                                    in_array($asset->mime, ['image/png', 'image/jpeg', 'image/webp'], true) && $asset->available(true) && $asset->classification !== 'reference', 'Selecciona material autorizado para composición.');
+                            }
+                            if (($input['scene'] ?? $card['scene']) !== $card['scene']) {
+                                CreativeRevision::resetImage($card);
+                            }
+                            $card = array_replace($card, $input, ['source_hash' => $product['hash'] ?? null, 'show_price' => $r->boolean('show_price')]);
+                            $card['layout'] ??= GridPlanner::layout('D', 0, $card['show_price']);
+                            $card['prompt'] = GridPlanner::prompt($card);
+                        }
                     } elseif ($action === 'cancel') {
                         DB::table('creative_jobs')->whereNull('scope_hash')->where('campaign_id', $item->id)->where('slot', $slot)
                             ->where('state', 'waiting')->update(['released_at' => now()]);
@@ -208,7 +289,11 @@ final class CreativeCampaignController
                         $card['provider'] = 'Simulado';
                         $card['model'] = 'Estudio v1';
                         $card['cost'] = 0;
-                        $card['prompt'] = Studio::cards($item->brief)[$slot]['prompt'].' Encuadre '.($card['generation'] % 2 ? 'frontal' : 'diagonal').'.';
+                        unset($card['asset']);
+                        if (isset($card['layout'])) {
+                            $card['layout']['tone'] = ($card['layout']['tone'] + 1) % 3;
+                        }
+                        $card['prompt'] = (isset($card['layout']) ? GridPlanner::prompt($card) : Studio::cards($item->brief)[$slot]['prompt']).' Encuadre '.($card['generation'] % 2 ? 'frontal' : 'diagonal').'.';
                     }
                 }
                 $cards[$slot] = $card;
@@ -218,7 +303,7 @@ final class CreativeCampaignController
             $item->save();
             Audit::write('creative.'.$action, ['revision' => $item->revision, 'entity' => 'creative_campaign', 'resource' => $item->id, 'action' => isset($item->cards[$slot]) ? $slot : null]);
             if ($token) {
-                return response()->json(['token' => $token],200,self::HEADERS);
+                return response()->json(['token' => $token], 200, self::HEADERS);
             }
 
             return redirect()->route('creative.show',[$brand, $campaign])->withFragment($slot === 'all' ? 'dispatch' : $slot);

@@ -1,6 +1,8 @@
 <?php
 
 return [
+    // Límite operativo de la interfaz, independiente del presupuesto de generación.
+    'grid_capacity' => (int) env('CREATIVE_GRID_CAPACITY', 60),
     'enabled' => env('CREATIVE_ENABLED', false),
     'max_calls' => (int) env('CREATIVE_MAX_CALLS', 1),
     'max_usd_cents' => (int) env('CREATIVE_MAX_USD_CENTS', 0),

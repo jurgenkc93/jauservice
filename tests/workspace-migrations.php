@@ -77,6 +77,9 @@ try{
     }
     check(Schema::hasTable('brand_preferences') && Schema::hasTable('brand_ai_policies') && Schema::hasTable('brand_changes'),'Missing marketing controls.');
     function rollbackMemoryAndQuoteLink(): void {
+        check(Schema::hasTable('creative_posts') && Schema::hasTable('catalog_promotions'),'Missing studio schema.');
+        runMigration('migrate:rollback',['--step'=>1]);
+        check(!Schema::hasTable('creative_posts') && !Schema::hasTable('brand_catalogs'),'Studio rollback failed.');
         check(Schema::hasTable('creative_batches') && Schema::hasColumn('creative_jobs','scope_hash'),'Missing batch schema.');
         runMigration('migrate:rollback',['--step'=>1]);
         check(!Schema::hasTable('creative_batches') && !Schema::hasColumn('creative_jobs','scope_hash') && Schema::hasTable('marketing_campaigns'),'Batch rollback failed.');
@@ -111,7 +114,7 @@ try{
     check(DB::table('brand_versions')->count()===1 && DB::table('brands')->value('revision')==9,'Baseline changed revision.');
     check(json_decode(DB::table('brand_members')->value('permissions'),true)===['update'],'Migration changed membership.');
     // Simular una instalación 2.3 con una aprobación y un trabajo manual en tránsito.
-    runMigration('migrate:rollback',['--step'=>2]);
+    runMigration('migrate:rollback',['--step'=>3]);
     $service=(string)Illuminate\Support\Str::uuid();
     $grid=DB::table('creative_campaigns')->insertGetId([
         'uuid'=>(string)Illuminate\Support\Str::uuid(),'owner_id'=>$owner->id,'brand_id'=>$brand,'revision'=>7,
@@ -125,6 +128,7 @@ try{
     $oldGrid=DB::table('creative_campaigns')->first();
     $oldJob=DB::table('creative_jobs')->first();
     runMigration('migrate');
+    check(DB::table('creative_posts')->where('grid_id',$grid)->value('piece')==='P01','Lost editorial order.');
     $newGrid=DB::table('creative_campaigns')->first();
     $newJob=DB::table('creative_jobs')->first();
     foreach ($oldGrid as $field=>$value) check($newGrid->$field===$value,'Legacy grid changed: '.$field);

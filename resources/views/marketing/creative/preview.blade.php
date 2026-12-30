@@ -17,7 +17,7 @@
     @endforeach
     <div class="notice">
         <b>Reserva total estimada · {{ $preview['total'] ?? 'Sin calcular' }}</b>
-        @foreach(collect($preview['lines'])->groupBy(fn ($line,$key) => substr($key,0,3)) as $piece=>$variants)
+        @foreach(collect($preview['lines'])->groupBy(fn ($line,$key) => substr($key,0,-1)) as $piece=>$variants)
             <p>{{ $piece }} · {{ $variants->contains(fn ($variant) => $variant['cents'] === null) ? 'Sin tarifa completa' : $variants->sum('cents').' centavos USD' }}</p>
         @endforeach
         @foreach($preview['budgets'] as $provider=>$budget)

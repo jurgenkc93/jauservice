@@ -10,12 +10,12 @@ use Illuminate\Support\Str;
 
 final class BatchAuthorization
 {
-    public static function scope(Brand $brand, CreativeCampaign $grid, string $slot, string $kind): string
+    public static function scope(Brand $brand, CreativeCampaign $grid, string $slot, string $kind, ?array $catalog = null): string
     {
         $plan = $grid->marketingCampaign;
         $card = $grid->cards[$slot];
         $line = Dispatch::quote([$slot => $card], $kind, $grid->brief)['lines'][$slot];
-        $review = Studio::analyze($grid->cards, $slot, Studio::catalog(), $grid->brief);
+        $review = Studio::analyze($grid->cards, $slot, $catalog ?? CommercialValidator::catalog($brand), $grid->brief);
         $data = [$brand->uuid, $brand->revision, $brand->status, $brand->controls(), $grid->owner_id,
             $plan?->uuid, $plan?->strategy, $grid->uuid, $grid->service, $grid->brief, $slot, $kind,
             Studio::fingerprint($brand, $card, $review, Studio::logo($brand)), $line,
@@ -69,13 +69,14 @@ final class BatchAuthorization
                 'La selección cambió o requiere una regeneración individual.');
         }
         $quote = Dispatch::quote($cards, $kind, $grid->brief);
-        if (! $grid->token_hash || ! $grid->expires_at?->isFuture() || ! Dispatch::allowed($brand, $kind)) {
+        if (! $grid->token_hash || ! $grid->expires_at?->isFuture() || ! Dispatch::contextAllowed($brand, $grid->brief, $kind)) {
             $issues[] = 'Falta acceso creativo vigente, permiso de marca o habilitación externa.';
         }
         if (count($cards) > config('creative.max_calls') || $quote['known'] > config('creative.max_usd_cents')) {
             $issues[] = 'El lote supera el límite de llamadas o de gasto.';
         }
         $lines = [];
+        $catalog = CommercialValidator::catalog($brand);
         foreach ($quote['lines'] as $slot => $line) {
             $prompt = Dispatch::prompt($grid->brief, $cards[$slot], $kind);
             Dispatch::checkPrompt($prompt);
@@ -85,7 +86,7 @@ final class BatchAuthorization
             }
             $totals[$provider] = ($totals[$provider] ?? 0) + $line['cents'];
             $lines[$slot] = $line + ['version' => $cards[$slot]['version'], 'prompt' => $prompt,
-                'attempt' => $attempts[$slot], 'scope' => self::scope($brand, $grid, $slot, $kind)];
+                'attempt' => $attempts[$slot], 'scope' => self::scope($brand, $grid, $slot, $kind, $catalog)];
         }
         $budgets = [];
         foreach ($totals as $provider => $amount) {

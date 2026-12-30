@@ -2,9 +2,13 @@
 
 **Actualización local del 29 de diciembre de 2026** · [Fase 2.5](../docs/JAUSERVICE_LOTES_FASE_02_5.md) sobre los cambios locales 2.3.1 de `ccc74f2` · [Auditoría de n8n](JAUSERVICE_AUDITORIA_N8N_MCP.md) · [Entrega 2.3](../docs/JAUSERVICE_PARRILLA_FASE_02_3.md)
 
+### Revisión intermedia 2.5.1 · Estudio creativo
+
+[Guía de uso y validación local](../docs/JAUSERVICE_ESTUDIO_FASE_02_5_1.md). Las campañas nuevas solicitan nombre, objetivo y periodo. La planificación inicial y las correcciones compatibles se resuelven localmente. La fase 2.6 se reserva para los agentes especializados. El piloto real 2.4 mantiene su aceptación independiente.
+
 ### Campañas y parrillas
 
-Una campaña reúne la estrategia de la marca y puede tener varias parrillas independientes. Cada parrilla tiene nombre, canal, piezas y propuestas propias. El periodo y las fechas previstas de las piezas son opcionales y no activan publicaciones. La [migración de agrupación](../database/migrations/2027_01_08_000000_group_creative_grids.php) conserva los enlaces y las propuestas anteriores.
+Una campaña reúne la estrategia de la marca y puede tener varias parrillas independientes. Cada parrilla tiene nombre, canal, piezas y propuestas propias. Las parrillas históricas conservan las fechas opcionales. Las nuevas distribuyen las fechas dentro del periodo, sin activar publicaciones. La [migración de agrupación](../database/migrations/2027_01_08_000000_group_creative_grids.php) conserva los enlaces y las propuestas anteriores.
 
 En **Marketing y Automatización**, abre una marca activa. Su menú lateral muestra primero **Campañas** en violeta. Al elegir una aparecen sus **Parrillas** en verde. **Añadir otra parrilla** reutiliza la estrategia. La opción **Ver todas las parrillas** reúne las de esa marca e indica la campaña de cada una. Ambos listados se paginan por separado.
 
@@ -42,6 +46,8 @@ La secuencia sigue las recomendaciones del [diagnóstico multimarca, sección 10
 | 2.3.1 · Campañas y parrillas | Estrategia compartida, parrillas independientes y navegación lateral por marca. | Local |
 | 2.4 · Primera imagen real | Falta el comprobante de proveedor y la aceptación del titular. | **Pendiente** |
 | [2.5 · Lotes](../docs/JAUSERVICE_LOTES_FASE_02_5.md) | Autorización por versión, topes por marca y proveedor, sondeo de cola, conciliación y aviso interno. | Probado con simulaciones. Sin despliegue |
+| [2.5.1 · Estudio creativo](../docs/JAUSERVICE_ESTUDIO_FASE_02_5_1.md) | Planificación local, parrillas configurables, cuatro vistas, revisiones y verificación comercial por marca. | Local, sin despliegue |
+| 2.6 · Agentes especializados | Dante Valerio, Community Manager, Elías Vértice y Analista. | Pendiente |
 | [JS-MKT-001](../docs/n8n/JS-MKT-001-Parrilla.json) | Nueve nodos y nueve conexiones verificados por MCP. Programación y guardado de ejecuciones desactivados. Sin credenciales asignadas. | Borrador remoto inactivo y sin ejecutar |
 
 ## Cómo funciona hoy

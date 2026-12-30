@@ -73,7 +73,7 @@ final class CreativeJobController
                 $cards = $campaign->cards;
                 $card = $cards[$job->slot];
                 $config = config('creative.providers.'.($job->kind === 'text' ? 'text' : $job->provider));
-                abort_unless(Dispatch::allowed($brand, $job->kind) && $config['ready'] && $config['model'] === $job->model, 403);
+                abort_unless(Dispatch::contextAllowed($brand, $campaign->brief, $job->kind) && $config['ready'] && $config['model'] === $job->model, 403);
                 abort_unless($brand->revision === $job->brand_revision && $card['version'] === $job->version, 409);
                 if (! $claim) {
                     abort_unless($r->input('brand') === $brand->uuid && is_string($r->input('lease')) && $job->lease_hash && hash_equals($job->lease_hash, hash('sha256', $r->input('lease'))), 403);
@@ -98,7 +98,7 @@ final class CreativeJobController
                     return ['status' => 'expired'];
                 }
                 if ($claim) {
-                    abort_if(DB::table('creative_jobs')->where('campaign_id', $campaign->id)->whereIn('state', ['reserved','sent'])
+                    abort_if(DB::table('creative_jobs')->where('campaign_id', $campaign->id)->whereIn('state', ['reserved', 'sent'])
                         ->where('expires_at', '>', now())->exists(), 409);
                     abort_if($job->budget_month && $job->budget_month !== Budget::month($brand), 409);
                     $quote = Dispatch::quote([$job->slot => $card], $job->kind, $campaign->brief);
@@ -120,6 +120,10 @@ final class CreativeJobController
                 if ($success && $job->kind === 'text') {
                     $rules = ['copy' => 'required|array:estrategia,'.implode(',', array_keys(Studio::LIMITS)),
                         'copy.estrategia' => 'required|array:audiencia,objetivo,propuesta,indicador'];
+                    if (! empty($campaign->brief['art_suggestions']) && $brand->controls()['visual']) {
+                        $rules['copy'] .= ',direccion';
+                        $rules['copy.direccion'] = 'sometimes|string|in:A,B,C,D';
+                    }
                     foreach (['audiencia', 'objetivo', 'propuesta', 'indicador'] as $field) {
                         $rules['copy.estrategia.'.$field] = 'required|string|max:250';
                     }
@@ -127,6 +131,7 @@ final class CreativeJobController
                         $rules['copy.'.$k] = "required|string|max:$max";
                     }
                     abort_if(Validator::make($r->all(), $rules)->fails(), 422);
+                    unset($card['direccion']);
                     $card = array_replace($card, $r->input('copy'));
                     $card['copy_model'] = $job->model;
                     $card['copy_cost'] = $job->reserved_usd_cents;
@@ -140,6 +145,7 @@ final class CreativeJobController
                         && min($size[0], $size[1]) >= 512 && max($size[0], $size[1]) <= 4096, 422);
                     $path = "creative/{$brand->uuid}/{$campaign->uuid}/{$job->uuid}";
                     abort_unless(Storage::disk(config('filesystems.brand_disk'))->put($path, $bytes, 'private'), 500);
+                    unset($card['asset']);
                     $card['image'] = $path;
                     $card['mime'] = $size['mime'];
                     $card['provider'] = $job->provider;
@@ -163,7 +169,7 @@ final class CreativeJobController
         } catch (\Throwable $e) {
             $code = $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 500;
 
-            return response()->json(['error' => 'creative_request_failed'],$code,$headers);
+            return response()->json(['error' => 'creative_request_failed'], $code, $headers);
         }
     }
 }

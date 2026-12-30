@@ -19,6 +19,7 @@ class CreativeCampaignTest extends TestCase
 {
     use RefreshDatabase;
     use Concerns\CreativeBatches;
+    use Concerns\EditorialStudio;
 
     private Brand $brand;
 
@@ -42,7 +43,7 @@ class CreativeCampaignTest extends TestCase
         $this->brand = $project->brands()->create(['name' => 'JauService', 'profile' => [], 'guidelines' => [], 'status' => 'active'])->refresh();
         $this->actingAs($owner);
         $base = '/marketing/'.$this->brand->id.'/parrilla';
-        $this->get($base)->assertOk()->assertSee('Que te encuentren')->assertSee('Aún no hay campañas.');
+        $this->get($base)->assertOk()->assertSee('Preparar estrategia')->assertDontSee('Que te encuentren')->assertSee('Aún no hay campañas.');
         $pilot = Studio::pilot();
         $pieces = array_map(fn ($p) => array_diff_key($p, ['id' => 1]), $pilot['piezas']);
         $this->postJson($base, ['name' => $pilot['campana'], 'objective' => $pilot['objetivo'], 'channel' => 'Ambos', 'cta' => 'Escríbenos',
@@ -219,7 +220,8 @@ class CreativeCampaignTest extends TestCase
         $this->assertNotEmpty($page->viewData('reviews')['P02A']['errors']);
         $this->seed(ServiceCatalogSeeder::class);
         $review = $this->get($this->url)->assertOk()->viewData('reviews');
-        $this->assertEmpty($review['P02A']['errors']);
+        // Un catálogo público global no autoriza a la marca a anunciar ese paquete.
+        $this->assertNotEmpty($review['P02A']['errors']);
         $this->assertNotEmpty($review['P03A']['errors']);
         $this->change('select')->assertRedirect();
         $this->change('approve', 'P01A', ['fingerprint' => $review['P01A']['fingerprint'], 'reviewed' => true])->assertRedirect();

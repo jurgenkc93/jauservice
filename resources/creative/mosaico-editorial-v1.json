@@ -1,0 +1,22 @@
+{
+    "id": "mosaico-editorial-v1",
+    "nombre": "Mosaico editorial de doce publicaciones",
+    "origen": "Criterios conceptuales de JauService y Elías Vértice",
+    "fuente_comercial": false,
+    "distribucion": "Una pieza comercial y dos complementarias por fila",
+    "escenas": [
+        "Vista general del negocio",
+        "Detalle de un beneficio en contexto",
+        "Demostración práctica",
+        "Atención al cliente",
+        "Perspectiva cenital",
+        "Producto en uso",
+        "Primer plano con profundidad de campo",
+        "Escenario cotidiano con luz lateral",
+        "Maqueta sobre una mesa de trabajo",
+        "Fotografía editorial de producto",
+        "Detalle de materiales y acabados",
+        "Demostración desde la perspectiva del cliente"
+    ],
+    "ambientes": ["claro", "oscuro", "complementario"]
+}

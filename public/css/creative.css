@@ -46,6 +46,43 @@
 .proposal form{margin:10px 0}
 .exports button{flex:1}
 .proposal .analysis{background:#f1f5fb}
-@container (max-width:760px){.studio .fields{grid-template-columns:1fr 1fr}.proposals{grid-template-columns:1fr 1fr}.proposal:nth-child(1){order:1}.proposal:nth-child(4){order:2}.proposal:nth-child(2){order:3}.proposal:nth-child(5){order:4}.proposal:nth-child(3){order:5}.proposal:nth-child(6){order:6}}
+@container (max-width:760px){.studio .fields{grid-template-columns:1fr 1fr}.proposals{grid-template-columns:1fr 1fr}}
 @container (max-width:550px){.studio .fields,.proposals{grid-template-columns:1fr}.studio .proposals{max-width:470px;margin:auto}.studio .fields{gap:2px}.studio button{min-height:44px}.studio nav{margin-bottom:16px}}
-@container (max-width:760px){.pieces-2 .proposal:nth-child(3){order:2}.pieces-2 .proposal:nth-child(4){order:4}}
+
+.studio [hidden]{display:none!important}
+.studio :is(.views,.sizes){display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.studio .views{margin:20px 0 12px;border-bottom:1px solid var(--border)}
+.studio .views button{border:0;background:transparent;border-radius:0;margin:0;border-bottom:3px solid transparent}
+.studio .views button[aria-pressed=true]{color:#6440ac;border-color:#6944b0}
+.studio :is([data-panel],#proposal,.proposal){scroll-margin-top:100px}
+.studio .planner{max-width:850px}
+.studio .planner .fields{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.studio .planner select[multiple]{height:auto}
+.studio .sizes{margin:-10px 0 14px}
+.studio .mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,1vw,12px)}
+.studio #feed>.mosaic{max-width:920px;margin:auto}
+.studio .tile{background:white;overflow:hidden;border-radius:10px;border:1px solid var(--border)}
+.studio .tile>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;align-items:center;font-size:13px;padding:6px 9px 0}
+.studio .tile .tile-actions{padding:0 8px 4px}
+.studio .tile-actions button{border:0;padding:4px 10px;font-size:18px}
+.studio .art,.studio .mosaic canvas{display:block;width:100%;height:auto;border:0;border-radius:0;padding:0;margin:0;cursor:zoom-in}
+.studio .mosaic canvas{background:#dfebec;aspect-ratio:4/5}
+.studio .art:focus-visible{outline:4px solid #9363d9;outline-offset:-4px}
+.studio .directions,.studio .difference,.studio .metrics,.studio .proposals.focused{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.studio .directions .paper{margin:0;padding:14px}
+.studio .directions canvas{cursor:default}
+.studio .metrics>div{background:#eef4f8;padding:16px;border-radius:12px}
+.studio .metrics b{display:block;font-size:24px}
+.studio :is(select,input,textarea){max-width:100%;min-width:0}
+.studio .proposals{grid-template-columns:repeat(2,minmax(0,1fr))}
+@container (max-width:610px){
+.studio .directions,.studio .difference,.studio .proposals,.studio .proposals.focused{grid-template-columns:1fr}
+.studio .views button{font-size:12px;padding:6px}
+.studio .tile>div{font-size:11px;padding:4px}
+.studio .tile .tile-actions{padding:0 1px}
+.studio .tile-actions button{padding:2px 6px;margin:0;min-height:34px}
+.studio .metrics>div{padding:9px;font-size:13px}
+}
+.studio .difference canvas{display:block;width:100%;max-width:360px;height:auto;margin:12px auto;border-radius:12px}
+.studio .planner input,.studio .planner textarea,.studio .planner select{font-size:16px}
+.studio .planner .studio-title{margin-bottom:18px}

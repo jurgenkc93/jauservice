@@ -17,8 +17,8 @@ final class CreativeBatchController
     {
         return $request->validate([
             'kind' => 'required|in:image,text', 'mode' => 'required|in:selected,missing,replace,retry',
-            'slots' => 'required_if:mode,selected,replace|array|list|max:6',
-            'slots.*' => 'string|distinct|regex:/^P0[123][AB]$/D',
+            'slots' => 'required_if:mode,selected,replace|array|list|max:'.(2 * max(3, config('creative.grid_capacity'))),
+            'slots.*' => 'string|distinct|regex:/^P[0-9]{2,6}[AB]$/D',
             'retry' => 'required_if:mode,retry|uuid',
         ]);
     }
@@ -26,6 +26,7 @@ final class CreativeBatchController
     private function grid(Brand $brand, string $campaign, bool $lock = false): CreativeCampaign
     {
         Gate::authorize('integrate', $brand);
+
         return CreativeCampaign::where('owner_id', auth()->id())->where('brand_id', $brand->id)
             ->whereUuid($campaign)->when($lock, fn ($q) => $q->lockForUpdate())->firstOrFail();
     }
@@ -79,6 +80,7 @@ final class CreativeBatchController
     public function change(Request $request, Brand $brand, string $campaign)
     {
         $input = $request->validate(['operation' => 'required|in:confirm,cancel,reconcile', 'uuid' => 'required|uuid']);
+
         return DB::transaction(function () use ($request, $brand, $campaign, $input) {
             $brand = Brand::lockForUpdate()->findOrFail($brand->id);
             $item = $this->grid($brand, $campaign, true);
@@ -92,6 +94,7 @@ final class CreativeBatchController
                 ]);
                 if ($batch) {
                     abort_unless(hash_equals($batch->authorization, $data['signature']), 409);
+
                     return $back;
                 }
                 BatchAuthorization::confirm($brand, $item, $input + $data);
@@ -103,7 +106,7 @@ final class CreativeBatchController
                     $data = $request->validate(['job' => 'required|uuid', 'actual' => 'required|integer|between:0,1000000000',
                         'reference' => 'required|string|min:4|max:120', 'verified' => 'accepted']);
                     $amount = (int) $data['actual'];
-                    $query = $batch ? BatchQueue::jobs($item)->whereIn('state', ['uncertain','done'])
+                    $query = $batch ? BatchQueue::jobs($item)->whereIn('state', ['uncertain', 'done'])
                         : BatchQueue::unsettledManual($item);
                     $query->where('batch', $id)->where('uuid', $data['job'])->whereNull('actual_usd_cents');
                     $job = (clone $query)->lockForUpdate()->first();

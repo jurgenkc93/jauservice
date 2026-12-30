@@ -25,6 +25,12 @@ final class Dispatch
             && ($kind === 'text' ? $flags['text'] : ($flags['images'] && $flags['visual']));
     }
 
+    public static function contextAllowed(Brand $brand, array $brief, string $kind): bool
+    {
+        return self::allowed($brand, $kind)
+            && ($kind !== 'text' || empty($brief['art_suggestions']) || $brand->controls()['visual']);
+    }
+
     public static function quote(array $cards, string $kind, array $brief): array
     {
         $total = 0;
@@ -58,7 +64,7 @@ final class Dispatch
     {
         $cards = $campaign->cards;
         $kind = $data['kind'];
-        self::check($campaign->token_hash && $campaign->expires_at?->isFuture() && self::allowed($brand, $kind), 'Falta una autorización creativa o la salida externa está apagada.');
+        self::check($campaign->token_hash && $campaign->expires_at?->isFuture() && self::contextAllowed($brand, $campaign->brief, $kind), 'Falta una autorización creativa o la salida externa está apagada.');
         self::check($data['slot'] !== 'all', 'Autoriza los lotes desde la vista previa.');
         self::check(isset($cards[$data['slot']]), 'Variante inválida.');
         $slot = $data['slot'];

@@ -22,8 +22,9 @@ const base='http://127.0.0.1:18080';
         for (const grid of ['Prueba uno','Prueba dos']){
             await page.goto(campaign);
             await page.click('#menu-parrillas .studio-action');
+            await page.click('#brief details summary');
             await page.fill('#brief [name=grid_name]',grid);
-            await page.selectOption('#brief [name=count]','2');
+            await page.fill('#brief [name=count]','2');
             await page.click('#brief button.primary');
             await page.check('#service [name=confirm]');
             await page.click('#service [value=grant]');

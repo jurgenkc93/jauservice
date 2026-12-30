@@ -4,9 +4,6 @@
         <span class="pill">{{ config('creative.enabled') && config('creative.batches') ? 'Requiere autorización' : 'Envíos automáticos apagados' }}</span>
     </div>
     <p>Revisa los prompts y el presupuesto antes de autorizar. Cada lote genera solo imágenes o solo textos.</p>
-    @php
-        $blocked = $batches->flatMap(fn($b) => $b->jobs->where('state','uncertain')->pluck('slot'))->merge($manualReview->pluck('slot'))->all();
-    @endphp
     @foreach($manualReview as $job)
         <div class="warn" id="batch-{{ $job->batch }}">
             Piloto manual · {{ $job->provider }} · {{ $job->slot }} v{{ $job->version }} · Resultado incierto
@@ -22,12 +19,12 @@
                 <div class="batch-slots">
                     @foreach($cards as $key=>$variant)
                         @php
-                            $busy = $variant['state'] === 'queued' || in_array($key,$blocked);
+                            $busy = $variant['state'] === 'queued' || in_array($key,$unsettled);
                             $replace = \App\Services\Creative\BatchQueue::replacement($variant,$kind);
                         @endphp
                         <label><input name="slots[]" type="checkbox" value="{{ $key }}" @disabled($busy)>
                             {{ $key }} · v{{ $variant['version'] }}
-                            <small>{{ in_array($key,$blocked) ? 'Por conciliar' : ($busy ? 'En curso' : ($replace ? 'Solo regeneración' : 'Disponible')) }}</small>
+                            <small>{{ in_array($key,$unsettled) ? 'Por conciliar' : ($busy ? 'En curso' : ($replace ? 'Solo regeneración' : 'Disponible')) }}</small>
                         </label>
                     @endforeach
                 </div>
