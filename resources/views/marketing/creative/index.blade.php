@@ -48,9 +48,9 @@
         <div class="fields">
             @unless($editing)
             <label>Publicaciones<input type="number" name="count" list="sizes" min="1" max="{{ config('creative.grid_capacity') }}" value="{{ old('count',12) }}" required></label>
-            <label>Variantes por publicación<select name="variants" required>
+            <label>Variantes iniciales por publicación<select name="variants" required>
                 @foreach(\App\Services\Creative\Studio::VARIANTS as $letter)
-                    <option value="{{ $loop->iteration }}" @selected((int) old('variants',2)===$loop->iteration)>{{ $loop->iteration }} · {{ $loop->first ? 'A' : 'A–'.$letter }}</option>
+                    <option value="{{ $loop->iteration }}" @selected((int) old('variants',1)===$loop->iteration)>{{ $loop->iteration }} · {{ $loop->first ? 'A' : 'A–'.$letter }}</option>
                 @endforeach
             </select></label>
             <datalist id="sizes">@foreach([3,6,9,12,15] as $size)<option value="{{ $size }}">@endforeach</datalist>
@@ -62,6 +62,7 @@
             </select></label>
         </div>
         @unless($editing)<div class="sizes">@foreach([3,6,9,12,15] as $size)<button type="button" data-size="{{ $size }}">{{ $size }}</button>@endforeach</div>
+        <small>Empieza con una variante y añade otras solo a las publicaciones que quieras comparar.</small>
         <output class="grid-total" aria-live="polite" hidden></output>
         @endunless
     @endif
@@ -154,13 +155,15 @@
         @php
             $info = $row->brief;
             $variants = $info['variants'] ?? 2;
+            $total = (int) $row->proposal_count;
+            $extra = $total - $info['count'] * $variants;
         @endphp
         <a class="grid-row" href="{{ route('creative.show',[$brand,$row->uuid]) }}">
             <span><strong>{{ $info['grid_name'] ?? 'Parrilla inicial' }}</strong>
                 <small>{{ $info['channel']==='Ambos'?'Instagram y Facebook':$info['channel'] }} · {{ !empty($info['starts']) ? $info['starts'].' al '.$info['ends'] : 'Sin fechas' }}</small>
             </span>
-            <span>{{ $info['count'] }} {{ $info['count']==1?'publicación':'publicaciones' }} × {{ $variants }} {{ $variants==1?'variante':'variantes' }}
-                <small>{{ $info['count']*$variants }} {{ $info['count']*$variants==1?'propuesta':'propuestas' }}</small>
+            <span>{{ $info['count'] }} {{ $info['count']==1?'publicación':'publicaciones' }} @if($extra>0)· {{ $extra }} {{ $extra===1?'variante adicional':'variantes adicionales' }}@else× {{ $variants }} {{ $variants==1?'variante':'variantes' }}@endif
+                <small>{{ $total }} {{ $total===1?'propuesta':'propuestas' }}</small>
             </span>
             <b>Abrir →</b>
         </a>

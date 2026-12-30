@@ -34,11 +34,18 @@ final class CreativeMenu extends Component
     {
         $scope = ['owner_id' => auth()->id(), 'brand_id' => $brand->id];
 
+        // Contar claves del objeto JSON sin cargar todas las imágenes y los textos del historial.
+        $count = DB::connection()->getDriverName() === 'sqlite'
+            ? '(select count(*) from json_each(creative_campaigns.cards))'
+            : 'JSON_LENGTH(cards)';
+
         return CreativeCampaign::where($scope)
+            ->select(['id', 'uuid', 'marketing_campaign_id', 'brief', 'created_at'])
+            ->selectRaw($count.' as proposal_count')
             ->when($plan, fn ($q) => $q->where('marketing_campaign_id', $plan->id),
                 fn ($q) => $q->with(['marketingCampaign' => fn ($p) => $p->where($scope)->select('id', 'strategy')]))
             ->when($grid, fn ($q) => $q->orderByRaw('case when id = ? then 0 else 1 end', [$grid->id]))
-            ->latest('id')->paginate(12, ['id', 'uuid', 'marketing_campaign_id', 'brief', 'created_at'],
+            ->latest('id')->paginate(12, ['*'],
                 request()->routeIs('creative.index') ? 'page' : 'parrillas')
             ->withQueryString();
     }

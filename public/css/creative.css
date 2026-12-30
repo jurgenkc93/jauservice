@@ -66,7 +66,7 @@
 .studio .sizes{margin:-10px 0 14px}
 .studio .mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,1vw,12px)}
 .studio #feed>.mosaic{max-width:920px;margin:auto}
-.studio .tile{background:white;overflow:hidden;border-radius:10px;border:1px solid var(--border)}
+.studio .tile{display:flex;flex-direction:column;background:white;overflow:hidden;border-radius:10px;border:1px solid var(--border)}
 .studio .tile>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;align-items:center;font-size:13px;padding:6px 9px 0}
 .studio .tile .tile-actions{padding:0 8px 4px}
 .studio .tile-actions button{border:0;padding:4px 10px;font-size:18px}
@@ -96,7 +96,13 @@
 .studio .grid-row small{margin-top:5px}
 .studio .grid-row b,.studio .parent-campaign{color:#12664f;font-weight:700}
 .studio .grid-total:not([hidden]){display:block;padding:10px 14px;background:#e8f6f0;color:#155742;font-weight:700;border-radius:9px;margin-bottom:14px}
-.studio .proposals.focused.variants-1{grid-template-columns:1fr;max-width:540px;margin:auto}
-@container (min-width:960px){.studio .proposals.variants-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@container (min-width:611px) and (max-width:959px){.studio .variants-3 .proposal:nth-child(3n+1){grid-column:1}}
+.studio .piece-options{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;min-width:0}
+.studio .piece-options.variants-1{display:block;grid-column:auto}
+.studio .focused .piece-options.variants-1{grid-column:1/-1;width:100%;max-width:540px;margin:auto}
+.studio .add-variant button{background:#e7f6ef;color:#135640;border-color:#b3e2ce}
+.studio .tile .add-variant{margin:auto 6px 0;padding-top:4px}
+.studio .tile .add-variant button{display:block;width:100%;font-size:13px;padding:7px 2px}
+.studio .tile .see-options{font-size:12px;padding:2px 4px;min-height:24px;border:0;color:#164e7a;background:#eaf3fc}
+@container (min-width:960px){.studio .piece-options.variants-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (max-width:610px){.studio .piece-options{grid-template-columns:1fr}.studio .tile .add-variant button{font-size:11px;min-height:34px}.studio .tile .add-variant{margin:auto 2px 0}}
 @container (max-width:610px){.studio .grid-row{grid-template-columns:1fr;gap:8px}.studio .grid-row small{display:inline-block;margin:0 0 0 6px}}

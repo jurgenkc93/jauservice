@@ -1,4 +1,13 @@
 @if(config('creative.enabled') && $item->token_hash && $item->expires_at?->isFuture())
+@if(config('creative.batches') && !\App\Services\Creative\BatchQueue::replacement($card,'image'))
+    <form method="post" action="{{ route('creative.batches.preview',[$brand,$item->uuid]) }}">
+        @csrf
+        <input type="hidden" name="kind" value="image">
+        <input type="hidden" name="mode" value="selected">
+        <input type="hidden" name="slots[]" value="{{ $slot }}">
+        <button>Revisar generación de {{ $slot }} · 1 imagen</button>
+    </form>
+@endif
 <details><summary>Solicitud real para esta variante</summary>
 @foreach(['image','text'] as $kind)
 @php($quote=\App\Services\Creative\Dispatch::quote($subset,$kind,$item->brief))

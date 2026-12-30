@@ -345,7 +345,9 @@
         document.querySelectorAll('[data-panel]').forEach(el=>el.hidden=el.dataset.panel!==active);
         document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===active)));
         board.classList.toggle('focused',!!focus);
-        articles.forEach(el=>el.hidden=!!focus && el.id.slice(0,-1)!==hash.slice(0,-1));
+        board.querySelectorAll('[data-options]').forEach(group=>{
+            group.hidden=!!focus && group.dataset.options!==hash.slice(0,-1);
+        });
         if(focus)requestAnimationFrame(()=>focus.scrollIntoView({block:'start'}));
         if(active==='analysis'){
             document.querySelectorAll('#feed canvas:not([data-drawn])').forEach(canvas=>{

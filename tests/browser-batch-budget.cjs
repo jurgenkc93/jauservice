@@ -25,6 +25,7 @@ const base='http://127.0.0.1:18080';
             await page.click('#brief details summary');
             await page.fill('#brief [name=grid_name]',grid);
             await page.fill('#brief [name=count]','2');
+            await page.selectOption('#brief [name=variants]','2');
             await page.click('#brief button.primary');
             await page.check('#service [name=confirm]');
             await page.click('#service [value=grant]');

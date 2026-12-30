@@ -11,6 +11,62 @@ final class Studio
 {
     public const VARIANTS = ['A', 'B', 'C', 'D'];
 
+    // El brief describe la creación. Después, cada publicación puede tener sus propias variantes.
+    public static function variantsByPiece(array $cards): array
+    {
+        $groups = [];
+        foreach (array_keys($cards) as $slot) {
+            $groups[substr($slot, 0, -1)][substr($slot, -1)] = $slot;
+        }
+
+        return $groups;
+    }
+
+    public static function nextVariant(array $group): ?string
+    {
+        foreach (self::VARIANTS as $letter) {
+            if (! isset($group[$letter])) {
+                return $letter;
+            }
+        }
+
+        return null;
+    }
+
+    public static function alternative(array $cards, string $source): array
+    {
+        $piece = substr($source, 0, -1);
+        $group = self::variantsByPiece($cards)[$piece];
+        $letter = self::nextVariant($group);
+        Dispatch::check($letter !== null, 'Esta publicación ya tiene cuatro variantes. Puedes regenerar una de ellas.');
+        $original = $cards[$source];
+        $card = Arr::only($original, [...array_keys(self::LIMITS), 'date', 'goal', 'scene', 'target', 'cta',
+            'subject', 'product', 'source_hash', 'promotion', 'show_price', 'copy_model', 'estrategia']);
+        $card += [
+            'concept' => $letter, 'based_on' => $source, 'source_version' => $original['version'],
+            'version' => 1, 'generation' => 1, 'selected' => false, 'approval' => null,
+            'state' => 'review', 'note' => '', 'show_price' => false,
+        ];
+        if (isset($card['copy_model'])) {
+            $card['copy_cost'] = 0;
+        }
+        CreativeRevision::resetImage($card);
+
+        // Probar composiciones distintas incluso al partir de una variante ya editada.
+        $index = (int) substr($piece, 1) - 1;
+        $original['layout'] ??= GridPlanner::layout('D', $index, $card['show_price']);
+        $original['show_price'] = $card['show_price'];
+        $used = array_column(array_intersect_key($cards, array_flip($group)), 'prompt');
+        foreach (array_unique([$letter, 'B', 'C', 'D', 'A']) as $concept) {
+            $card['layout'] = GridPlanner::variantLayout($original, $concept, $index);
+            $card['prompt'] = GridPlanner::prompt($card);
+            if (! in_array($card['prompt'], $used, true)) {
+                return [$piece.$letter, $card];
+            }
+        }
+
+        throw new \LogicException('No se encontró una composición alternativa.');
+    }
 
     public static function variants(array $brief): array
     {
@@ -129,7 +185,7 @@ final class Studio
             }
         }
         $recommended = false;
-        $reason = $errors ? 'Revisa los puntos señalados antes de elegir.' : ($brief['compare'] === 'providers' ? 'Mismo motivo y prompt. Compara los fondos reales antes de elegir.' :
+        $reason = $errors ? 'Revisa los puntos señalados antes de elegir.' : ($brief['compare'] === 'providers' && ! isset($card['based_on']) ? 'Mismo motivo y prompt. Compara los fondos reales antes de elegir.' :
             'Revisa el mensaje y la composición antes de elegir la variante.');
 
         return compact('errors', 'recommended', 'reason') + $commercial;

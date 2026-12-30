@@ -6,6 +6,7 @@ module.exports = async (page,count=3)=>{
     await page.fill('#brief [name=instructions]','Sin precios');
     await page.click('#brief button.primary');
     await page.fill('#brief [name=count]',String(count));
+    await page.selectOption('#brief [name=variants]','2');
     await page.click('#brief button.primary');
     await page.waitForSelector('.tile');
 };

@@ -14,7 +14,7 @@ El [mapa de entregas](JauService_Roadmap.html#ruta) identifica **2.5.1** con el 
 
 ### Estudio y catálogo · 2.5.2
 
-**Ajuste local de navegación y variantes.** La campaña muestra sus parrillas y permite crear otra. Cada parrilla enlaza a su campaña y guarda de una a cuatro variantes por publicación, con dos por defecto para conservar la compatibilidad. En la revisión de estrategia se puede vincular inventario del negocio con confirmación y moneda, o indicar productos y servicios sin precio. Se reutilizan la estrategia, el detalle de la parrilla y los vínculos comerciales existentes. Este ajuste pasó 292 pruebas con SQLite en memoria. Las cifras de la tabla histórica corresponden al corte anterior.
+**Ajuste local de navegación y variantes.** La campaña muestra sus parrillas y permite crear otra. Cada parrilla enlaza a su campaña y guarda de una a cuatro variantes por publicación, con una inicial por defecto en el formulario. Se pueden añadir alternativas por publicación sin modificar las demás. La generación de una imagen se revisa y autoriza por separado. En la revisión de estrategia se puede vincular inventario del negocio con confirmación y moneda, o indicar productos y servicios sin precio. Se reutilizan la estrategia, el detalle de la parrilla y los vínculos comerciales existentes. La revisión de variantes independientes pasó las 294 pruebas con SQLite en memoria. En MySQL 8.4.13 se ejecutaron las pruebas del estudio con 30 correctas y una exclusiva de SQLite omitida. Las cifras de la tabla histórica corresponden al corte anterior.
 
 | Recorrido | Evidencia local | Pendiente de aceptación |
 | --- | --- | --- |

@@ -57,7 +57,11 @@
                     <canvas width="360" height="450" data-thumb="{{ $key }}"></canvas>
                 </button>
                 <div><b>{{ $loop->iteration }} · {{ substr($key,-1) }}</b>
+                @if(count($groups[$piece])>1)
+                    <button type="button" class="see-options" data-open="{{ $key }}">{{ count($groups[$piece]) }} variantes</button>
+                @endif
                 <span class="{{ $cards[$key]['state'] }}">{{ $states[$cards[$key]['state']] }}</span></div>
+                @include('marketing.creative.add-variant',['slot'=>$key,'compact'=>true])
                 <div class="tile-actions">
                     <button type="button" data-shift="-1" aria-label="Adelantar {{ $piece }}" @disabled($loop->first)>←</button>
                     <button type="button" data-shift="1" aria-label="Retrasar {{ $piece }}" @disabled($loop->last)>→</button>

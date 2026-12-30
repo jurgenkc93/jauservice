@@ -174,7 +174,7 @@ final class CreativeCampaignController
             $brand = Brand::lockForUpdate()->findOrFail($brand->id);
             $item = $this->owned($brand)->whereUuid($campaign)->lockForUpdate()->firstOrFail();
             abort_unless($item->revision === $r->integer('revision') && $brand->revision === $r->integer('brand_revision'), 409, 'Actualiza la parrilla.');
-            $data = $r->validate(['action' => 'required|in:grant,revoke,queue,select,edit,changes,regenerate,approve,cancel,move,apply,discard,restore,suggest', 'slot' => 'nullable|string|max:8']);
+            $data = $r->validate(['action' => 'required|in:grant,revoke,queue,select,edit,changes,regenerate,approve,cancel,move,apply,discard,restore,suggest,add_variant', 'slot' => 'nullable|string|max:8']);
             $action = $data['action'];
             $slot = $data['slot'] ?? '';
             if (in_array($action, ['move', 'changes', 'apply', 'discard', 'restore', 'suggest'], true)) {
@@ -217,7 +217,10 @@ final class CreativeCampaignController
 
                     return redirect()->route('creative.show', [$brand, $campaign])->withFragment('batches');
                 }
-                if ($action === 'select') {
+                if ($action === 'add_variant') {
+                    Dispatch::check(! BatchQueue::uncertain($item, $slot), 'Concilia el resultado pendiente antes de crear otra variante.');
+                    [$slot, $card] = Studio::alternative($cards, $slot);
+                } elseif ($action === 'select') {
                     foreach ($cards as $key => $other) {
                         if (substr($key, 0, -1) === substr($slot, 0, -1) && $key !== $slot) {
                             $cards[$key]['selected'] = false;

@@ -28,7 +28,7 @@
                         {{ $row->brief['grid_name'] ?? 'Parrilla inicial' }}
                         <small>Campaña · {{ $plan->strategy['name'] ?? $row->marketingCampaign->strategy['name'] ?? $row->brief['name'] }}</small>
                         <small>
-                            @php $total = $row->brief['count'] * ($row->brief['variants'] ?? 2); @endphp
+                            @php $total = (int) $row->proposal_count; @endphp
                             {{ $total }} {{ $total===1?'propuesta':'propuestas' }} ·
                             @if(!empty($row->brief['starts']))
                                 {{ $row->brief['starts'] }} al {{ $row->brief['ends'] }}

@@ -27,6 +27,85 @@ trait EditorialStudio
             'local' => true, 'text' => true, 'commercial' => true, 'visual' => true, 'images' => true, 'feedback' => true]]);
     }
 
+    public function test_alternative_keeps_original_approval_and_only_requests_one_image(): void
+    {
+        $this->assisted(12, ['variants' => 1, 'instructions' => 'Sin precios']);
+        $this->enable();
+        $this->order('P05A')->assertRedirect();
+        $claim = $this->claim('P05A');
+        $this->deliver(['status' => 'ok', 'image' => $this->png()] + $claim)->assertOk();
+        $this->change('select', 'P05A')->assertRedirect();
+        $fingerprint = $this->get($this->url)->assertOk()->viewData('reviews')['P05A']['fingerprint'];
+        $this->change('approve', 'P05A', compact('fingerprint') + ['reviewed' => 1])->assertRedirect();
+        $this->allowBatches($claim['job']);
+        $original = $this->campaign->refresh()->cards;
+        $revision = $this->campaign->revision;
+        $jobs = DB::table('creative_jobs')->count();
+        $this->change('add_variant', 'P05A')->assertRedirect($this->url.'#P05B');
+        $this->change('add_variant', 'P05A', compact('revision'))->assertConflict();
+        $this->assertDatabaseCount('creative_jobs', $jobs);
+        $cards = $this->campaign->refresh()->cards;
+        $this->assertCount(13, $cards);
+        $this->assertSame($original, array_diff_key($cards, ['P05B' => true]));
+        $this->assertSame('approved', $cards['P05A']['state']);
+        $this->assertSame('P05A', $cards['P05B']['based_on']);
+        $this->assertSame('review', $cards['P05B']['state']);
+        $this->assertSame(1, $cards['P05B']['version']);
+        $this->assertSame(0, $cards['P05B']['cost']);
+        $this->assertFalse($cards['P05B']['selected']);
+        $this->assertNull($cards['P05B']['approval']);
+        $this->assertNull($cards['P05B']['image']);
+        $this->assertArrayNotHasKey('request', $cards['P05B']);
+        $this->assertSame($cards['P05A']['texto'], $cards['P05B']['texto']);
+        $this->assertNotSame($cards['P05A']['prompt'], $cards['P05B']['prompt']);
+        $page = $this->get($this->url)->assertOk()->assertSee('13 propuestas')->assertSee('Revisar generación de P05B');
+        $this->assertSame('P05A', $page->viewData('feed')['P05']);
+        $this->assertCount(12, $page->viewData('feed'));
+        $this->get($this->url.'/P05A/fondo?v=2')->assertOk();
+        $this->get($this->url.'/P05B/fondo?v=1')->assertNotFound();
+        $this->get(route('creative.index', [$this->brand, 'campana' => $this->campaign->marketingCampaign->uuid]))
+            ->assertOk()->assertSee('1 variante adicional')->assertSee('13 propuestas');
+        $this->postJson($this->url.'/lotes/previa', ['kind' => 'image', 'mode' => 'selected', 'slots' => ['P05B']])
+            ->assertOk()->assertSee('Autorizar solo P05B')->assertSee('máximo 1 llamada');
+        $batch = $this->oneBatch('P05B');
+        $this->assertSame(['P05B'], array_keys($batch['lines']));
+        $this->assertSame(1, DB::table('creative_jobs')->where('batch', $batch['uuid'])->count());
+        $this->change('add_variant', 'P05B')->assertUnprocessable();
+        $lease = $this->nextJob()->assertOk()->json();
+        $this->sendJob($lease)->assertOk();
+        $this->deliver(['status' => 'ok', 'image' => $this->png()] + $lease)->assertOk();
+        $this->get($this->url.'/P05B/fondo?v=2')->assertOk();
+        $this->assertSame($original, array_diff_key($this->campaign->refresh()->cards, ['P05B' => true]));
+        $this->change('select', 'P05B')->assertUnprocessable();
+        $this->change('select', 'P05B', ['replace' => 1])->assertRedirect();
+        $this->assertSame('P05B', $this->get($this->url)->viewData('feed')['P05']);
+    }
+
+    public function test_alternatives_follow_only_the_chosen_piece_after_reordering(): void
+    {
+        $this->assisted(3, ['variants' => 1, 'subjects' => 'Bordado']);
+        $this->change('move', '', ['piece' => 'P03', 'position' => 0])->assertRedirect();
+        $this->change('add_variant', 'P03B')->assertNotFound();
+        $this->change('add_variant', 'P03A', ['version' => 90])->assertConflict();
+        $this->change('add_variant', 'P03A')->assertRedirect();
+        $this->change('changes', 'P03B', ['note' => 'Titular: Una alternativa'])->assertRedirect();
+        $preview = $this->get($this->url)->viewData('preview');
+        $this->change('apply', '', ['proposal' => $preview['token']])->assertRedirect();
+        $this->change('add_variant', 'P03B')->assertRedirect();
+        $this->change('add_variant', 'P03C')->assertRedirect();
+        $this->change('add_variant', 'P03D')->assertUnprocessable();
+        $cards = $this->campaign->refresh()->cards;
+        $this->assertSame(['P03','P01','P02'], $this->campaign->order());
+        $this->assertCount(6, $cards);
+        $this->assertSame('Una alternativa', $cards['P03C']['titular']);
+        $this->assertSame('Bordado', $cards['P03D']['subject']);
+        $this->assertSame(2, $cards['P03C']['source_version']);
+        $this->assertCount(4, collect($cards)->filter(fn ($c, $s) => str_starts_with($s, 'P03'))->pluck('prompt')->unique());
+        $this->change('select', 'P03D')->assertRedirect();
+        $this->change('changes', '', ['note' => 'Utiliza una panadería'])->assertRedirect();
+        $this->assertSame(['P03D', 'P01A', 'P02A'], array_keys($this->get($this->url)->viewData('preview')['changes']));
+    }
+
     public function test_variants_control_feed_revisions_and_batch_slots(): void
     {
         $this->assertSame(['A', 'B'], Studio::variants([]));

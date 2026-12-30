@@ -52,10 +52,9 @@ final class CreativeRevision
     {
         $changes = [];
         $cards = $grid->cards;
-        $variants = Studio::variants($grid->brief);
+        $groups = Studio::variantsByPiece($cards);
         foreach ($grid->order() as $i => $piece) {
-            foreach ($variants as $letter) {
-                $key = $piece.$letter;
+            foreach ($groups[$piece] as $key) {
                 $old = $cards[$key];
                 if (! in_array($key, $targets, true) || $old['state'] === 'queued' ||
                     (! $individual && $old['approval']) || BatchQueue::uncertain($grid, $key)) {
