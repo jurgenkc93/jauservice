@@ -52,7 +52,7 @@ class CreativeCampaignTest extends TestCase
         $this->url = $base.'/'.$this->campaign->uuid;
     }
 
-    public function test_campaign_and_grid_links_only_appear_in_the_sidebar(): void
+    public function test_campaign_and_grid_links_in_sidebar_and_studio(): void
     {
         $history = route('creative.index', $this->brand);
         $plan = $history.'?campana='.$this->campaign->marketingCampaign->uuid;
@@ -78,7 +78,14 @@ class CreativeCampaignTest extends TestCase
                 $this->assertStringNotContainsString($this->campaign->uuid, $sidebar);
             }
             $this->assertStringContainsString('Ver todas las parrillas', $sidebar);
-            $this->assertStringNotContainsString('href="'.$history, $content);
+            if ($url === $plan) {
+                $this->assertStringContainsString('id="campaign-grids"', $content);
+                $this->assertStringContainsString('href="'.url($this->url).'"', $content);
+            } elseif ($url === $this->url) {
+                $this->assertStringContainsString('href="'.$plan.'"', $content);
+            } else {
+                $this->assertStringNotContainsString('href="'.$history, $content);
+            }
         }
         $this->brand->update(['status' => 'archived']);
         $this->get(route('marketing.show', $this->brand))->assertOk()->assertDontSee($history)->assertDontSee($this->url);

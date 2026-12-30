@@ -52,8 +52,9 @@ final class CreativeRevision
     {
         $changes = [];
         $cards = $grid->cards;
+        $variants = Studio::variants($grid->brief);
         foreach ($grid->order() as $i => $piece) {
-            foreach (['A', 'B'] as $letter) {
+            foreach ($variants as $letter) {
                 $key = $piece.$letter;
                 $old = $cards[$key];
                 if (! in_array($key, $targets, true) || $old['state'] === 'queued' ||

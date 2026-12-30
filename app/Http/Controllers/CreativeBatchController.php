@@ -6,6 +6,7 @@ use App\Models\Brand;
 use App\Models\CreativeCampaign;
 use App\Services\Creative\BatchAuthorization;
 use App\Services\Creative\BatchQueue;
+use App\Services\Creative\Studio;
 use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,8 +18,8 @@ final class CreativeBatchController
     {
         return $request->validate([
             'kind' => 'required|in:image,text', 'mode' => 'required|in:selected,missing,replace,retry',
-            'slots' => 'required_if:mode,selected,replace|array|list|max:'.(2 * max(3, config('creative.grid_capacity'))),
-            'slots.*' => 'string|distinct|regex:/^P[0-9]{2,6}[AB]$/D',
+            'slots' => 'required_if:mode,selected,replace|array|list|max:'.(count(Studio::VARIANTS) * max(3, config('creative.grid_capacity'))),
+            'slots.*' => 'string|distinct|regex:/^P[0-9]{2,6}['.implode('', Studio::VARIANTS).']$/D',
             'retry' => 'required_if:mode,retry|uuid',
         ]);
     }

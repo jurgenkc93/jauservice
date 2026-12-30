@@ -102,8 +102,8 @@
         @endif
     @endforeach
     <h3>Distribución por producto</h3>
-    @foreach($visible->groupBy('product') as $id=>$group)
-        <p>{{ $catalog['products'][$id]['name'] ?? 'Sin producto disponible' }} · {{ $group->count() }}</p>
+    @foreach($visible->groupBy(fn($card)=>$card['product'] ?? 'tema:'.($card['subject'] ?? '')) as $id=>$group)
+        <p>{{ $catalog['products'][$id]['name'] ?? $group->first()['subject'] ?? 'Sin producto disponible' }} · {{ $group->count() }}</p>
     @endforeach
     <h3>Identidad y legibilidad</h3>
     <p>{{ $logo?'Logo oficial autorizado':'Revisar logo oficial' }} · {{ count($brand->profile['visual']['colors'] ?? [])?'Paleta de marca':'Paleta neutra provisional' }}</p>

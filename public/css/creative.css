@@ -57,7 +57,12 @@
 .studio :is([data-panel],#proposal,.proposal){scroll-margin-top:100px}
 .studio .planner{max-width:850px}
 .studio .planner .fields{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
-.studio .planner select[multiple]{height:auto}
+.studio .subjects{min-width:0;border:1px solid var(--border);border-radius:12px;margin:18px 0;padding:12px}
+.studio .subjects legend{font-weight:700;max-width:100%}
+.studio .product-options{max-height:240px;overflow:auto}
+.studio .product-options label{display:block;background:#f3f7fb;padding:9px 12px;border-radius:8px;cursor:pointer}
+.studio .product-options label:has(:checked){background:#e6f6f1}
+.studio .product-options small{margin-left:24px}
 .studio .sizes{margin:-10px 0 14px}
 .studio .mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,1vw,12px)}
 .studio #feed>.mosaic{max-width:920px;margin:auto}
@@ -86,3 +91,12 @@
 .studio .difference canvas{display:block;width:100%;max-width:360px;height:auto;margin:12px auto;border-radius:12px}
 .studio .planner input,.studio .planner textarea,.studio .planner select{font-size:16px}
 .studio .planner .studio-title{margin-bottom:18px}
+.studio .grid-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:14px;padding:18px 8px;border-top:1px solid var(--border);color:var(--navy);text-decoration:none}
+.studio .grid-row:hover,.studio .grid-row:focus-visible{background:#eff8fb}
+.studio .grid-row small{margin-top:5px}
+.studio .grid-row b,.studio .parent-campaign{color:#12664f;font-weight:700}
+.studio .grid-total:not([hidden]){display:block;padding:10px 14px;background:#e8f6f0;color:#155742;font-weight:700;border-radius:9px;margin-bottom:14px}
+.studio .proposals.focused.variants-1{grid-template-columns:1fr;max-width:540px;margin:auto}
+@container (min-width:960px){.studio .proposals.variants-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (min-width:611px) and (max-width:959px){.studio .variants-3 .proposal:nth-child(3n+1){grid-column:1}}
+@container (max-width:610px){.studio .grid-row{grid-template-columns:1fr;gap:8px}.studio .grid-row small{display:inline-block;margin:0 0 0 6px}}

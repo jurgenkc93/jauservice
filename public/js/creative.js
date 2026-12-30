@@ -1,8 +1,38 @@
 (() => {
     const brief = document.querySelector('#brief');
     if (brief) {
+        brief.querySelector('[data-clear-products]')?.addEventListener('click', () => {
+            brief.querySelectorAll('[name="products[]"]').forEach(box => box.checked = false);
+        });
+        const stock = brief.querySelector('[data-stock-confirm]');
+        if (stock) {
+            const syncStock = () => {
+                stock.hidden = !brief.querySelector('[name="inventory[]"]:checked');
+                stock.querySelectorAll('input, select').forEach(el => {
+                    el.required = !stock.hidden;
+                    el.disabled = stock.hidden;
+                });
+            };
+            brief.addEventListener('change',syncStock);
+            syncStock();
+        }
+        const {count, variants, compare} = brief.elements;
+        const updateTotal = () => {
+            if (!variants) return;
+            const total = brief.querySelector('.grid-total');
+            const n = Number(count.value) * Number(variants.value);
+            total.hidden = !count.validity.valid;
+            total.textContent = n + (n === 1 ? ' propuesta local' : ' propuestas locales') + ' · Sin gasto';
+            const providers = compare.querySelector('[value="providers"]');
+            providers.disabled = variants.value !== '2';
+            if (providers.disabled) compare.value = 'concepts';
+        };
+        count?.addEventListener('input',updateTotal);
+        variants?.addEventListener('change',updateTotal);
+        updateTotal();
         brief.querySelectorAll('[data-size]').forEach(button=>button.onclick=()=>{
-            brief.elements.count.value=button.dataset.size;
+            count.value=button.dataset.size;
+            updateTotal();
         });
         brief.addEventListener('invalid',e=>{const d=e.target.closest('details');if(d)d.open=true;},true);
         return;
@@ -112,7 +142,7 @@
             rect(0,0,1080,1350,backdrop);
             const y=bottom?0:495,h=bottom?586:580;
             if(image){
-                const ratio=Math.max(1080/image.width,h/image.height);
+                const ratio=Math.max(1080/image.width,h/image.height)*(l.detail?1.22:1);
                 ctx.save();
                 ctx.beginPath();ctx.rect(0,y,1080,h);ctx.clip();
                 ctx.drawImage(image,(1080-image.width*ratio)/2,y+(h-image.height*ratio)/2,image.width*ratio,image.height*ratio);

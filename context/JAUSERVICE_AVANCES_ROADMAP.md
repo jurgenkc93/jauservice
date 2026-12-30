@@ -14,11 +14,13 @@ El [mapa de entregas](JauService_Roadmap.html#ruta) identifica **2.5.1** con el 
 
 ### Estudio y catálogo · 2.5.2
 
+**Ajuste local de navegación y variantes.** La campaña muestra sus parrillas y permite crear otra. Cada parrilla enlaza a su campaña y guarda de una a cuatro variantes por publicación, con dos por defecto para conservar la compatibilidad. En la revisión de estrategia se puede vincular inventario del negocio con confirmación y moneda, o indicar productos y servicios sin precio. Se reutilizan la estrategia, el detalle de la parrilla y los vínculos comerciales existentes. Este ajuste pasó 292 pruebas con SQLite en memoria. Las cifras de la tabla histórica corresponden al corte anterior.
+
 | Recorrido | Evidencia local | Pendiente de aceptación |
 | --- | --- | --- |
 | Creación asistida | [Planificador](../app/Services/Creative/GridPlanner.php) con nombre, objetivo y periodo, indicaciones opcionales y estrategia editable. Aplica reglas y contexto permitido por marca. | Revisar con la marca real los productos vinculados y la estrategia sugerida. |
 | Parrilla configurable | [Pruebas](../tests/Feature/Concerns/EditorialStudio.php) con 3, 6, 9, 12, 15, 18 y 19 publicaciones. La capacidad operativa predeterminada es 60 y se configura con `CREATIVE_GRID_CAPACITY`. | Confirmar distribución y fechas. La capacidad editorial es independiente del límite de gasto. |
-| Revisión | [Feed, Publicaciones, Comparación y Análisis](../resources/views/marketing/creative/board.blade.php). A/B compara variantes de una pieza. A–D compara cuatro direcciones de la misma estrategia mediante bocetos. | Revisar legibilidad, variedad y coherencia de los artes finales. El análisis local aplica reglas. |
+| Revisión | [Feed, Publicaciones, Comparación y Análisis](../resources/views/marketing/creative/board.blade.php). Publicaciones permite elegir entre las variantes de cada pieza. Comparación muestra cuatro direcciones artísticas de la misma estrategia mediante bocetos. | Revisar legibilidad, variedad y coherencia de los artes finales. El análisis local aplica reglas. |
 | Cambios y memoria | [Editor](../app/Services/Creative/CreativeRevision.php) con instrucciones reconocidas, vista previa, versiones y restauración. El cambio colectivo excluye aprobadas, pendientes y cargos inciertos. | Comprobar con el titular las correcciones. Convertirlas en preferencias permanentes requiere aprobación. |
 | Catálogo | [Validador](../app/Services/Creative/CommercialValidator.php) por marca, fuente, moneda, huella y vigencia. Bloquea promociones sin respaldo, sin aprobación o vencidas. | Verificar alcance, plazos, adicionales y afirmaciones que requieran criterio humano. |
 

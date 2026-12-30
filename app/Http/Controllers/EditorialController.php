@@ -13,6 +13,7 @@ use App\Services\Creative\Dispatch;
 use App\Services\Creative\GridPlanner;
 use App\Services\Creative\Studio;
 use App\Support\Audit;
+use App\View\Components\CreativeMenu;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -20,15 +21,34 @@ use Illuminate\Support\Str;
 
 final class EditorialController
 {
+    public static function variantCount(Request $request): int
+    {
+        $request->validate(['variants' => 'sometimes|integer|min:1|max:'.count(Studio::VARIANTS)]);
+        $count = $request->integer('variants', 2);
+        Dispatch::check($count === 2 || $request->input('compare') !== 'providers', 'Para comparar dos proveedores elige dos variantes.');
+
+        return $count;
+    }
+
+    private function inventory(Brand $brand)
+    {
+        return DB::table('business_products')->where('project_id', $brand->project_id)->where('user_id', auth()->id());
+    }
+
     public function createView(Brand $brand, ?MarketingCampaign $plan, ?array $draft = null)
     {
         $catalog = CommercialValidator::catalog($brand);
         $links = CommercialValidator::links($brand);
         $families = Gate::allows('manage-catalog') ? DB::table('service_catalogs')->whereNotIn('id', $links->pluck('catalog_id')->filter())->get(['id', 'label']) : [];
-        $inventory = DB::table('business_products')->where('project_id', $brand->project_id)->where('user_id', auth()->id())
+        $flags = $brand->controls();
+        $canUseInventory = $flags['local'] && $flags['commercial'];
+        $inventory = $this->inventory($brand)
             ->whereNotIn('id', $links->pluck('business_product_id')->filter())->get(['id', 'content'])->mapWithKeys(fn ($p) => [$p->id => json_decode($p->content, true)['name']]);
 
-        return response()->view('marketing.creative.index', compact('inventory', 'brand', 'plan', 'catalog', 'links', 'families', 'draft'))
+        $campaignGrids = $plan && !request()->boolean('editar') && !request()->boolean('nueva')
+            ? CreativeMenu::gridPage($brand, $plan)->fragment('campaign-grids') : null;
+
+        return response()->view('marketing.creative.index', compact('campaignGrids', 'canUseInventory', 'inventory', 'brand', 'plan', 'catalog', 'links', 'families', 'draft'))
             ->header('Cache-Control', 'private, no-store');
     }
 
@@ -50,6 +70,7 @@ final class EditorialController
             }
             if (! $plan || $r->boolean('update_strategy')) {
                 $extra = ['name' => 'required|string|max:90', 'objective' => 'required|string|max:250', 'instructions' => 'nullable|string|max:500',
+                    'subjects' => 'nullable|string|max:500',
                     'products' => 'sometimes|array|list', 'products.*' => 'string|distinct|max:512'];
                 foreach (GridPlanner::STRATEGY as $key => $label) {
                     $extra[$key] = 'nullable|string|max:'.($key === 'cta' ? 40 : 500);
@@ -62,6 +83,12 @@ final class EditorialController
                     $input['products'] ??= [];
                 }
                 Dispatch::check(! array_diff($input['products'] ?? [], array_keys($catalog['products'])), 'Revisa los productos autorizados.');
+                if ($r->has('inventory') && $r->boolean('accept')) {
+                    $ids = $this->authorizeInventory($r, $brand);
+                    $catalog = CommercialValidator::catalog($brand);
+                    $input['products'] = array_merge($input['products'] ?? [], $ids);
+                    Dispatch::check(! array_diff($ids, array_keys($catalog['products'])), 'No se pudo verificar el inventario.');
+                }
                 $strategy = GridPlanner::strategy($input, $context, $catalog['products']);
                 if ($plan) {
                     $r->validate(['accept' => 'accepted']);
@@ -82,6 +109,8 @@ final class EditorialController
             $grid = $r->validate($rules + ['grid_name' => 'nullable|string|max:90', 'count' => 'required|integer|min:1|max:'.config('creative.grid_capacity'),
                 'notes' => 'nullable|string|max:500', 'compare' => 'nullable|in:concepts,providers', 'provider' => 'nullable|in:gemini,openai']);
             $grid['count'] = (int) $grid['count'];
+            $grid['variants'] = self::variantCount($r);
+            $grid['grid_name'] ??= 'Parrilla '.(($plan?->grids()->count() ?? 0) + 1).' · '.$grid['starts'];
             if ($plan && isset($strategy['starts'],$strategy['ends'])) {
                 Dispatch::check($grid['starts'] >= $strategy['starts'] && $grid['ends'] <= $strategy['ends'], 'Elige fechas dentro de la campaña.');
             }
@@ -93,6 +122,29 @@ final class EditorialController
 
             return redirect()->route('creative.show', [$brand, $item->uuid]);
         });
+    }
+
+    // La autorización se guarda junto con la estrategia, dentro de la misma transacción.
+    private function authorizeInventory(Request $r, Brand $brand): array
+    {
+        $flags = $brand->controls();
+        abort_unless($flags['local'] && $flags['commercial'], 403);
+        $data = $r->validate([
+            'inventory' => 'required|array|list|max:100',
+            'inventory.*' => 'integer|distinct|min:1',
+            'inventory_currency' => 'required|in:'.implode(',', CommercialValidator::CURRENCIES),
+            'confirm_inventory' => 'accepted',
+        ]);
+        $ids = $this->inventory($brand)->whereIn('id', $data['inventory'])->lockForUpdate()->pluck('id');
+        abort_unless($ids->count() === count($data['inventory']), 404);
+        abort_if(DB::table('brand_catalogs')->where('brand_id', $brand->id)->whereIn('business_product_id', $ids)->exists(), 409);
+        DB::table('brand_catalogs')->insert($ids->map(fn ($id) => [
+            'brand_id' => $brand->id, 'business_product_id' => $id, 'currency' => $data['inventory_currency'],
+            'authorized_by' => auth()->id(), 'created_at' => now(),
+        ])->all());
+        Audit::write('creative.commercial.link', ['entity' => 'brand', 'resource' => $brand->id]);
+
+        return $ids->map(fn ($id) => 'business/'.$id)->all();
     }
 
     public function commercial(Request $r, Brand $brand)
@@ -112,12 +164,11 @@ final class EditorialController
                     abort_unless(DB::table('service_catalogs')->where('id', $id)->exists(), 404);
                 } else {
                     $column = 'business_product_id';
-                    abort_unless(DB::table('business_products')->where('project_id', $brand->project_id)
-                        ->where('user_id', auth()->id())->where('id', $id)->exists(), 404);
+                    abort_unless($this->inventory($brand)->where('id', $id)->exists(), 404);
                 }
                 $links->where($column, $id);
                 if ($action === 'link') {
-                    $r->validate(['currency' => 'required|in:MXN,USD,EUR,CAD,GBP,COP,ARS,CLP,PEN,BRL']);
+                    $r->validate(['currency' => 'required|in:'.implode(',', CommercialValidator::CURRENCIES)]);
                     abort_if($links->exists(), 409);
                     $links->insert(['brand_id' => $brand->id, $column => $id,
                         'currency' => $r->input('currency'), 'authorized_by' => auth()->id(), 'created_at' => now()]);
@@ -212,7 +263,7 @@ final class EditorialController
                     'targets' => 'sometimes|array|list', 'targets.*' => 'string|distinct|max:8']);
                 $direction = $r->input('direction');
                 $note = $direction ? 'Dirección '.GridPlanner::DIRECTIONS[$direction] : $r->input('note');
-                $targets = $individual ? [$slot] : $r->input('targets', array_map(fn ($p) => $cards[$p.'B']['selected'] ? $p.'B' : $p.'A', $order));
+                $targets = $individual ? [$slot] : $r->input('targets', array_values(Studio::feed($order, $cards)));
                 $changes = CreativeRevision::propose($grid, $targets, $note, $direction, $individual);
             }
             foreach ($changes as $next) {

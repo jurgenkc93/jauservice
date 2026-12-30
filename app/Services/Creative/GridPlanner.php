@@ -56,7 +56,7 @@ final class GridPlanner
             'distribution' => $distribution['description'] ?? self::reference()['distribucion'],
             'channel' => str_contains($channels, 'facebook') === str_contains($channels, 'instagram') ? 'Ambos' : (str_contains($channels, 'facebook') ? 'Facebook' : 'Instagram'),
             'direction' => self::direction($input['instructions'] ?? '', 'D'),
-            'products' => array_keys(array_filter($products, fn ($p) => $p['display'] !== null)),
+            'products' => filled($input['subjects'] ?? null) ? [] : array_keys($products),
         ];
         foreach (self::STRATEGY as $key => $label) {
             $strategy[$key] = Str::limit($strategy[$key], $key === 'cta' ? 40 : 500, '');
@@ -86,13 +86,30 @@ final class GridPlanner
             'emphasis' => $style === 'A', 'align' => $style === 'B' ? 'center' : 'left'];
     }
 
+    public static function variantLayout(array $piece, string $concept, int $index): array
+    {
+        $base = $piece['layout'];
+        if ($concept === 'A') {
+            return $base;
+        }
+        if ($concept === 'D') {
+            $base['tone'] = ($base['tone'] + 1) % 3;
+            $base['detail'] = true;
+
+            return $base;
+        }
+        $alternatives = array_values(array_diff(['C', 'B', 'A'], [$base['style']]));
+
+        return self::layout($alternatives[$concept === 'B' ? 0 : 1], $index, $piece['show_price']);
+    }
+
     public static function prompt(array $card): string
     {
         $l = $card['layout'];
         $style = ['A' => 'Producto en primer plano', 'B' => 'Escena cotidiana con luz natural', 'C' => 'Demostración de uso en contexto'][$l['style']];
         $device = $l['device'] === 'ninguno' ? '' : ' Mostrar '.$l['device'].' sin texto.';
 
-        return 'Fotografía realista vertical 4:5 sin letras, logotipos ni marcas de agua. '.$style.'. '.
+        return 'Fotografía realista vertical 4:5 sin letras, logotipos ni marcas de agua. '.$style.'. '.(! empty($l['detail']) ? 'Encuadre cerrado sobre un detalle. ' : '').
             $card['scene'].'. Ambiente '.['claro', 'oscuro', 'de color complementario'][$l['tone']].'.'.$device.
             ' Dejar espacio libre '.($l['style'] === 'B' ? 'abajo' : 'arriba').' para la composición.';
     }
@@ -105,7 +122,11 @@ final class GridPlanner
         if ($direction === 'auto') {
             $direction = self::direction($instructions, $strategy['direction'] ?? 'D');
         }
-        $products = array_intersect_key($catalog['products'], array_flip($strategy['products'] ?? array_keys($catalog['products'])));
+        $products = array_intersect_key($catalog['products'], array_flip($strategy['products'] ?? []));
+        $subjects = collect(preg_split('/\R/u', $strategy['subjects'] ?? ''))->map(fn ($s) => trim($s))
+            ->filter(fn ($s) => $s !== '')->unique()->values()->all();
+        $subjectIndex = 0;
+        $supportIndex = 0;
         $start = CarbonImmutable::parse($grid['starts']);
         $days = (int) $start->diffInDays(CarbonImmutable::parse($grid['ends']));
         $reference = self::reference();
@@ -138,7 +159,13 @@ final class GridPlanner
             $ids = $commercial && $commercialIds ? $commercialIds : array_keys($products);
             $id = $ids ? $ids[($commercial ? $commercialIndex++ : $row) % count($ids)] : null;
             $product = $products[$id] ?? null;
-            $name = $product['name'] ?? $brand->name;
+            // Un nombre editorial nunca aporta un precio ni autoriza afirmaciones comerciales.
+            $subject = null;
+            if ($subjects && (! $products || (! $commercial && $supportIndex++ % 2 === 0))) {
+                $subject = Str::limit($subjects[$subjectIndex++ % count($subjects)], 110, '');
+                $product = $id = null;
+            }
+            $name = $product['name'] ?? $subject ?? $brand->name;
             $goal = $commercial ? 'Comercial' : ($i % 2 ? 'Beneficio' : 'Demostración');
             $layout = self::layout($direction, $i, $commercial);
             $scene = $scenes[$i % count($scenes)].' · '.$name;
@@ -152,7 +179,8 @@ final class GridPlanner
                     'Conversa con nosotros antes de elegir.', 'Escríbenos tu pregunta.'][$i % 6];
             $piece = [
                 'objetivo' => $goal, 'visual' => $scene, 'date' => $date, 'layout' => $layout,
-                'product' => $id, 'source_hash' => $product['hash'] ?? null, 'show_price' => $commercial,
+                'product' => $id, 'subject' => $subject, 'source_hash' => $product['hash'] ?? null,
+                'show_price' => $commercial && $subject === null,
                 'titular' => $hook, 'apoyo' => $support, 'palabra' => $word,
                 'texto' => $hooks[$i % count($hooks)].' Conoce '.$name.'. '.$strategy['cta'].' con la palabra '.$word.' para hablar de '.
                     ['tus necesidades', 'las opciones disponibles', 'cómo funciona', 'el primer paso', 'los detalles', 'tus dudas'][intdiv($i, 6) % 6].'.',

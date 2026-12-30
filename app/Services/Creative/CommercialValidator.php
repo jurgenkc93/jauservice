@@ -12,6 +12,8 @@ use Illuminate\Support\Str;
 
 final class CommercialValidator
 {
+    public const CURRENCIES = ['MXN', 'USD', 'EUR', 'CAD', 'GBP', 'COP', 'ARS', 'CLP', 'PEN', 'BRL'];
+
     public static function links(Brand $brand)
     {
         return DB::table('brand_catalogs as b')->leftJoin('service_catalogs as c', 'c.id', 'b.catalog_id')

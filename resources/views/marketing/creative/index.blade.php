@@ -19,6 +19,10 @@
         </form>
     @endunless
     <details><summary>Estrategia compartida</summary>
+        @if(!empty($strategy['subjects']))<p><b>Sin precio</b> · {{ str_replace("\n", ' · ', $strategy['subjects']) }}</p>@endif
+        @foreach($strategy['products'] ?? [] as $id)
+            <p>{{ $catalog['products'][$id]['name'] ?? 'Referencia por revisar' }} {{ $catalog['products'][$id]['display'] ?? '' }}</p>
+        @endforeach
         @foreach(\App\Services\Creative\GridPlanner::STRATEGY as $key=>$label)
             <p><b>{{ $label }}</b> · {{ $strategy[$key] ?? 'Por revisar' }}</p>
         @endforeach
@@ -44,6 +48,11 @@
         <div class="fields">
             @unless($editing)
             <label>Publicaciones<input type="number" name="count" list="sizes" min="1" max="{{ config('creative.grid_capacity') }}" value="{{ old('count',12) }}" required></label>
+            <label>Variantes por publicación<select name="variants" required>
+                @foreach(\App\Services\Creative\Studio::VARIANTS as $letter)
+                    <option value="{{ $loop->iteration }}" @selected((int) old('variants',2)===$loop->iteration)>{{ $loop->iteration }} · {{ $loop->first ? 'A' : 'A–'.$letter }}</option>
+                @endforeach
+            </select></label>
             <datalist id="sizes">@foreach([3,6,9,12,15] as $size)<option value="{{ $size }}">@endforeach</datalist>
             @endunless
             <label>Dirección creativa<select name="direction">
@@ -52,7 +61,9 @@
                 @endforeach
             </select></label>
         </div>
-        @unless($editing)<div class="sizes">@foreach([3,6,9,12,15] as $size)<button type="button" data-size="{{ $size }}">{{ $size }}</button>@endforeach</div>@endunless
+        @unless($editing)<div class="sizes">@foreach([3,6,9,12,15] as $size)<button type="button" data-size="{{ $size }}">{{ $size }}</button>@endforeach</div>
+        <output class="grid-total" aria-live="polite" hidden></output>
+        @endunless
     @endif
     @if($adding)<details><summary>Fechas y configuración avanzada</summary>@endif
     <div class="fields">
@@ -65,16 +76,51 @@
         @foreach(\App\Services\Creative\GridPlanner::STRATEGY as $key=>$label)
             <label>{{ $label }}<input name="{{ $key }}" maxlength="{{ $key==='cta'?40:500 }}" placeholder="Automático" value="{{ old($key,$strategy[$key] ?? '') }}"></label>
         @endforeach
-        @if($catalog['products'])
-            <label>Productos protagonistas<select name="products[]" multiple size="5">
-                @foreach($catalog['products'] as $id=>$product)
-                    <option value="{{ $id }}" @selected(in_array($id,old('products',$strategy['products'] ?? []),true))>{{ $product['family'] }} · {{ $product['name'] }} · {{ $product['display'] ?? 'Por cotizar' }}</option>
-                @endforeach
-            </select></label>
-            @if($draft || $editing)<input type="hidden" name="choose_products" value="1">@endif
-        @else
-            <p class="notice">Sin catálogo autorizado disponible. Puedes planificar, pero las piezas con precio necesitarán una fuente verificada.</p>
-        @endif
+        <fieldset class="subjects">
+            <legend>Productos o servicios protagonistas de {{ $brand->name }}</legend>
+            @if($catalog['products'])
+                <div class="top"><p>Elige las opciones autorizadas para esta campaña.</p>
+                    <button type="button" data-clear-products>Quitar selección</button>
+                </div>
+                <div class="product-options">
+                    @foreach($catalog['products'] as $id=>$product)
+                        <label><input type="checkbox" name="products[]" value="{{ $id }}"
+                            @checked(in_array($id,(array) old('products',old('choose_products') ? [] : ($strategy['products'] ?? [])),true))>
+                            {{ $product['name'] }} · {{ $product['display'] ?? 'Por cotizar' }}
+                            <small>{{ str_starts_with($id,'business/') ? $brand->project->content['name'] : $product['family'] }}</small>
+                        </label>
+                    @endforeach
+                </div>
+            @endif
+            @if($draft || $editing)
+                <input type="hidden" name="choose_products" value="1">
+                @if(count($inventory) && $canUseInventory)
+                    <details @if(old('inventory')) open @endif>
+                        <summary>Usar inventario de {{ $brand->project->content['name'] }} ({{ count($inventory) }})</summary>
+                        <div class="product-options">
+                            @foreach($inventory as $id=>$name)
+                                <label><input type="checkbox" name="inventory[]" value="{{ $id }}" @checked(in_array($id,(array) old('inventory',[])))> {{ $name }}</label>
+                            @endforeach
+                        </div>
+                        <div data-stock-confirm>
+                            <label>Moneda de los productos seleccionados<select name="inventory_currency">
+                                <option value="">Selecciona la moneda</option>
+                                @foreach(\App\Services\Creative\CommercialValidator::CURRENCIES as $currency)
+                                    <option @selected(old('inventory_currency')===$currency)>{{ $currency }}</option>
+                                @endforeach
+                            </select></label>
+                            <label><input type="checkbox" name="confirm_inventory" value="1"> Al guardar, autorizo estos productos y su moneda para {{ $brand->name }}.</label>
+                        </div>
+                    </details>
+                @elseif(!$canUseInventory)
+                    <small>El uso del inventario requiere permisos de uso local y comercial de esta marca.</small>
+                @endif
+            @endif
+            <label>Otros productos o servicios sin precio · Opcional
+                <textarea name="subjects" maxlength="500" placeholder="Escribe un nombre por línea">{{ old('subjects',$strategy['subjects'] ?? '') }}</textarea>
+            </label>
+            <small>Estos nombres orientan los textos y las escenas. Los precios y las promociones requieren una fuente autorizada.</small>
+        </fieldset>
     @endunless
     <label>Canal<select name="channel">
         @foreach([''=>'Automático','Ambos'=>'Instagram y Facebook','Instagram'=>'Instagram','Facebook'=>'Facebook'] as $key=>$label)
@@ -82,9 +128,9 @@
         @endforeach
     </select></label>
     @if($adding || $draft)
-        <label>Nombre de la parrilla<input name="grid_name" maxlength="90" placeholder="Automático por fecha" value="{{ old('grid_name') }}"></label>
-        <label>Variantes individuales<select name="compare"><option value="concepts">Dos conceptos</option><option value="providers">Comparar proveedores</option></select></label>
-        <label>Proveedor previsto<select name="provider"><option value="gemini">Gemini</option><option value="openai">OpenAI</option></select></label>
+        <label>Nombre de la parrilla<input name="grid_name" maxlength="90" placeholder="Automático por número y fecha" value="{{ old('grid_name') }}"></label>
+        <label>Tipo de comparación<select name="compare"><option value="concepts">Conceptos creativos</option><option value="providers" @selected(old('compare')==='providers')>Comparar proveedores (2 variantes)</option></select></label>
+        <label>Proveedor previsto<select name="provider"><option value="gemini">Gemini</option><option value="openai" @selected(old('provider')==='openai')>OpenAI</option></select></label>
     @endif
     </details>
     @if($editing)
@@ -99,7 +145,30 @@
     @endif
 </form>
 @else
-<p class="notice">Abre una parrilla en el menú de marca o elige «Añadir otra parrilla» para reutilizar esta estrategia.</p>
+<section id="campaign-grids" class="paper">
+    <div class="top">
+        <h2>Parrillas de la campaña · {{ $campaignGrids->total() }}</h2>
+        <a class="button primary" href="{{ route('creative.index',[$brand,'campana'=>$plan->uuid,'nueva'=>1]) }}#brief">＋ Crear parrilla</a>
+    </div>
+    @forelse($campaignGrids as $row)
+        @php
+            $info = $row->brief;
+            $variants = $info['variants'] ?? 2;
+        @endphp
+        <a class="grid-row" href="{{ route('creative.show',[$brand,$row->uuid]) }}">
+            <span><strong>{{ $info['grid_name'] ?? 'Parrilla inicial' }}</strong>
+                <small>{{ $info['channel']==='Ambos'?'Instagram y Facebook':$info['channel'] }} · {{ !empty($info['starts']) ? $info['starts'].' al '.$info['ends'] : 'Sin fechas' }}</small>
+            </span>
+            <span>{{ $info['count'] }} {{ $info['count']==1?'publicación':'publicaciones' }} × {{ $variants }} {{ $variants==1?'variante':'variantes' }}
+                <small>{{ $info['count']*$variants }} {{ $info['count']*$variants==1?'propuesta':'propuestas' }}</small>
+            </span>
+            <b>Abrir →</b>
+        </a>
+    @empty
+        @if(!$campaignGrids->total())<p>Crea la primera parrilla con la estrategia de esta campaña.</p>@endif
+    @endforelse
+    @include('marketing.creative.menu-pages', ['pages'=>$campaignGrids])
+</section>
 @endif
 @if(!$draft)
     @include('marketing.creative.commercial')

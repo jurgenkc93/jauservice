@@ -2,12 +2,14 @@
 @section('studio')
 @php
     $brief=$item->brief;
+    $variants=\App\Services\Creative\Studio::variants($brief);
     $states=['review'=>'Por revisar','draft'=>'Borrador','approved'=>'Aprobada','error'=>'Error','queued'=>'En espera'];
     $approved=count(array_filter($cards,fn($card)=>$card['state']==='approved'));
 @endphp
 <div class="top"><div><span class="eyebrow">{{ $brief['channel']==='Ambos'?'Instagram + Facebook':$brief['channel'] }} · 1080 × 1350</span>
 <h2 class="studio-title">{{ $brief['grid_name'] ?? 'Parrilla inicial' }}</h2></div><span class="pill">{{ $approved }} de {{ $brief['count'] }} aprobadas</span></div>
-<p>Campaña · {{ $brief['name'] }}</p>
+<p>Campaña · @if($plan)<a class="parent-campaign" href="{{ route('creative.index',[$brand,'campana'=>$plan->uuid]) }}">{{ $plan->strategy['name'] }}</a>@else{{ $brief['name'] }}@endif</p>
+<p>{{ $brief['count'] }} {{ $brief['count']==1?'publicación':'publicaciones' }} × {{ count($variants) }} {{ count($variants)===1?'variante':'variantes' }} · {{ count($cards) }} {{ count($cards)===1?'propuesta':'propuestas' }}</p>
 @if(!empty($brief['starts']))<p>Periodo · {{ $brief['starts'] }} al {{ $brief['ends'] }}</p>@endif
 <p>{{ $brief['objective'] }}</p>
 <details class="paper"><summary>Estrategia y ficha comercial · Dante Valerio</summary>
@@ -29,15 +31,15 @@
 @if($proposal['selected'])<p>{{ $key }} · {{ $proposal['palabra'] }} · {{ $proposal['respuesta_sugerida'] }}</p>@endif
 @endforeach
 <small>Preguntas internas del Community Manager. Sin envío ni publicación.</small></details>
-<p class="notice">{{ $brief['compare']==='providers'?'Mismo prompt para dos proveedores. Los bocetos coinciden hasta recibir imágenes.':'El feed muestra A hasta que elijas una variante por publicación.' }}
+<p class="notice">{{ $brief['compare']==='providers'?'Mismo prompt para dos proveedores. Los bocetos coinciden hasta recibir imágenes.':(count($variants)===1?'Una propuesta por publicación.':'El feed muestra A hasta que elijas una variante por publicación.') }}
 @if(collect($cards)->contains(fn($card)=>!$card['image'])) Los bocetos simulados no incluyen imágenes reales. @endif
 @if(!$logo) Falta un logotipo oficial con uso local autorizado. @endif</p>
 @include('marketing.creative.board')
 <section id="posts" data-panel="posts">
 <div class="top"><h3>Publicaciones y variantes</h3><button type="button" data-all>Mostrar todas</button></div>
-<div class="proposals pieces-{{ $brief['count'] }}" data-palette="{{ json_encode($palette) }}" data-logo="{{ $logo?route('marketing.download',[$brand,$logo->id,'preview'=>1]):'' }}" data-cta="{{ $brief['cta'] }}">
+<div class="proposals variants-{{ count($variants) }} pieces-{{ $brief['count'] }}" data-palette="{{ json_encode($palette) }}" data-logo="{{ $logo?route('marketing.download',[$brand,$logo->id,'preview'=>1]):'' }}" data-cta="{{ $brief['cta'] }}">
 @foreach($feed as $piece=>$chosen)
-@foreach(['A','B'] as $letter)
+@foreach($variants as $letter)
 @php($slot=$piece.$letter)
 @php($card=$cards[$slot])
 @php($review=$reviews[$slot])
@@ -65,7 +67,7 @@
     <p><b>Hook</b> · {{ $card['titular'] }}</p>
     <p>{{ $card['texto'] }}</p>
     <p><b>CTA</b> · {{ $card['cta'] ?? $brief['cta'] }}</p>
-    <small>{{ $catalog['products'][$card['product'] ?? '']['name'] ?? 'Sin producto' }} {{ $review['price'] }} {{ $review['terms'] }}</small>
+    <small>{{ $catalog['products'][$card['product'] ?? '']['name'] ?? $card['subject'] ?? 'Sin producto' }} {{ $review['price'] }} {{ $review['terms'] }}</small>
     @if($card['note'])<p class="warn">Cambios solicitados · {{ $card['note'] }}</p>@endif
     @if($card['state']==='error')<p class="warn">Solicitud fallida o cancelada. Conservamos la última propuesta. Verifica el gasto antes de repetir.</p>@endif
     <p class="analysis"><b>Analista</b> · {{ $review['reason'] }}</p>

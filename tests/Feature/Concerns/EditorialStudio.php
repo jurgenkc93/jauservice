@@ -27,6 +27,99 @@ trait EditorialStudio
             'local' => true, 'text' => true, 'commercial' => true, 'visual' => true, 'images' => true, 'feedback' => true]]);
     }
 
+    public function test_variants_control_feed_revisions_and_batch_slots(): void
+    {
+        $this->assertSame(['A', 'B'], Studio::variants([]));
+        foreach ([1, 2, 3, 4] as $count) {
+            $this->assisted(3, ['variants' => $count, 'instructions' => 'Sin precios']);
+            $cards = $this->campaign->cards;
+            $this->assertCount(3 * $count, $cards);
+            $this->assertCount($count, array_unique(array_column(array_slice($cards, 0, $count), 'prompt')));
+            $slot = 'P01'.'ABCD'[$count - 1];
+            $this->change('select', $slot)->assertRedirect();
+            $page = $this->get($this->url)->assertOk();
+            $this->assertSame($slot, $page->viewData('feed')['P01']);
+            $this->assertSame(3 * $count, substr_count($page->getContent(), 'data-card='));
+            $this->change('changes', '', ['note' => 'Utiliza una panadería'])->assertRedirect();
+            $changes = $this->get($this->url)->assertOk()->viewData('preview')['changes'];
+            $this->assertSame([$slot, 'P02A', 'P03A'], array_keys($changes));
+            if ($count === 1) {
+                $this->postJson($this->url.'/lotes/previa', ['kind' => 'image', 'mode' => 'selected', 'slots' => ['P01B']])->assertUnprocessable();
+            }
+        }
+        $this->enable();
+        $this->allowBatches();
+        $preview = $this->previewBatch(['mode' => 'selected', 'slots' => ['P01D', 'P03C']]);
+        $this->assertSame(['P01D', 'P03C'], array_keys($preview['lines']));
+        $this->confirmBatch($preview)->assertRedirect();
+        $this->assertSame('queued', $this->campaign->refresh()->cards['P01D']['state']);
+        $this->assertSame('review', $this->campaign->cards['P01B']['state']);
+    }
+
+    public function test_variants_are_per_grid_and_validated_before_saving(): void
+    {
+        $this->assisted(3, ['variants' => 1]);
+        $plan = $this->campaign->marketingCampaign;
+        $base = route('creative.store', $this->brand);
+        $input = ['campana' => $plan->uuid, 'starts' => $plan->strategy['starts'], 'ends' => $plan->strategy['ends'], 'count' => 6];
+        foreach ([0, 5, '2.5'] as $bad) {
+            $this->postJson($base, $input + ['variants' => $bad])->assertUnprocessable();
+        }
+        $this->postJson($base, $input + ['variants' => 4, 'compare' => 'providers'])->assertUnprocessable();
+        $this->postJson($base, $input + ['variants' => 4, 'grid_name' => 'Segunda prueba'])->assertRedirect();
+        $this->assertSame(2, $plan->grids()->count());
+        $this->assertCount(3, $this->campaign->refresh()->cards);
+        $this->assertCount(24, $plan->grids()->latest('id')->first()->cards);
+        $this->get($base.'?campana='.$plan->uuid)->assertOk()->assertSee('Crear parrilla')
+            ->assertSee('6 publicaciones × 4 variantes')->assertSee('3 publicaciones × 1 variante');
+    }
+
+    public function test_campaign_can_feature_unpriced_services_without_authorizing_claims(): void
+    {
+        $this->brand->update(['name' => 'Marca de prueba']);
+        $this->assisted(3, ['subjects' => "Bordado\nAjustes de prendas"]);
+        $cards = $this->campaign->cards;
+        $this->assertStringContainsString('Bordado', $cards['P01A']['scene']);
+        $this->assertStringContainsString('Ajustes de prendas', $cards['P02A']['texto']);
+        $this->assertNull($cards['P01A']['product']);
+        $this->assertFalse($cards['P01A']['show_price']);
+        $this->get($this->url)->assertOk()->assertSee('Bordado');
+        $this->assertDatabaseCount('brand_catalogs', 0);
+        $this->assisted(1, ['subjects' => 'Descuento 50%']);
+        $this->assertNotEmpty($this->get($this->url)->viewData('reviews')['P01A']['errors']);
+    }
+
+    public function test_inventory_selection_is_confirmed_and_scoped_to_the_business(): void
+    {
+        $this->localPolicy();
+        $other = $this->brand->project->replicate();
+        $other->client_id = 2;
+        $other->save();
+        $insert = fn ($project, $name) => DB::table('business_products')->insertGetId([
+            'project_id' => $project, 'user_id' => auth()->id(), 'client_id' => $name,
+            'content' => json_encode(['name' => $name]), 'price_cents' => 11000,
+        ]);
+        $one = $insert($this->brand->project_id, 'Local');
+        $two = $insert($this->brand->project_id, 'Segundo');
+        $foreign = $insert($other->id, 'Ajeno');
+        $base = route('creative.store', $this->brand);
+        $input = ['name' => 'Prueba', 'objective' => 'Ventas', 'starts' => today()->toDateString(),
+            'ends' => today()->addDay()->toDateString(), 'count' => 6];
+        $this->post($base, $input)->assertOk()->assertSee('Usar inventario')->assertSee('Segundo')->assertDontSee('Ajeno');
+        $input += ['accept' => 1, 'inventory_currency' => 'MXN'];
+        $this->postJson($base, $input + ['inventory' => [$one]])->assertUnprocessable();
+        $input['confirm_inventory'] = 1;
+        $this->postJson($base, $input + ['inventory' => [$one, $foreign]])->assertNotFound();
+        $this->postJson($base, $input + ['inventory' => [$one], 'variants' => 0])->assertUnprocessable();
+        $this->assertDatabaseCount('brand_catalogs', 0);
+        $this->postJson($base, $input + ['inventory' => [$one, $two]])->assertRedirect();
+        $this->assertDatabaseCount('brand_catalogs', 2);
+        $grid = CreativeCampaign::latest('id')->first();
+        $this->assertEqualsCanonicalizing(['business/'.$one, 'business/'.$two], $grid->brief['products']);
+        $this->assertSame('business/'.$one, $grid->cards['P01A']['product']);
+        $this->assertSame('business/'.$two, $grid->cards['P05A']['product']);
+    }
+
     public function test_strategy_revision_only_changes_new_grids(): void
     {
         $this->assisted(3);
@@ -39,8 +132,11 @@ trait EditorialStudio
         $this->postJson($base, $input)->assertRedirect();
         $this->postJson($base, $input)->assertConflict();
         $this->assertSame($old, $this->campaign->refresh()->brief);
+        $this->get($this->url)->assertOk()->assertSee('class="parent-campaign" href="'.$base.'?campana='.$plan->uuid.'">Nueva versión</a>', false);
+        $this->get($base.'?vista=todas')->assertOk()->assertSee('Campaña · Nueva versión');
         $this->postJson($base, ['campana' => $plan->uuid, 'count' => 6, 'starts' => $old['starts'], 'ends' => $old['ends']])->assertRedirect();
         $this->assertSame('Nuevo objetivo', $plan->grids()->latest('id')->first()->brief['objective']);
+        $this->get($base.'?campana='.$plan->uuid)->assertOk()->assertSee('Parrilla 1 ·')->assertSee('Parrilla 2 ·');
     }
 
     public function test_dynamic_planning_reordering_and_batch_selection(): void

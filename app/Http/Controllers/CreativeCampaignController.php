@@ -70,6 +70,7 @@ final class CreativeCampaignController
             $rules['pieces.*.'.$field] = "required|string|max:$max";
         }
         $brief = $request->validate($rules + ($plan ? [] : $strategyRules));
+        $brief['variants'] = EditorialController::variantCount($request);
         $strategy = $plan?->strategy ?? Arr::only($brief, array_keys($strategyRules));
         $brief = $brief + $strategy;
         foreach ($strategyRules as $key => $rule) {
@@ -103,10 +104,7 @@ final class CreativeCampaignController
         if ($preview && ($preview['revision'] !== $item->revision || $preview['brand'] !== $brand->revision || $preview['owner'] !== auth()->id())) {
             $preview = null;
         }
-        $feed = [];
-        foreach ($order as $piece) {
-            $feed[$piece] = $cards[$piece.'B']['selected'] ? $piece.'B' : $piece.'A';
-        }
+        $feed = Studio::feed($order, $cards);
         $controls = $brand->controls();
         $assets = $controls['visual'] && $controls['local']
             ? $brand->assets()->whereIn('type', ['photo', 'illustration', 'reference'])->get()

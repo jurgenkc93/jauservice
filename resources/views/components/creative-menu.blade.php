@@ -26,9 +26,10 @@
                 @forelse($grids as $row)
                     <a href="{{ route('creative.show', [$brand, $row->uuid]) }}" @if($row->is($grid)) aria-current="page" @endif>
                         {{ $row->brief['grid_name'] ?? 'Parrilla inicial' }}
-                        @unless($plan)<small>{{ $row->brief['name'] }}</small>@endunless
+                        <small>Campaña · {{ $plan->strategy['name'] ?? $row->marketingCampaign->strategy['name'] ?? $row->brief['name'] }}</small>
                         <small>
-                            {{ $row->brief['count'] * 2 }} propuestas ·
+                            @php $total = $row->brief['count'] * ($row->brief['variants'] ?? 2); @endphp
+                            {{ $total }} {{ $total===1?'propuesta':'propuestas' }} ·
                             @if(!empty($row->brief['starts']))
                                 {{ $row->brief['starts'] }} al {{ $row->brief['ends'] }}
                             @else

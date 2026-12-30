@@ -45,7 +45,7 @@
                 <button type="button" popovertarget="brand-sidebar" popovertargetaction="hide" aria-label="Cerrar menú">×</button>
             </div>
             @can('integrate', $brand)
-                <x-creative-menu :brand="$brand" :plan="$plan ?? null" :grid="$item ?? null" />
+                <x-creative-menu :brand="$brand" :plan="$plan ?? null" :grid="$item ?? null" :campaign-grids="$campaignGrids ?? null" />
             @endcan
             <nav class="brand-tabs profile-links private" aria-label="Secciones de la marca">
                 <span class="label">Perfil de marca</span>

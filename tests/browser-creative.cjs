@@ -1,7 +1,7 @@
 // Only use tests/serve-browser-tests.php on loopback. No secrets in output, screenshots or files.
 const {chromium} = require('playwright-core');
 const assert = require('node:assert/strict');
-const {adminEmail} = require('../tmp/browser-test-accounts.json');
+const {adminEmail,otherAdminEmail} = require('../tmp/browser-test-accounts.json');
 const base = 'http://127.0.0.1:18080';
 
 (async () => {
@@ -99,7 +99,7 @@ const base = 'http://127.0.0.1:18080';
             await page.locator('#P03B').scrollIntoViewIfNeeded();
             await page.waitForSelector('#P03B [data-png]:enabled');
             assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-            assert.equal(await page.locator('.brand-content a[href*="/parrilla"]').count(),0);
+            assert.equal(await page.locator('.brand-content .parent-campaign').getAttribute('href'),await page.locator('#menu-campanas a[aria-current]').getAttribute('href'));
             if(width<500)await page.click('.brand-toggle');
             else assert(await page.locator('#menu-campanas').evaluate(el=>el.getBoundingClientRect().top>=0));
             await page.waitForSelector('#brand-sidebar #menu-campanas a[aria-current]');
@@ -169,6 +169,54 @@ const base = 'http://127.0.0.1:18080';
         await page.click('.studio-all');
         await page.waitForURL('**#menu-campanas');
         assert.equal(await page.locator('#menu-parrillas').count(),0);
+        await page.goto(selected);
+        const original = await page.locator('#campaign-grids .grid-row').first().getAttribute('href');
+        for (const variants of [1,3,4]) {
+            await page.setViewportSize({width:variants===3?390:1440,height:940});
+            await page.click('#campaign-grids .primary');
+            await page.click('[data-size="3"]');
+            await page.selectOption('#brief [name=variants]',String(variants));
+            assert.equal(await page.locator('.grid-total').innerText(),(variants*3)+' propuestas locales · Sin gasto');
+            assert(await page.locator('#brief [value=providers]').isDisabled());
+            if (variants === 4) await page.screenshot({path:dir+'/new-grid.png'});
+            await page.click('#brief button.primary');
+            await page.waitForSelector('#feed .tile');
+            assert.equal(await page.locator('.proposal').count(),3*variants);
+            await page.click('#feed .tile:first-child .art');
+            assert.equal(await page.locator('.proposal:visible').count(),variants);
+            assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+            const slot = 'P01'+'ABCD'[variants-1];
+            await action('#'+slot+' [value=select]');
+            await page.click('[data-tab=feed]');
+            assert.equal(await page.locator('#feed .art').first().getAttribute('data-open'),slot);
+            await page.click('.parent-campaign');
+            await page.waitForSelector('#campaign-grids');
+            assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+            assert((await page.locator('.grid-row').first().innerText()).includes(variants*3+' propuestas'));
+            await page.screenshot({path:dir+'/campaign-'+variants+'.png'});
+        }
+        assert.equal(await page.locator('#campaign-grids .grid-row').count(),4);
+        assert.equal(await page.locator('#campaign-grids .grid-row').last().getAttribute('href'),original);
+        const other = await register(otherAdminEmail,'Taller de prueba');
+        assert.equal(await other.locator('#menu-campanas .studio-list a').count(),0);
+        await other.click('#menu-campanas .studio-action');
+        await other.fill('#brief [name=name]','Servicios de prueba');
+        await other.fill('#brief [name=objective]','Mostrar el trabajo del taller');
+        await other.fill('#brief [name=starts]','2027-02-01');
+        await other.fill('#brief [name=ends]','2027-02-28');
+        await other.click('#brief button.primary');
+        await other.fill('#brief [name=subjects]','Bordado\nAjustes de prendas');
+        assert.equal(await other.locator('#brief [name="products[]"]').count(),0);
+        await other.selectOption('#brief [name=variants]','1');
+        await other.click('[data-size="3"]');
+        await other.locator('.subjects').screenshot({path:dir+'/services.png'});
+        await other.click('#brief button.primary');
+        await other.waitForSelector('#feed .tile');
+        assert.equal(await other.locator('.proposal').count(),3);
+        assert.match(await other.locator('#P02A').textContent(),/Ajustes de prendas/);
+        assert.equal(await other.locator('#menu-campanas .studio-list a').count(),1);
+        console.log('OK · servicios sin catálogo en otra cuenta y negocio.');
+        console.log('OK · una campaña con cuatro parrillas y selección de A, C y D.');
         console.log('OK · navegación de marca, campaña, filtros, historial, ficha y menú fijo.');
         console.log('OK · 24 propuestas, aprobación, PNG 1080×1350, TXT, edición, regeneración y móvil.');
     } finally { await browser.close(); }

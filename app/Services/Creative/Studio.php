@@ -9,6 +9,30 @@ use Illuminate\Support\Str;
 
 final class Studio
 {
+    public const VARIANTS = ['A', 'B', 'C', 'D'];
+
+
+    public static function variants(array $brief): array
+    {
+        // Las parrillas anteriores a la selección de cantidad siempre tenían A y B.
+        return array_slice(self::VARIANTS, 0, $brief['variants'] ?? 2);
+    }
+
+    public static function feed(array $order, array $cards): array
+    {
+        $feed = [];
+        foreach ($order as $piece) {
+            $feed[$piece] = $piece.'A';
+        }
+        foreach ($cards as $slot => $card) {
+            if ($card['selected']) {
+                $feed[substr($slot, 0, -1)] = $slot;
+            }
+        }
+
+        return $feed;
+    }
+
     public const LIMITS = ['titular' => 54, 'apoyo' => 90, 'texto' => 650, 'palabra' => 18, 'respuesta_sugerida' => 180];
 
     public static function pilot(): array
@@ -46,25 +70,30 @@ final class Studio
     public static function cards(array $brief): array
     {
         $legacy = ($brief['roles'] ?? 'v1') === 'v1';
-        $pilot = $legacy ? self::pilot() : null;
+        $variants = self::variants($brief);
+        if ($legacy) {
+            $pilot = self::pilot()['variantes'] + ['C' => 'Demostración en contexto.', 'D' => 'Detalle en primer plano.'];
+            $art = self::roles()['Elías Vértice'];
+        }
         $cards = [];
         foreach ($brief['pieces'] as $i => $p) {
-            foreach (['A', 'B'] as $variant) {
+            foreach ($variants as $variant) {
                 $concept = $brief['compare'] === 'providers' ? 'A' : $variant;
                 $slot = sprintf('P%02d%s', $i + 1, $variant);
                 $cards[$slot] = Arr::only($p, array_keys(self::LIMITS)) + [
                     'goal' => $p['objetivo'], 'scene' => $p['visual'], 'concept' => $concept,
-                    'prompt' => $legacy ? self::roles()['Elías Vértice'].' '.$pilot['variantes'][$concept].' '.$p['visual'] : '',
+                    'prompt' => $legacy ? $art.' '.$pilot[$concept].' '.$p['visual'] : '',
                     'target' => $variant === 'A' || $brief['compare'] === 'concepts' ? $brief['provider'] : ($brief['provider'] === 'gemini' ? 'openai' : 'gemini'),
                     'version' => 1, 'selected' => false, 'state' => 'review', 'note' => '', 'approval' => null,
                     'image' => null, 'model' => 'Estudio v1', 'provider' => 'Simulado', 'cost' => 0, 'generation' => 1,
                 ];
                 $cards[$slot]['date'] = $brief['dates'][$i] ?? null;
+                if ($legacy && in_array($concept, ['C', 'D'], true)) {
+                    $cards[$slot]['layout'] = GridPlanner::layout($concept === 'C' ? 'C' : 'B', $i, false);
+                }
                 if (! $legacy) {
-                    $cards[$slot] += Arr::only($p, ['product', 'source_hash', 'show_price', 'layout', 'cta']);
-                    if ($concept === 'B') {
-                        $cards[$slot]['layout'] = GridPlanner::layout($p['layout']['style'] === 'C' ? 'B' : 'C', $i, $p['show_price']);
-                    }
+                    $cards[$slot] += Arr::only($p, ['product', 'subject', 'source_hash', 'show_price', 'layout', 'cta']);
+                    $cards[$slot]['layout'] = GridPlanner::variantLayout($p, $concept, $i);
                     $cards[$slot]['prompt'] = GridPlanner::prompt($cards[$slot]);
                     $cards[$slot]['model'] = 'Estudio v2';
                 }
@@ -123,6 +152,9 @@ final class Studio
         $data = Arr::only($brief, ['objective', 'audience', 'offer', 'channel', 'cta']) + ['motivo' => $card['goal'], 'palabra' => $card['palabra']];
         if (($brief['roles'] ?? '') === 'v2') {
             $data['cta'] = $card['cta'] ?? $brief['cta'];
+            if (! empty($card['subject']) && empty($card['product'])) {
+                $data['tema_sin_precio'] = $card['subject'];
+            }
             $data['estrategia'] = $brief['strategy'] ?? '';
             $data['indicador'] = $brief['indicator'];
             $data['distribucion'] = $brief['distribution'] ?? '';
