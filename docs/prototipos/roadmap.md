@@ -4,7 +4,20 @@
 
 El diseño propone una vista de planeación por negocio o trabajo junto al [tablero de tareas existente](../task-board.md). El prototipo HTML se abre directamente, sin iniciar Laravel. Los ejemplos de fechas parten de la semana actual y los nombres e indicadores son ilustrativos. Al recargar se descartan las ediciones. No hay conexión a datos reales.
 
-## Cómo probar la propuesta
+## Acceso desde Negocios y trabajos
+
+[Vista del negocio con el plan activo](roadmap-negocio.png) · [Administración de roadmaps](roadmap-administracion.png) · [Resumen móvil](roadmap-negocio-movil.png)
+
+En la aplicación local, con sesión iniciada, abre **Negocios y trabajos → Ver negocio / trabajo → Roadmaps**. El botón se encuentra bajo el nombre del negocio, junto a las acciones de edición e imagen. La vista de administración permite crear, consultar, editar y eliminar roadmaps de prueba. Cada negocio empieza sin planes.
+
+1. Crea un roadmap con nombre y periodo. Marca **Activar y mostrar en la vista general** o utiliza **Activar** en el listado. La activación es manual e independiente de las fechas y el avance.
+2. Abre **Gantt** para crear las actividades, hitos y tareas simuladas. Vuelve a la ficha con **Volver al negocio**.
+3. Solo el plan activo aparece bajo el resumen financiero. Se muestran periodo, avance, tareas, hitos, siguiente compromiso y las primeras cuatro entradas del cronograma. Pulsa una entrada para editarla o **Abrir Gantt** para revisar todo el plan.
+4. Al activar otro se pide confirmar el cambio y se conserva el anterior inactivo. Si se desactiva o elimina el activo, se oculta el resumen. El botón Roadmaps permanece disponible.
+
+La integración se limita a los entornos local y de pruebas. Usa almacenamiento temporal del navegador por pestaña, cuenta, espacio y negocio. Recargar conserva los cambios de la pestaña si el navegador admite `sessionStorage`. Estos planes no se comparten con colaboradores ni se sincronizan. Los datos de ejemplo del HTML independiente no se incorporan a la ficha. Ambos recorridos utilizan el mismo componente de Gantt. La prueba `node tests/business-roadmaps.cjs` utiliza una ficha simulada con los scripts del espacio de trabajo, sin abrir una conexión a la base.
+
+## Cómo probar el ejemplo independiente
 
 1. Abre el menú junto al título **Roadmap de producto**. Elige **Nuevo roadmap** para comenzar en blanco o conserva el ejemplo. Define el periodo y el negocio o trabajo.
 2. Crea un hito, por ejemplo «Aprobación de la parrilla». Indica la fecha en que debe cumplirse. El rombo abre el detalle, donde se revisan las actividades asociadas y se confirma el cumplimiento.
@@ -36,4 +49,4 @@ El pilar, el área y el responsable son tres maneras de agrupar las mismas activ
 - Mover una actividad conserva las fechas de las tareas y de su hito. El signo de exclamación señala conflictos para revisión. El prototipo amplía el horizonte del plan cuando un elemento se mueve fuera de este. Se impide acortar el intervalo general si deja elementos fuera.
 - El prototipo permite simular varias planificaciones separadas. Para una integración real, consultar las tareas del proyecto permitidas desde el tablero, con independencia del roadmap que las originó.
 
-El alcance de esta entrega se limita al diseño y sus capturas. No se modificaron las rutas, permisos, vistas de la aplicación, tareas, base de datos ni migraciones.
+La integración en la ficha es una vista de diseño interactiva. Las rutas, permisos, tareas reales y base de datos permanecen intactos. No requiere migraciones.
