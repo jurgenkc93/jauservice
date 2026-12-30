@@ -55,6 +55,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
+      - name: Provide an empty Laravel environment file for CI
+        run: touch .env
       - run: composer install --prefer-dist --no-interaction --no-progress
       - name: Allow immutable history triggers on disposable MySQL
         run: >-

@@ -25,7 +25,11 @@ class FamilyCollaborationTest extends TestCase
 
     public function test_invitation_goes_only_to_the_invitee_with_the_generated_link(): void
     {
-        config(['mail.default' => 'smtp']);
+        // Rendering the mailable resolves the default transport even with Mail::fake().
+        config([
+            'mail.default' => 'smtp',
+            'mail.mailers.smtp' => ['transport' => 'array'],
+        ]);
         Mail::fake();
         $this->register('owner@example.com');
         $tree = DB::table('family_trees')->first();
