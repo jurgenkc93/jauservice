@@ -1,4 +1,4 @@
-<dialog id="dialog" aria-labelledby="dialog-title">
+<dialog id="dialog" closedby="any" aria-labelledby="dialog-title">
     <form id="edit-form">
         <div class="dialog-head row">
             <h2 id="dialog-title"></h2>

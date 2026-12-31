@@ -1,4 +1,4 @@
-<dialog id="integration-secret">
+<dialog id="integration-secret" closedby="any">
     <div class="body stack">
         <h2>Guarda la credencial ahora</h2>
         <p>Solo se mostrará una vez. En n8n crea una credencial Header Auth con nombre de cabecera <strong>Authorization</strong> y pega el valor completo. Si lo pierdes, rota la credencial.</p>

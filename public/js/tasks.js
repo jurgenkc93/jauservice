@@ -315,6 +315,7 @@
     function manageStatuses(){
         const dialog=document.createElement('dialog');
         dialog.id='task-status-dialog';
+        dialog.setAttribute('closedby','any');
         dialog.className='task-dialog';
         dialog.setAttribute('aria-labelledby','task-status-title');
         dialog.innerHTML=`<div class="task-dialog-head">
@@ -599,6 +600,7 @@
         if(window.JauSession?.workspace?.isOwner!==false)businessOptions.unshift(['','Sin proyecto asignado']);
         const t=existing||{title:'',business,status,priority:'Media',start:today(),end:add(today(),7),progress:statusFor(status).kind==='done'?100:0,tags:['Operación'],description:'',parents:parentId?[parentId]:[]};selected=existing?.id||null;
         const dialog=document.createElement('dialog');dialog.id='task-dialog';dialog.className='task-dialog';
+        dialog.setAttribute('closedby','any');
         const field=(key,label,type='text',extra='')=>`<label>${label}<input name="${key}" type="${type}" value="${e(t[key])}" ${extra}></label>`;
         const sel=(key,label,values)=>`<label>${label}<select name="${key}">${values.map(v=>option(Array.isArray(v)?v[0]:v,Array.isArray(v)?v[1]:v,t[key])).join('')}</select></label>`;
         dialog.innerHTML=`<div class="task-dialog-head">

@@ -56,7 +56,7 @@
     <p id="notice" role="status" hidden></p>
 </main>
 
-<dialog id="editor">
+<dialog id="editor" closedby="any">
     <form id="record">
         <div class="bar strip"><h2 id="editor-title"></h2><button type="button" data-close aria-label="Cerrar">×</button></div>
         <div class="body">
@@ -131,7 +131,7 @@
         <button type="button" aria-label="Quitar concepto">×</button>
     </div>
 </template>
-<dialog id="share">
+<dialog id="share" closedby="any">
     <div class="bar strip"><h2>Compartir cotización</h2><button data-close aria-label="Cerrar">×</button></div>
     <div class="body">
         <h3 id="share-title"></h3>

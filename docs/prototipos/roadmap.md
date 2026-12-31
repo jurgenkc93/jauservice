@@ -46,6 +46,20 @@ En **Roadmaps → Importar JSON · IA** se crea un plan nuevo. Para modificar el
 
 El pilar, el área y el responsable son tres maneras de agrupar las mismas actividades. Una actividad puede tener varias tareas o ninguna. En esta propuesta puede contribuir a un hito y un hito puede reunir actividades de distintos pilares. No se exige que todas las actividades tengan hito.
 
+## Eliminar elementos desde Gantt o Lista
+
+Pulsa el fondo fuera de un panel para cancelar sin guardar. Desde el editor de tareas vuelves a la lista de la actividad. Si hay una confirmación sobre el editor, solo se cierra la confirmación.
+
+Cada papelera abre una confirmación. Puedes cancelar o pulsar Escape sin perder lo que estabas editando.
+
+- **Hito**. Las actividades asociadas se conservan y quedan sin hito.
+- **Actividad**. Por defecto se conservan todas las tareas. Puedes marcar la casilla para eliminar también las que solo pertenecen a esa actividad. Las compartidas con otras actividades se mantienen.
+- **Grupo**. La papelera del pilar, área o responsable muestra las actividades e hitos que coinciden con los filtros. Revisa los nombres antes de confirmar. Solo afecta los elementos enumerados, incluso cuando el grupo está plegado. El responsable y el área son etiquetas del plan.
+- **Tarea**. Usa **Tareas del plan** para localizar también las que están sin actividad. **Eliminar tarea** la quita de todo el roadmap. Para quitar solo un vínculo, abre la tarea desde la actividad y pulsa **Desvincular sin borrar la tarea**.
+- **Roadmap completo**. En el listado o dentro del plan, pulsa **Eliminar roadmap**. Se incluyen todas las tareas simuladas y los elementos ocultos por filtros. Si estaba activo, la ficha queda sin roadmap hasta que actives otro.
+
+Para guardar una copia antes de borrar, abre **JSON e IA → Ver y exportar** en la ficha del negocio. No se modifica el tablero de tareas reales.
+
 ## Reglas propuestas para integrar más adelante
 
 - Mantener la relación entre actividad y tarea separada de las tareas madre y sus subtareas. Así se conserva la jerarquía actual. Una tarea compartida entre actividades conserva una sola identidad. La cifra general cuenta tareas únicas.

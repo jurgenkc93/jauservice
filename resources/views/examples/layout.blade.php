@@ -19,7 +19,7 @@
 <main class="wrap">
     @yield('content')
 </main>
-<dialog id="preview" aria-label="Vista previa privada">
+<dialog id="preview" closedby="any" aria-label="Vista previa privada">
     <div class="bar">
         <strong>Vista previa privada</strong>
         <div class="actions">

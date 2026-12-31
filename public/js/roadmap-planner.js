@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const source = document.currentScript;
-const style = new URL('../css/roadmap-planner.css', source.src);
+const style = new URL('../css/roadmap-planner.css?v=dismiss-1', source.src);
 const logo = new URL('../img/jauservice-logo.png', source.src);
 window.JauRoadmapPlanner = function mount(host, integration = null) {
 const root = host.attachShadow({mode:'open'});
@@ -16,6 +16,8 @@ root.innerHTML = `
 <main class="wrapbox">
 <section class="head"><div class="stretch"><div class="row"><h1 class="clip" id="title"></h1><button class="square plain dim" data-act="plan" aria-label="Configurar roadmap o crear otro" title="Configurar roadmap o crear otro"><i data-icon="down"></i></button></div><div class="stats" id="stats"></div></div>
 <div class="actions row"><button data-act="milestone"><i data-icon="diamond"></i>Nuevo hito</button><button class="primary" data-act="activity"><i data-icon="plus"></i>Nueva actividad</button></div></section>
+<div class="split manage"><button class="plain" data-act="allTasks"><i data-icon="task"></i>Tareas del plan <span id="task-count"></span></button>
+<button class="plain danger" data-act="deletePlan"><i data-icon="trash"></i>Eliminar roadmap</button></div>
 <div class="board">
 <div class="toolbar">
 <div class="segment" id="views"><button data-act="gantt"><i data-icon="gantt"></i>Gantt</button><button data-act="list"><i data-icon="list"></i>Lista</button></div><i class="sep"></i>
@@ -29,7 +31,8 @@ root.innerHTML = `
 </div>
 <p class="tip">Datos de ejemplo · Los cambios se conservan solo mientras esta página esté abierta. No se crean tareas reales.</p>
 </main>
-<dialog id="modal" aria-labelledby="modalTitle"></dialog><div id="toast" role="status"></div>
+<section id="empty-plan" class="empty" hidden><h2>Sin roadmaps</h2><br><button class="primary" data-act="newPlan">Crear roadmap</button></section>
+<dialog id="modal" closedby="any" aria-labelledby="modalTitle"></dialog><div id="toast" role="status"></div>
 
 `;
 root.prepend(sheet);
@@ -40,6 +43,7 @@ if (integration) {
     root.querySelector('.tip').textContent = 'Diseño local · Las tareas de prueba solo existen en este roadmap.';
 } else root.querySelector('.top img').src = logo.href;
 const paths={
+ trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7',
  reset:'M3 4v6h6 M3 10a9 9 0 1 1 2 8',help:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3 M12 17h.01',
  down:'M6 9l6 6 6-6',prev:'M15 6l-6 6 6 6',next:'M9 6l6 6-6 6',close:'M6 6l12 12M18 6 6 18',plus:'M12 5v14M5 12h14',diamond:'M12 2l10 10-10 10L2 12Z',
  gantt:'M3 4v16h18M7 6h7v2H7zM11 11h8v2h-8zM7 16h5v1H7z',list:'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
@@ -86,7 +90,7 @@ for(const i of plan.items.filter(i=>!i.milestone))i.goal=plan.items.find(h=>h.mi
 }
 const plans=[plan];let active=plan,view='gantt',group='pillar',start=base,span=56,filters={},closed=new Set(),timer;
 const modal=$('#modal'),scrollBox=$('#scroll');
-const item=id=>active.items.find(i=>i.id===+id),task=id=>active.tasks.find(t=>t.id===+id);
+const item=id=>active?.items.find(i=>i.id===+id),task=id=>active.tasks.find(t=>t.id===+id);
 const uniq=arr=>[...new Set(arr)],values=k=>uniq(active.items.map(i=>i[k]).filter(Boolean));
 const average=arr=>Math.round(arr.reduce((a,b)=>a+b,0)/(arr.length||1));
 const pct=i=>i.links.length?average(i.links.map(n=>task(n).pct)):i.pct;
@@ -96,6 +100,7 @@ function tell(msg){clearTimeout(timer);$('#toast').textContent=msg;timer=setTime
 const range=(s,e)=>date(s)+(e!==s?' – '+date(e):'');
 const field=(key,value)=>'<option value="'+esc(key)+'">'+esc(value)+'</option>';
 const button=(label,act,id='',cls='',extra='')=>'<button type="button" class="'+cls+'" data-act="'+act+'" data-id="'+id+'" '+extra+'>'+label+'</button>';
+const trash=(act,id,label)=>button(icon('trash'),act,id,'square plain trash','title="'+esc(label)+'" aria-label="'+esc(label)+'"');
 function visible(i){
  return Object.entries(filters).every(([k,v])=>!v||(k==='q'?[i.name,...i.links.map(t=>task(t).name)].join(' ').toLowerCase().includes(v.toLowerCase()):k==='kind'?(i.milestone?'Hitos':'Actividades')===v:i[k]===v));
 }
@@ -109,7 +114,7 @@ function axis(){
  months+='<span style="width:'+w+'%;text-transform:none">'+(last-n<4?'':date(n,{month:w>20&&innerWidth>750?'long':'short',year:innerWidth<750?'2-digit':'numeric'}).replace(/^./,c=>c.toUpperCase()))+'</span>';n=last}
  const cell=span===14?1:7;
  for(let d=start;d<start+span;d+=cell)weeks+='<span class="'+(today>=d&&today<d+cell?'current':'')+'" style="width:'+100*cell/span+'%">'+(cell===1?date(d,innerWidth>750?{weekday:'short',day:'numeric'}:{day:'numeric'}):span>60?date(d):innerWidth<=750?date(d,{day:'numeric'})+' – '+date(d+6,{day:'numeric'}):date(d,{day:'numeric'})+' – '+date(d+6))+'</span>';
- return '<div class="axes"><div class="line"><div class="side"><span class="stretch">Actividades e hitos</span><span class="wide">Resp.</span><span>Tareas</span></div><div style="position:relative"><div class="months">'+months+'</div><div class="weeks">'+weeks+'</div>'+todayLine()+'</div></div></div>';
+ return '<div class="axes"><div class="line"><div class="side"><span class="stretch">Actividades e hitos</span><span class="wide">Resp.</span><span>Tareas</span><span class="trash-space"></span></div><div style="position:relative"><div class="months">'+months+'</div><div class="weeks">'+weeks+'</div>'+todayLine()+'</div></div></div>';
 }
 function todayLine(){return today>=start&&today<start+span?'<i class="today" style="left:'+offset(today+.5)+'%"></i>':''}
 function track(content){return '<div class="track"><div class="weekgrid">'+'<i></i>'.repeat(span/7)+'</div>'+content+todayLine()+'</div>'}
@@ -129,6 +134,7 @@ function render(){
  const acts=rows.filter(i=>!i.milestone),hits=rows.filter(i=>i.milestone);
  const percent=average(acts.map(pct)),total=uniq(acts.flatMap(i=>i.links)).length;
  $('#title').textContent=active.name;
+ $('#task-count').textContent='('+active.tasks.length+')';
  $('#stats').innerHTML='<span><b>'+esc(active.project)+'</b></span><span>'+icon('calendar')+fullRange(active.start,active.end)+'</span><span>'+icon('gantt')+acts.length+(acts.length===1?' actividad':' actividades')+'</span><span>'+icon('diamond')+hits.length+(hits.length===1?' hito':' hitos')+'</span><span>'+icon('task')+total+(total===1?' tarea':' tareas')+'</span><span>'+progress(percent)+'<b>'+percent+'% de avance</b></span>';
  $('#period').textContent=range(start,start+span-1);
  $('#views').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act===view));
@@ -142,14 +148,14 @@ function render(){
    const a=set.filter(i=>!i.milestone),rate=average(a.map(pct)),min=Math.min(...set.map(i=>i.start)),max=Math.max(...set.map(i=>i.end));
    const c=colors[j%colors.length],style='--accent:'+c[0]+';--soft:'+c[1]+';--fill:'+c[2]+';--deep:'+c[3];
    const folded=closed.has(key);
-   content+='<section style="'+style+'"><div class="line group"><div class="side">'+button(icon(folded?'next':'down'),'fold',j,'square plain','aria-label="Plegar o desplegar '+esc(key)+'" aria-expanded="'+!folded+'"')+button(icon(group==='owner'?'person':group==='area'?'layers':['art','flow','chart'][j]||'layers')+'<span class="clip">'+esc(key)+'</span><b class="count">'+set.length+'</b>','fold',j,'name plain')+'<b class="sm wide" style="color:var(--deep)">'+(a.length?rate+'%':'')+'</b>'+button(icon('plus'),'append',j,'plain square','title="Añadir en '+esc(key)+'" aria-label="Añadir en '+esc(key)+'"')+'</div>'+(list?'':track('<div class="summary" style="'+portion(min,max)+';display:'+(max<start||min>=start+span?'none':'block')+'"></div>'))+'</div>';
+   content+='<section style="'+style+'"><div class="line group"><div class="side">'+button(icon(folded?'next':'down'),'fold',j,'square plain','aria-label="Plegar o desplegar '+esc(key)+'" aria-expanded="'+!folded+'"')+button(icon(group==='owner'?'person':group==='area'?'layers':['art','flow','chart'][j]||'layers')+'<span class="clip">'+esc(key)+'</span><b class="count">'+set.length+'</b>','fold',j,'name plain')+'<b class="sm wide" style="color:var(--deep)">'+(a.length?rate+'%':'')+'</b>'+button(icon('plus'),'append',j,'plain square','title="Añadir en '+esc(key)+'" aria-label="Añadir en '+esc(key)+'"')+trash('deleteGroup',j,'Eliminar grupo · '+key)+'</div>'+(list?'':track('<div class="summary" style="'+portion(min,max)+';display:'+(max<start||min>=start+span?'none':'block')+'"></div>'))+'</div>';
    if(!folded)set.forEach(i=>{
      const p=pct(i),symbol=i.milestone?'<i class="diamond"></i>':p===100?icon('check').replace('<svg','<svg class="complete"'):'<i class="ring" style="--pct:'+p+'%"></i>';
      const linked=i.links.map(task),warn=linked.some(t=>t.start<i.start||t.end>i.end);
      const conflict=i.milestone?active.items.some(x=>x.goal===i.id&&(x.end>i.start||p===100&&pct(x)!==100)):item(i.goal)?.start<i.end;
      const conflictMark=conflict?'<b class="alert" title="Revisa la fecha del hito y sus actividades">!</b>':'';
      const tasks=i.milestone?'<span style="width:40px;text-align:center" class="dim">—</span>':button(icon('task')+(i.links.length||'+')+(warn?' !':''),'tasks',i.id,'plain links','title="'+(warn?'Hay tareas fuera del periodo':'Ver o crear tareas')+'" aria-label="Tareas de '+esc(i.name)+'"');
-     content+='<div class="line '+(i.milestone?'milestone':'')+'" data-entry="'+i.id+'"><div class="side">'+button(symbol+conflictMark+'<span class="clip">'+esc(i.name)+'</span>','edit',i.id,'plain name','title="'+esc(i.name+' · '+range(i.start,i.end))+'"')+avatar(i.owner)+tasks+'</div>';
+     content+='<div class="line '+(i.milestone?'milestone':'')+'" data-entry="'+i.id+'"><div class="side">'+button(symbol+conflictMark+'<span class="clip">'+esc(i.name)+'</span>','edit',i.id,'plain name','title="'+esc(i.name+' · '+range(i.start,i.end))+'"')+avatar(i.owner)+tasks+trash('deleteItem',i.id,'Eliminar '+(i.milestone?'hito':'actividad')+' · '+i.name)+'</div>';
      content+=list?[i.pillar,i.area,i.owner,range(i.start,i.end),p+'%'].map(x=>'<span class="clip" title="'+esc(x)+'">'+esc(x)+'</span>').join(''):track(bar(i));
      content+='</div>';
    });
@@ -170,6 +176,13 @@ function dates(s,e,single=false){return single?input('start','Fecha del hito',is
 function show(label,body,submit=null,save='Guardar cambios',drawer=true,back=''){
  modal.className=drawer?'drawer':'';
  modal.innerHTML='<div class="modalhead split"><h3 id="modalTitle">'+label+'</h3>'+button(icon('close'),'close','','square plain','aria-label="Cerrar"')+'</div><div class="panel"><form>'+body+'<div id="error" role="alert" class="danger"></div>'+(submit?'<div class="action"><button class="primary">'+save+'</button>'+(back||button('Cancelar','close'))+'</div>':'')+'</form></div>';
+ // Nested task forms return to their activity, just like Cancelar or Volver.
+ modal.oncancel=event=>{
+   const backToTasks=modal.querySelector('.action [data-act="tasks"]');
+   if(!backToTasks||event.defaultPrevented)return;
+   event.preventDefault();
+   backToTasks.click();
+ };
  if(!modal.open)modal.showModal();modal.scrollTop=0;
  const form=modal.querySelector('form');
  form.onsubmit=e=>{
@@ -182,9 +195,9 @@ function show(label,body,submit=null,save='Guardar cambios',drawer=true,back='')
    submit(data,fail);
  };
 }
-function resetView(){filters={};closed.clear();scrollBox.scrollTop=0;center(active.start+Math.min(14,active.end-active.start))}
+function resetView(){$('.wrapbox').hidden=false;$('#empty-plan').hidden=true;filters={};closed.clear();scrollBox.scrollTop=0;center(active.start+Math.min(14,active.end-active.start))}
 function planEditor(fresh=false){
- const p=fresh?{name:'',project:active.project,start:today,end:today+89}:active;
+ const p=fresh?{name:'',project:active?.project??'JauService',start:today,end:today+89}:active;
  show(fresh?'Crear roadmap':'Mis roadmaps','<div class="switch">'+plans.map((it,j)=>button('<span class="clip">'+esc(it.name)+'</span>','choose',j,it===active?'filterOn':'')).join('')+button(icon('plus')+'Nuevo roadmap','newPlan')+'</div><hr>'+input('name','Nombre del roadmap',p.name,'text','required maxlength="75"')+input('project','Negocio o trabajo',p.project,'text','required maxlength="52" '+(fresh?'':'readonly'))+dates(p.start,p.end)+'<p class="note">Cada roadmap de esta demostración conserva sus propias actividades y tareas de ejemplo.</p>',(d,fail)=>{
    if(fresh){active={...d,items:[],tasks:[]};plans.push(active)}
    else{if(active.items.some(i=>i.start<d.start||i.end>d.end))return fail('El intervalo debe incluir los hitos y actividades del roadmap.');Object.assign(active,d)}
@@ -200,7 +213,7 @@ function edit(i,m=false,defaults={}){
  const goals=active.items.filter(x=>x.milestone),children=active.items.filter(x=>x.goal===i.id);
  const related=m?(children.length?'<hr><h3>Actividades vinculadas · '+children.length+'</h3>'+children.map(x=>button('<span class="stretch">'+esc(x.name)+'</span>'+pct(x)+'%'+icon('next'),'edit',x.id,'task')).join(''):'<p class="note">Al editar una actividad podrás asociarla con este hito.</p>'):'<label>Hito relacionado (opcional)<select name="goal">'+field('','Sin hito')+goals.map(x=>'<option value="'+x.id+'" '+(i.goal===x.id?'selected':'')+'>'+esc(x.name)+' · '+date(x.start)+'</option>').join('')+'</select></label>';
  const control=m?'<label><input type="checkbox" name="done" '+(i.pct===100?'checked':'')+'> Hito alcanzado</label>':i.links.length?'<p class="note">Avance de '+pct(i)+'% calculado con '+i.links.length+' tareas vinculadas. Las fechas de cada tarea se conservan al mover la actividad.</p>':input('pct','Avance manual (%)',i.pct,'number','min="0" max="100" required')+'<p class="note">Puedes crear o vincular tareas desde esta actividad. Al hacerlo, su avance se calculará con el promedio de esas tareas.</p>';
- show((fresh?(m?'Nuevo ':'Nueva '):'Editar ')+kind,(!fresh&&!m?tabs(i,false):'')+'<small>'+esc(active.project)+' / '+esc(active.name)+'</small>'+input('name',m?'Nombre del hito':'Nombre de la actividad',i.name,'text','required maxlength="100" autofocus')+dates(i.start,i.end,m)+'<div class="pair">'+combo('pillar',i.pillar)+combo('area',i.area)+'</div>'+combo('owner',i.owner)+'<small>Elige una opción o escribe una nueva en el prototipo.</small>'+control+related+'<p id="hitoWarning" hidden class="warn note"></p>'+(!fresh?'<br>'+button(icon('calendar')+'Ubicar en Gantt','focus',i.id,'plain'):'')+(!m&&fresh?'<label><input type="checkbox" name="next"> Crear una tarea al terminar</label>':''),(d)=>{
+ show((fresh?(m?'Nuevo ':'Nueva '):'Editar ')+kind,(!fresh&&!m?tabs(i,false):'')+'<small>'+esc(active.project)+' / '+esc(active.name)+'</small>'+input('name',m?'Nombre del hito':'Nombre de la actividad',i.name,'text','required maxlength="100" autofocus')+dates(i.start,i.end,m)+'<div class="pair">'+combo('pillar',i.pillar)+combo('area',i.area)+'</div>'+combo('owner',i.owner)+'<small>Elige una opción o escribe una nueva en el prototipo.</small>'+control+related+'<p id="hitoWarning" hidden class="warn note"></p>'+(!fresh?'<br>'+button(icon('calendar')+'Ubicar en Gantt','focus',i.id,'plain')+button(icon('trash')+'Eliminar '+kind,'deleteItem',i.id,'plain danger'):'')+(!m&&fresh?'<label><input type="checkbox" name="next"> Crear una tarea al terminar</label>':''),(d)=>{
    const next=d.next;delete d.next;if(!m)d.goal=Number(d.goal)||null;d.pct=m?(d.done?100:0):Number(d.pct??i.pct);delete d.done;
    Object.assign(i,d);if(fresh){i.id=++seq;active.items.push(i)}
    expand(i);modal.close();if(!visible(i))filters={};closed.delete(i[group]);reveal(i);if(next)taskEditor(i);else tell('Cambios aplicados al ejemplo');
@@ -239,7 +252,7 @@ function link(i){
 function taskEditor(i,t){
  const fresh=!t;
  t=t||{name:'',start:i.start,end:i.end,state:states[0],priority:'Media',pct:0,tag:i.area};
- show(fresh?'Crear tarea desde actividad':'Detalle de tarea',button(icon('prev')+'Volver a tareas','tasks',i.id,'plain')+'<div class="note"><b>'+esc(active.project)+'</b> / '+esc(i.name)+'<br>'+range(i.start,i.end)+'</div>'+input('name','Título de la tarea',t.name,'text','required maxlength="120" autofocus')+dates(t.start,t.end)+'<div class="pair">'+select('state','Estado',states,t.state)+select('priority','Prioridad',['Alta','Media','Baja'],t.priority)+'</div><div class="pair">'+input('tag','Etiqueta',t.tag,'text','required maxlength="40"')+input('pct','Avance (%)',t.pct,'number','required min="0" max="100"')+'</div><p class="note">Vista simplificada del tablero actual. El proyecto y las fechas se proponen desde la actividad. La tarea conserva sus propias fechas.</p>'+(!fresh?'<br>'+button('Desvincular sin borrar la tarea','unlink',i.id,'plain danger','data-task="'+t.id+'"'):''),(d,fail)=>{
+ show(fresh?'Crear tarea desde actividad':'Detalle de tarea',button(icon('prev')+'Volver a tareas','tasks',i.id,'plain')+'<div class="note"><b>'+esc(active.project)+'</b> / '+esc(i.name)+'<br>'+range(i.start,i.end)+'</div>'+input('name','Título de la tarea',t.name,'text','required maxlength="120" autofocus')+dates(t.start,t.end)+'<div class="pair">'+select('state','Estado',states,t.state)+select('priority','Prioridad',['Alta','Media','Baja'],t.priority)+'</div><div class="pair">'+input('tag','Etiqueta',t.tag,'text','required maxlength="40"')+input('pct','Avance (%)',t.pct,'number','required min="0" max="100"')+'</div><p class="note">Vista simplificada del tablero actual. El proyecto y las fechas se proponen desde la actividad. La tarea conserva sus propias fechas.</p>'+(!fresh?'<br>'+button('Desvincular sin borrar la tarea','unlink',i.id,'plain','data-task="'+t.id+'"')+button(icon('trash')+'Eliminar tarea','deleteTask',t.id,'plain danger','data-origin="'+i.id+'"'):''),(d,fail)=>{
    d.pct=d.state===states[3]?100:Number(d.pct);
    if(d.pct===100&&d.state!==states[3])return fail('Para el 100% selecciona Terminada.');
    Object.assign(t,d);if(fresh){t.id=++seq;active.tasks.push(t);i.links.push(t.id)}
@@ -248,6 +261,101 @@ function taskEditor(i,t){
  const status=modal.querySelector('[name=state]'),progressField=modal.querySelector('[name=pct]');
  status.onchange=()=>{if(status.value===states[3])progressField.value=100;else if(progressField.value==='100')progressField.value=0};
 }
+// Keep the editor mounted so cancelling (including Escape) preserves unsaved fields.
+function confirmRemoval(label,subject,details,apply){
+ const dialog=document.createElement('dialog');
+ dialog.className='remove-confirm';
+ dialog.setAttribute('closedby','any');
+ dialog.setAttribute('aria-labelledby','remove-title');
+ dialog.setAttribute('aria-describedby','remove-details');
+ dialog.innerHTML='<div class="panel"><h2 id="remove-title">'+label+'</h2>'+
+   '<div id="remove-details"><p><strong>'+esc(subject)+'</strong></p>'+details+
+   '<p class="dim sm">Esta acción no se puede deshacer.</p></div>'+
+   '<div class="action"><button type="button" autofocus>Cancelar</button>'+
+   '<button type="button" class="confirm-delete">'+icon('trash')+label+'</button></div></div>';
+ root.append(dialog);
+ dialog.onclose=()=>dialog.remove();
+ dialog.querySelector('[autofocus]').onclick=()=>dialog.close();
+ dialog.querySelector('.confirm-delete').onclick=()=>{
+   const removeTasks=dialog.querySelector('input')?.checked;
+   dialog.close();
+   if(modal.open)modal.close();
+   apply(removeTasks);
+ };
+ dialog.showModal();
+}
+
+function deleteRows(rows,groupLabel){
+ if(!rows.length)return;
+ const removed=new Set(rows.map(i=>i.id));
+ const remaining=active.items.filter(i=>!removed.has(i.id));
+ const retained=new Set(remaining.flatMap(i=>i.links));
+ const linked=uniq(rows.flatMap(i=>i.links));
+ const exclusive=new Set(linked.filter(id=>!retained.has(id)));
+ const shared=linked.length-exclusive.size;
+ const detached=remaining.filter(i=>removed.has(i.goal));
+ const label=groupLabel?'Eliminar grupo':rows[0].milestone?'Eliminar hito':'Eliminar actividad';
+ let details='';
+ if(groupLabel){
+   details='<p>Se eliminarán solo los elementos que coinciden con los filtros actuales ('+rows.length+').</p>'+
+     '<ul>'+rows.map(i=>'<li>'+(i.milestone?'Hito':'Actividad')+' · '+esc(i.name)+'</li>').join('')+'</ul>';
+ }
+ if(detached.length)details+='<p>Se conservarán las actividades relacionadas ('+detached.length+') y quedarán sin hito.</p>';
+ if(shared)details+='<p>Las tareas compartidas con otras actividades ('+shared+') seguirán vinculadas a ellas.</p>';
+ if(exclusive.size)details+='<label><input type="checkbox"> Eliminar también las tareas exclusivas ('+exclusive.size+')</label>'+
+   '<p class="dim sm">Si dejas la casilla vacía, podrás volver a vincularlas desde otra actividad.</p>';
+ confirmRemoval(label,groupLabel||rows[0].name,details,removeTasks=>{
+   for(const i of detached)i.goal=null;
+   active.items=remaining;
+   if(removeTasks)active.tasks=active.tasks.filter(t=>!exclusive.has(t.id));
+   for(const k of Object.keys(names))if(filters[k]&&!values(k).includes(filters[k]))delete filters[k];
+   if(!remaining.length){filters={};closed.clear()}
+   render();
+   tell(groupLabel?'Grupo actualizado':rows[0].milestone?'Hito eliminado':'Actividad eliminada');
+ });
+}
+
+function allTasks(){
+ const parents=new Map(active.tasks.map(t=>[t.id,[]]));
+ for(const i of active.items)for(const id of i.links)parents.get(id).push(i.name);
+ show('Tareas del plan · '+active.tasks.length,
+   '<p class="dim">Incluye las tareas sin actividad. Puedes vincularlas desde la pestaña Tareas de cualquier actividad.</p>'+
+   (active.tasks.map(t=>'<div class="task"><span class="stretch"><b>'+esc(t.name)+'</b>'+
+     '<small>'+esc(t.state)+' · '+t.pct+'%</small><small>'+esc(parents.get(t.id).join(' · ')||'Sin actividad')+'</small></span>'+
+     trash('deleteTask',t.id,'Eliminar tarea '+t.name)+'</div>').join('')||'<p class="note">El roadmap no tiene tareas.</p>'));
+}
+
+function deleteTask(t,origin){
+ const parents=active.items.filter(i=>i.links.includes(t.id));
+ const details=parents.length?'<p>Se eliminará del plan y de las siguientes actividades. Si solo quieres quitar un vínculo, usa Desvincular desde esa actividad.</p>'+
+   '<ul>'+parents.map(i=>'<li>'+esc(i.name)+'</li>').join('')+'</ul>':'<p>Esta tarea no está vinculada a ninguna actividad.</p>';
+ confirmRemoval('Eliminar tarea',t.name,details,()=>{
+   for(const i of parents){
+     if(i.links.length===1)i.pct=pct(i);
+     i.links=i.links.filter(id=>id!==t.id);
+   }
+   active.tasks=active.tasks.filter(row=>row!==t);
+   render();
+   if(origin)taskList(origin);else allTasks();
+ });
+}
+
+function deletePlan(){
+ if(integration)return integration.requestDelete();
+ confirmRemoval('Eliminar roadmap',active.name,
+   '<p>Se eliminarán todas las actividades e hitos ('+active.items.length+') y todas las tareas de ejemplo ('+active.tasks.length+').</p>',()=>{
+     plans.splice(plans.indexOf(active),1);
+     active=plans[0];
+     if(active)resetView();
+     else{
+       $('.wrapbox').hidden=true;
+       $('#empty-plan').hidden=false;
+       $('#empty-plan button').focus();
+     }
+     tell('Roadmap eliminado');
+   });
+}
+
 function filterPanel(){
  show('Filtrar roadmap',input('q','Buscar una actividad, tarea o hito',filters.q||'','search','autofocus')+select('kind','Tipo',['Actividades','Hitos'],filters.kind,true)+Object.keys(names).map(k=>select(k,names[k],values(k),filters[k],true)).join(''),d=>{
    filters=Object.fromEntries(Object.entries(d).filter(([,v])=>v));modal.close();closed.clear();render();
@@ -313,6 +421,15 @@ root.addEventListener('click',e=>{
    case 'append':edit(null,false,{[group]:values(group)[+id]});break;
    case 'edit':edit(i);break;
    case 'tasks':taskList(i);break;
+   case 'allTasks':allTasks();break;
+   case 'deletePlan':deletePlan();break;
+   case 'deleteItem':deleteRows([i]);break;
+   case 'deleteGroup':{
+     const key=values(group)[+id];
+     deleteRows(active.items.filter(row=>row[group]===key&&visible(row)),names[group]+' · '+key);
+     break;
+   }
+   case 'deleteTask':deleteTask(task(id),item(b.dataset.origin));break;
    case 'link':link(i);break;
    case 'unlink':i.pct=pct(i);i.links=i.links.filter(n=>n!==+b.dataset.task);render();taskList(i);break;
    case 'newTask':taskEditor(i);break;

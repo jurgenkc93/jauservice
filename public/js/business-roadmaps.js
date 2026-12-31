@@ -101,6 +101,14 @@
         const find = id => data.plans.find(p => p.id === Number(id));
         const panel = document.createElement('dialog');
         panel.id = 'roadmaps-window';
+        panel.setAttribute('closedby','any');
+        panel.addEventListener('cancel',event=>{
+            if (event.target!==panel || event.defaultPrevented) return;
+            if (panel.matches('.rm-edit, .rm-json')) {
+                event.preventDefault();
+                list();
+            }
+        });
         panel.setAttribute('aria-label','Roadmaps de '+b.name);
         document.body.append(panel);
         panel.addEventListener('close', () => panel.remove(), {once:true});
@@ -142,7 +150,7 @@
                     <div class="rm-split"><span>${s.activities} ${s.activities===1?'actividad':'actividades'} · Hitos ${s.finished}/${s.milestones} · ${s.tasks} ${s.tasks===1?'tarea':'tareas'}</span>
                     <b>${s.progress}%</b></div><progress max="100" value="${s.progress}" aria-label="Avance"></progress>
                     <div class="rm-row">${btn('Abrir Gantt','gantt',p.id,'main')}${btn('Editar','edit',p.id)}${btn('JSON e IA','json',p.id)}
-                    ${btn(on?'Desactivar':'Activar','toggle',p.id)}${btn('Eliminar','delete',p.id,'danger')}</div>
+                    ${btn(on?'Desactivar':'Activar','toggle',p.id)}${btn('Eliminar roadmap','delete',p.id,'danger')}</div>
                 </article>`;
             }).join('');
             page(`<div class="rm-main"><div class="rm-split"><div><h3>Planes del negocio</h3>
@@ -314,10 +322,8 @@
                         }
                         const {plan}=pending;
                         pending=null;
-                        if(!plan){
-                            data.plans=data.plans.filter(other=>other!==p);
-                            if(data.featured===p.id)data.featured=null;
-                        }else if(p)Object.assign(p,plan);
+                        if(!plan) return removePlan(p);
+                        if(p)Object.assign(p,plan);
                         else data.plans.push({...plan,id:Math.max(0,...data.plans.map(x=>x.id))+1});
                         save();
                         list();
@@ -377,24 +383,40 @@
         }
 
         function confirmChange(title, message, label, yes, danger=false) {
-            const form = panel.querySelector('form');
-            const question = document.createElement('div');
+            const question = document.createElement('dialog');
             question.className='rm-main';
+            question.setAttribute('closedby','any');
+            question.setAttribute('aria-label',title);
             question.innerHTML = `<h3>${esc(title)}</h3><p>${esc(message)}</p><div class="rm-row">
                 ${btn(label,'yes','',danger?'danger':'main')}${btn('Cancelar','no')}</div>`;
-            panel.querySelector('.rm-main').hidden=true;
-            panel.querySelector('.rm-note').before(question);
-            question.querySelector('[data-rm=yes]').onclick=yes;
-            const cancel=question.querySelector('[data-rm=no]');
-            cancel.onclick=()=>{
-                question.remove();
-                panel.querySelector('.rm-main').hidden=false;
-                if (form) form.elements.title.focus();
+            panel.append(question);
+            question.onclose=()=>question.remove();
+            question.querySelector('[data-rm=yes]').onclick=()=>{
+                question.close();
+                yes();
             };
-            cancel.focus();
+            const cancel=question.querySelector('[data-rm=no]');
+            cancel.autofocus=true;
+            cancel.onclick=()=>question.close();
+            question.showModal();
         }
 
-        function gantt(p) {
+        function removePlan(p) {
+            data.plans=data.plans.filter(other=>other!==p);
+            if(data.featured===p.id)data.featured=null;
+            save();
+            list();
+        }
+
+        function confirmRemovePlan(p) {
+            const s=stats(p);
+            const message='Se eliminará «'+p.name+'» de esta pestaña. Incluye actividades ('+s.activities+
+                '), hitos ('+s.milestones+') y todas las tareas simuladas ('+p.tasks.length+'), incluso las que no tienen actividad.'+
+                (p.id===data.featured?' La ficha quedará sin roadmap activo.':'')+' Esta acción no se puede deshacer.';
+            confirmChange('Eliminar roadmap',message,'Eliminar roadmap',()=>removePlan(p),true);
+        }
+
+        function gantt(p, selectedItem) {
             page('<div class="rm-canvas"></div>','planner');
             const host = panel.querySelector('.rm-canvas');
             panel.querySelector('.rm-head .rm-row').insertAdjacentHTML('beforeend',btn('JSON e IA','json',p.id));
@@ -402,7 +424,8 @@
             window.JauRoadmapPlanner(host,{
                 plan:p,
                 project:b.name,
-                itemId,
+                itemId:selectedItem,
+                requestDelete:()=>confirmRemovePlan(p),
                 changed() {
                     const next = JSON.stringify(p);
                     if (next===previous) return;
@@ -432,19 +455,13 @@
                     break;
                 }
                 case 'delete':
-                    confirmChange('Eliminar roadmap','Se quitará «'+p.name+'» con sus actividades y tareas simuladas de esta pestaña.'+
-                        (on?' La ficha quedará sin roadmap activo.':''),'Eliminar',()=>{
-                        data.plans=data.plans.filter(other=>other!==p);
-                        if(on)data.featured=null;
-                        save();
-                        list();
-                    },true);
+                    confirmRemovePlan(p);
                     break;
             }
         });
 
         panel.showModal();
-        if (find(directId)) gantt(find(directId));
+        if (find(directId)) gantt(find(directId),itemId);
         else list();
     }
 

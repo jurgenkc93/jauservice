@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{{ asset('css/jobs.css') }}">
     <link rel="stylesheet" href="{{ asset('css/marketing.css') }}">
     <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
-    <script src="{{ asset('js/marketing.js') }}" defer></script>
+    <script src="{{ asset('js/marketing.js') }}?v=dismiss-1" defer></script>
     @stack('creative')
 </head>
 <body data-revision="{{ $brand->revision ?? '' }}">

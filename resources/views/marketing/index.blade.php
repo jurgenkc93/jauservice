@@ -50,7 +50,7 @@
         @endif
     </div>
     @if($available->isNotEmpty())
-        <dialog id="creation" aria-labelledby="new-title">
+        <dialog id="creation" closedby="any" aria-labelledby="new-title">
             <form action="{{ route('marketing.store') }}" method="post" class="stack box" data-save>
                 <div class="bar"><h2 id="new-title">Nueva marca</h2><button type="button" id="close-dialog" aria-label="Cerrar">×</button></div>
                 <label>Negocio existente

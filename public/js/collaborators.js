@@ -48,6 +48,7 @@
         candidate=null;document.querySelector('#collab-dialog')?.remove();
         const d=document.createElement('dialog');d.id='collab-dialog';d.className='task-dialog';d.dataset.collabBusiness=String(id);
         d.innerHTML=`<div class="task-dialog-head"><div><span class="eyebrow">ACCESO DIRECTO AL PROYECTO</span><h2>Invitar colaborador</h2></div><button data-collab-close aria-label="Cerrar">×</button></div><p class="collab-dialog-copy"><strong>${esc(p.name)}</strong><br>Busca una cuenta por su correo completo. Tendrá acceso inmediato a este negocio o trabajo, sin aprobación ni envío de correo.</p><form id="collab-lookup-form"><label class="collab-directory-search">Correo electrónico<input type="email" name="email" required maxlength="254" autocomplete="off"></label><button class="btn button secondary" type="submit">Buscar cuenta</button></form><div id="collab-candidate" class="collab-directory"></div><p id="collab-form-error" role="alert"></p><p class="task-form-note">Su rol se conserva. El permiso no se extiende a otros proyectos ni a la familia.</p>`;
+        d.setAttribute('closedby','any');
         document.body.append(d);d.showModal();
     }
     document.addEventListener('submit',async ev=>{

@@ -202,6 +202,11 @@
                     json.token = null;
                     window.addEventListener('pagehide', clear, {once:true});
                     $('button', dialog).onclick = () => dialog.close();
+                    dialog.oncancel = event => {
+                        if (!window.confirm('La credencial solo se muestra una vez. ¿Ya la guardaste y quieres cerrar?')) {
+                            event.preventDefault();
+                        }
+                    };
                     dialog.onclose = () => { clear(); location.replace(json.url); };
                     dialog.showModal();
                     value.select();

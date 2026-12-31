@@ -1,5 +1,5 @@
 <script type="application/json" id="editor-data">{!! Illuminate\Support\Js::encode(compact('families', 'revision')) !!}</script>
-<dialog id="catalog-editor" aria-labelledby="edit-title" data-url="{{ route('catalog.index') }}">
+<dialog id="catalog-editor" closedby="any" aria-labelledby="edit-title" data-url="{{ route('catalog.index') }}">
     <form id="edit-form">
         <div class="editor-top">
             <div>
