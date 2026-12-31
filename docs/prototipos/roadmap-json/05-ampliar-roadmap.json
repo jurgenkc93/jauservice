@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "modo": "cambios",
+  "destino": "Lanzamiento editorial",
+  "agregar": {
+    "hitos": [
+      {
+        "id": "h2",
+        "nombre": "Entrega de resultados",
+        "fecha": "2027-02-12",
+        "area": "Marketing"
+      }
+    ],
+    "actividades": [
+      {
+        "id": "a3",
+        "nombre": "Evaluar resultados",
+        "inicio": "2027-02-01",
+        "fin": "2027-02-11",
+        "pilar": "Comunicación",
+        "area": "Marketing",
+        "responsable": "Análisis",
+        "hito": "h2"
+      }
+    ],
+    "tareas": [
+      {
+        "id": "t4",
+        "nombre": "Preparar informe",
+        "actividades": [
+          "a3"
+        ]
+      }
+    ]
+  },
+  "editar": {
+    "roadmap": {
+      "fin": "2027-02-14"
+    },
+    "actividades": [
+      {
+        "id": "a2",
+        "responsable": "Dirección"
+      }
+    ]
+  }
+}

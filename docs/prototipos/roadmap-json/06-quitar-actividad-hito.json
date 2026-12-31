@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "modo": "cambios",
+  "destino": "Lanzamiento editorial",
+  "quitar": {
+    "actividades": [
+      "a3"
+    ],
+    "hitos": [
+      "h2"
+    ]
+  }
+}

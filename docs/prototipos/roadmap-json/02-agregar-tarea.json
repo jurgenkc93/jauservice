@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "modo": "cambios",
+  "destino": "Lanzamiento editorial",
+  "agregar": {
+    "tareas": [
+      {
+        "id": "t3",
+        "nombre": "Verificar contraste de las imágenes",
+        "actividades": [
+          "a1"
+        ],
+        "prioridad": "Alta"
+      }
+    ]
+  }
+}

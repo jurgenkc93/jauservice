@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "modo": "cambios",
+  "destino": "Lanzamiento editorial",
+  "editar": {
+    "tareas": [
+      {
+        "id": "t3",
+        "nombre": "Verificar contraste en móvil y escritorio",
+        "estado": "Terminada",
+        "avance": 100
+      }
+    ]
+  }
+}

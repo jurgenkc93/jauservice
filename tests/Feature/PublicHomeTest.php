@@ -38,10 +38,10 @@ class PublicHomeTest extends TestCase
         try {
             $this->assertTrue($this->app->environment('production'));
             $this->get('/login')->assertOk()->assertDontSee('js/business-roadmaps.js')
-                ->assertDontSee('js/roadmap-planner.js');
+                ->assertDontSee('js/roadmap-planner.js')->assertDontSee('js/roadmap-json.js');
             $this->actingAs($user)->get('/inicio')->assertOk()
                 ->assertSee('css/business-roadmaps.css')
-                ->assertSeeInOrder(['js/roadmap-planner.js', 'js/business-roadmaps.js', 'js/business-sales.js']);
+                ->assertSeeInOrder(['js/roadmap-planner.js', 'js/roadmap-json.js', 'js/business-roadmaps.js', 'js/business-sales.js']);
         } finally {
             $this->app->detectEnvironment(fn () => 'testing');
         }

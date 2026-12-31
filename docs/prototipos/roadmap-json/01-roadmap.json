@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "modo": "crear",
+  "roadmap": {
+    "nombre": "Lanzamiento editorial",
+    "inicio": "2027-01-04",
+    "fin": "2027-01-31"
+  },
+  "hitos": [
+    {
+      "id": "h1",
+      "nombre": "Aprobación de la campaña",
+      "fecha": "2027-01-22",
+      "pilar": "Comunicación",
+      "area": "Marketing",
+      "responsable": "Dirección"
+    }
+  ],
+  "actividades": [
+    {
+      "id": "a1",
+      "nombre": "Diseñar las piezas",
+      "inicio": "2027-01-04",
+      "fin": "2027-01-14",
+      "pilar": "Comunicación",
+      "area": "Diseño",
+      "responsable": "Equipo creativo",
+      "hito": "h1"
+    },
+    {
+      "id": "a2",
+      "nombre": "Revisar la campaña",
+      "inicio": "2027-01-15",
+      "fin": "2027-01-21",
+      "pilar": "Comunicación",
+      "area": "Marketing",
+      "responsable": "Coordinación",
+      "hito": "h1"
+    }
+  ],
+  "tareas": [
+    {
+      "id": "t1",
+      "nombre": "Seleccionar fotografías",
+      "actividades": [
+        "a1"
+      ],
+      "inicio": "2027-01-04",
+      "fin": "2027-01-07",
+      "prioridad": "Alta",
+      "estado": "En curso",
+      "avance": 50,
+      "etiqueta": "Diseño"
+    },
+    {
+      "id": "t2",
+      "nombre": "Revisar textos",
+      "actividades": [
+        "a2"
+      ]
+    }
+  ]
+}

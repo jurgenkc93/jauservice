@@ -17,6 +17,12 @@ En la aplicación local, con sesión iniciada, abre **Negocios y trabajos → Ve
 
 El acceso a Roadmaps está disponible en todos los entornos para usuarios con sesión y acceso al negocio. La vista sigue siendo un prototipo. Usa almacenamiento temporal del navegador por pestaña, cuenta, espacio y negocio. Recargar conserva los cambios de la pestaña si el navegador admite `sessionStorage`. Estos planes no se comparten con colaboradores ni se sincronizan. Los datos de ejemplo del HTML independiente no se incorporan a la ficha. Ambos recorridos utilizan el mismo componente de Gantt. La prueba `node tests/business-roadmaps.cjs` utiliza una ficha simulada con los scripts del espacio de trabajo, sin abrir una conexión a la base.
 
+## JSON y ayuda de IA
+
+En **Roadmaps → Importar JSON · IA** se crea un plan nuevo. Para modificar el seleccionado, abre **JSON e IA** desde su tarjeta o su Gantt. Admite archivos JSON y TXT, texto pegado y bloques de código de ChatGPT. La vista previa valida los cambios antes de aplicarlos. Desde **Ver y exportar** se descarga una copia para conservar fuera de la pestaña.
+
+[Guía de importación y siete ejemplos](roadmap-json/README.md) · [Vista previa de cambios](roadmap-json/revision.png) · [Preparar instrucciones para IA](roadmap-json/asistente.png)
+
 ## Cómo probar el ejemplo independiente
 
 1. Abre el menú junto al título **Roadmap de producto**. Elige **Nuevo roadmap** para comenzar en blanco o conserva el ejemplo. Define el periodo y el negocio o trabajo.

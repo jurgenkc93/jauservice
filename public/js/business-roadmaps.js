@@ -141,13 +141,191 @@
                     <p>${date(p.start)} – ${date(p.end)}</p>
                     <div class="rm-split"><span>${s.activities} ${s.activities===1?'actividad':'actividades'} · Hitos ${s.finished}/${s.milestones} · ${s.tasks} ${s.tasks===1?'tarea':'tareas'}</span>
                     <b>${s.progress}%</b></div><progress max="100" value="${s.progress}" aria-label="Avance"></progress>
-                    <div class="rm-row">${btn('Abrir Gantt','gantt',p.id,'main')}${btn('Editar','edit',p.id)}
+                    <div class="rm-row">${btn('Abrir Gantt','gantt',p.id,'main')}${btn('Editar','edit',p.id)}${btn('JSON e IA','json',p.id)}
                     ${btn(on?'Desactivar':'Activar','toggle',p.id)}${btn('Eliminar','delete',p.id,'danger')}</div>
                 </article>`;
             }).join('');
             page(`<div class="rm-main"><div class="rm-split"><div><h3>Planes del negocio</h3>
-                <p>Solo el roadmap activo aparece en la vista general.</p></div>${btn('＋ Nuevo roadmap','new','','main')}</div>
+                <p>Solo el roadmap activo aparece en la vista general.</p></div><div class="rm-row">${btn('Importar JSON · IA','json')}${btn('＋ Nuevo roadmap','new','','main')}</div></div>
                 ${cards || '<div class="rm-empty"><h3>Aún no hay roadmaps</h3><p>Crea un plan para organizar actividades, fechas e hitos.</p></div>'}</div>`);
+        }
+
+        function jsonPanel(p) {
+            const json = window.JauRoadmapJSON;
+            const pretty = value => JSON.stringify(value,null,2);
+            const full = p ? json.snapshot(p) : null;
+            const source = JSON.stringify(p);
+            const sample = json.example(p);
+            const examples = p ? {Agregar:sample} : {'Plan completo':sample};
+            if (p) {
+                const type = ['tareas','actividades','hitos'].find(k=>full[k].length);
+                if (type) {
+                    const {id,nombre} = full[type][0];
+                    const edit = {version:1,modo:'cambios',destino:p.name};
+                    examples.Editar={...edit,editar:{[type]:[{id,nombre:nombre.slice(0,67)+' revisado'}]}};
+                    examples.Quitar={...edit,quitar:{[type]:[id]}};
+                }
+            }
+            page(`<div class="rm-main rm-io">
+                <h3>${p?'JSON de «'+esc(p.name)+'»':'Importar un roadmap nuevo'}</h3>
+                <p>${p?'Aplica cambios sobre este plan. Los campos omitidos se conservan.':'El plan se creará inactivo en este negocio. Para cambiar un plan existente, abre JSON e IA en su tarjeta.'}</p>
+                <div class="rm-row rm-tabs">
+                    ${btn('Importar JSON','input')}${btn('Ayuda con IA','ai')}${p?btn('Ver y exportar','export'):''}
+                </div>
+                <section data-pane="input">
+                    <div class="rm-row rm-files">
+                        <label class="rm-btn">Cargar archivo<input aria-label="Cargar archivo JSON o TXT" type="file" accept=".json,.txt,application/json,text/plain" data-file></label>
+                        <span>JSON o TXT · Máximo 1 MB</span>
+                    </div>
+                    <label>Texto JSON<textarea rows="10" data-source spellcheck="false" placeholder="Pega el JSON aquí o usa un ejemplo"></textarea></label>
+                    <div class="rm-row"><span>Ejemplos</span>${Object.keys(examples).map((k,n)=>btn(k,'sample',n)).join('')}</div>
+                    <p class="rm-error" data-error role="alert"></p>
+                    <div class="rm-row">${btn('Revisar cambios','preview','','main')}${btn('Cancelar','list')}</div>
+                </section>
+                <section data-pane="ai" hidden>
+                    <p>Describe tu objetivo, revisa las instrucciones y cópialas a ChatGPT o a tu asistente. Pega su respuesta en Importar JSON. Esta herramienta no envía datos a una IA.</p>
+                    <label>¿Qué necesitas planificar?<textarea data-request rows="3" maxlength="2500" placeholder="${p?'Agrega dos tareas a la primera actividad y conserva las fechas.':'Planifica un lanzamiento de seis semanas a partir del 5 de abril de 2027.'}"></textarea></label>
+                    ${p?'<label class="rm-check"><input type="checkbox" data-include> Incluir el plan actual y sus identificadores</label><p>Puede contener nombres, responsables y tareas. Revisa el texto antes de compartirlo.</p>':''}
+                    <label>Instrucciones para IA<textarea data-prompt readonly rows="8"></textarea></label>
+                    <div class="rm-row">${btn('Copiar instrucciones','copy','','main')}${btn('Pegar respuesta','input')}</div>
+                </section>
+                ${p?`<section data-pane="export" hidden><p>Descarga el plan para conservarlo al cerrar la pestaña o consulta sus identificadores para pedir cambios. Usa Importar JSON en el listado para restaurarlo como un plan nuevo.</p>
+                    <label>Roadmap completo<textarea data-export readonly rows="12"></textarea></label>
+                    <div class="rm-row">${btn('Descargar JSON','download','','main')}${btn('Copiar JSON','copy')}</div></section>`:''}
+                <section data-pane="review" hidden></section>
+                <p data-result role="status"></p>
+            </div>`, 'json');
+
+            const root=panel.querySelector('.rm-io');
+            const get=selector=>root.querySelector(selector);
+            const sourceField=get('[data-source]');
+            const feedback=get('[data-result]');
+            const error=get('[data-error]');
+            const review=get('[data-pane=review]');
+            const request=get('[data-request]');
+            const include=get('[data-include]');
+            let pending=null;
+            let upload=0;
+            const writePrompt=()=>{
+                get('[data-prompt]').value=json.prompt(request.value,p,!!include?.checked);
+            };
+            request.oninput=writePrompt;
+            if(include)include.onchange=writePrompt;
+            writePrompt();
+            if(p)get('[data-export]').value=pretty(full);
+            function tab(name) {
+                feedback.textContent='';
+                for(const node of root.querySelectorAll('[data-pane]')) node.hidden=node.dataset.pane!==name;
+                for(const node of root.querySelectorAll('.rm-tabs button')) node.setAttribute('aria-pressed',String(node.dataset.rm===name));
+                panel.scrollTop=0;
+                if(name!=='review')pending=null;
+                if(name==='input')sourceField.focus({preventScroll:true});
+            }
+            function loadSource(text) {
+                if(sourceField.value.trim() && sourceField.value!==text && !window.confirm('¿Sustituir el texto actual del editor?'))return;
+                sourceField.value=text;
+                error.textContent='';
+                sourceField.focus();
+            }
+            get('[data-file]').onchange=async event=>{
+                const file=event.target.files[0];
+                event.target.value='';
+                if(!file)return;
+                const current=++upload;
+                if(file.size>json.MAX_BYTES){error.textContent='El archivo supera 1 MB.';return}
+                try {
+                    const contents=await file.text();
+                    if(current===upload&&root.isConnected)loadSource(contents);
+                } catch {error.textContent='No se pudo leer el archivo. Usa texto UTF-8.'}
+            };
+            sourceField.oninput=()=>{upload++;error.textContent=''};
+            const showValue=v=>esc(Array.isArray(v)?v.join(', ')||'Sin vínculos':v===true?'Sí':v===false?'No':v??'Sin asignar');
+            function previewJSON() {
+                upload++;
+                error.textContent='';
+                const proposal=json.prepare(sourceField.value,p);
+                const {changes,warnings,plan}=proposal;
+                if(plan&&data.plans.some(other=>other!==p&&other.name.toLowerCase()===plan.name.toLowerCase())){
+                    throw new Error('Ya hay un roadmap con ese nombre. Dale otro nombre o abre el original y usa el modo cambios.');
+                }
+                const destructive=changes.some(c=>c.operation==='Quitar');
+                const labels={hitos:'Hito',actividades:'Actividad',tareas:'Tarea',roadmap:'Roadmap'};
+                const rows=changes.map(c=>{
+                    const values=c.keys.map(k=>{
+                        const from=c.oldRow?showValue(c.oldRow[k]):'';
+                        const to=c.newRow?showValue(c.newRow[k]):'';
+                        return '<div><b>'+esc(k)+'</b> · '+(c.operation==='Editar'?from+' → '+to:from||to)+'</div>';
+                    }).join('');
+                    return `<details ${changes.length<=6?'open':''}><summary><b>${c.operation}</b> · ${labels[c.type]} ${esc(c.id)} · ${esc(c.name)}</summary>${values}</details>`;
+                }).join('');
+                const counts=['Agregar','Editar','Quitar'].map(k=>k+' '+changes.filter(c=>c.operation===k).length).join(' · ');
+                const s=plan&&stats(plan);
+                review.innerHTML=`<h3>${esc(plan?.name??p.name)}</h3>
+                    <p>${counts}</p>
+                    ${plan?`<p>Resultado · ${s.progress}% de avance · ${s.tasks} tareas vinculadas · ${s.finished}/${s.milestones} hitos</p>`:''}
+                    ${warnings.length?`<div class="rm-warnings">${warnings.map(w=>'<div>'+esc(w)+'</div>').join('')}</div>`:''}
+                    ${rows}
+                    ${destructive?'<label class="rm-check"><input type="checkbox" data-confirm> Confirmo que quiero quitar los elementos indicados.</label>':''}
+                    <div class="rm-row">${btn(!plan?'Eliminar roadmap':p?'Aplicar cambios':'Crear roadmap','apply','',!plan?'danger':'main')}${btn('Volver al JSON','input')}</div>`;
+                pending=proposal;
+                if(destructive){
+                    const confirm=get('[data-confirm]'),apply=get('[data-rm=apply]');
+                    apply.disabled=true;
+                    confirm.onchange=()=>{apply.disabled=!confirm.checked};
+                }
+                tab('review');
+            }
+            root.addEventListener('click', async event=>{
+                const button=event.target.closest('button[data-rm]');
+                if(!button)return;
+                const action=button.dataset.rm;
+                if(action==='list')return;
+                event.stopPropagation();
+                switch(action){
+                    case 'input':case 'ai':case 'export':tab(action);break;
+                    case 'sample':upload++;loadSource(pretty(Object.values(examples)[Number(button.dataset.id)]));break;
+                    case 'copy':{
+                        const field=button.closest('section').querySelector('textarea[readonly]');
+                        try{
+                            await navigator.clipboard.writeText(field.value);
+                            feedback.textContent='Texto copiado.';
+                        }catch{
+                            field.focus();field.select();
+                            feedback.textContent='Seleccioné el texto. Usa la opción Copiar del navegador.';
+                        }
+                        break;
+                    }
+                    case 'download':{
+                        const a=document.createElement('a');
+                        a.href=URL.createObjectURL(new Blob([pretty(full)],{type:'application/json'}));
+                        a.download='roadmap-'+p.id+'.json';
+                        a.click();
+                        setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+                        break;
+                    }
+                    case 'preview':
+                        try{previewJSON()}catch(e){error.textContent=e.message}
+                        break;
+                    case 'apply':{
+                        if(!pending||review.hidden||get('[data-confirm]')?.checked===false)return;
+                        if(p&&(find(p.id)!==p||JSON.stringify(p)!==source)){
+                            feedback.textContent='El plan cambió. Vuelve a abrirlo y revisa el JSON.';
+                            return;
+                        }
+                        const {plan}=pending;
+                        pending=null;
+                        if(!plan){
+                            data.plans=data.plans.filter(other=>other!==p);
+                            if(data.featured===p.id)data.featured=null;
+                        }else if(p)Object.assign(p,plan);
+                        else data.plans.push({...plan,id:Math.max(0,...data.plans.map(x=>x.id))+1});
+                        save();
+                        list();
+                        break;
+                    }
+                }
+            });
+            tab('input');
         }
 
         function editor(p) {
@@ -176,6 +354,7 @@
                 const featured = values.has('featured');
                 const error = msg => panel.querySelector('.rm-error').textContent = msg;
                 if (!name) return error('Escribe el nombre del roadmap.');
+                if (data.plans.some(other=>other!==p && other.name.toLowerCase()===name.toLowerCase()))return error('Ya existe un roadmap con ese nombre en este negocio.');
                 if (end<start) return error('La fecha final debe ser igual o posterior al inicio.');
                 if (p?.items.some(i=>i.start<start||i.end>end)) return error('Incluye las fechas de todas las actividades e hitos.');
                 const apply = () => {
@@ -218,6 +397,7 @@
         function gantt(p) {
             page('<div class="rm-canvas"></div>','planner');
             const host = panel.querySelector('.rm-canvas');
+            panel.querySelector('.rm-head .rm-row').insertAdjacentHTML('beforeend',btn('JSON e IA','json',p.id));
             let previous = JSON.stringify(p);
             window.JauRoadmapPlanner(host,{
                 plan:p,
@@ -241,6 +421,7 @@
                 case 'exit': panel.close(); break;
                 case 'list': list(); break;
                 case 'new': editor(); break;
+                case 'json': jsonPanel(p); break;
                 case 'edit': editor(p); break;
                 case 'gantt': gantt(p); break;
                 case 'toggle': {

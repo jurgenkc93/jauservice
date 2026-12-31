@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "modo": "cambios",
+  "destino": "Lanzamiento editorial",
+  "quitar": {
+    "tareas": [
+      "t3"
+    ]
+  }
+}
