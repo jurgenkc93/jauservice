@@ -49,8 +49,8 @@
     }
 
     function access(b) {
-        return `<button type="button" class="btn button secondary" data-roadmaps="${b.id}">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18M7 6h9m-5 5h10M7 16h6"/></svg> Roadmaps</button>`;
+        return `<a class="btn button secondary" href="${window.JauBusiness.businessesUrl}/${b.id}/roadmaps" data-roadmaps="${b.id}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18M7 6h9m-5 5h10M7 16h6"/></svg> Roadmaps</a>`;
     }
 
     function preview(b, plan) {
@@ -95,23 +95,15 @@
         return `<div data-roadmap-overview="${b.id}">${summary(b)}</div>`;
     }
 
-    function open(b, directId, itemId) {
+    function mount(host, b, directId, itemId) {
         const store = state(b);
         const {data} = store;
         const find = id => data.plans.find(p => p.id === Number(id));
-        const panel = document.createElement('dialog');
+        const panel = document.createElement('section');
         panel.id = 'roadmaps-window';
-        panel.setAttribute('closedby','any');
-        panel.addEventListener('cancel',event=>{
-            if (event.target!==panel || event.defaultPrevented) return;
-            if (panel.matches('.rm-edit, .rm-json')) {
-                event.preventDefault();
-                list();
-            }
-        });
         panel.setAttribute('aria-label','Roadmaps de '+b.name);
-        document.body.append(panel);
-        panel.addEventListener('close', () => panel.remove(), {once:true});
+        host.replaceChildren(panel);
+        let selectedId = Number(directId) || data.featured || data.plans[0]?.id;
         const btn = (label, action, id='', cls='') => `<button type="button" class="rm-btn ${cls}" data-rm="${action}" data-id="${id}">${label}</button>`;
         const warning = () => store.temporary
             ? 'Almacenamiento de pestaña no disponible. Los cambios se perderán al recargar.'
@@ -124,38 +116,39 @@
             } catch { store.temporary = true; }
             const output = document.querySelector('[data-roadmap-overview="'+b.id+'"]');
             if (output) output.innerHTML = summary(b);
+            renderSidebar();
             const note = panel.querySelector('.rm-note');
             if (note) note.textContent = warning();
         }
 
-        function page(content, mode='list') {
-            panel.className = 'rm-'+mode;
-            panel.innerHTML = `<div class="rm-head">
-                <div class="rm-row">${mode==='list' ? '' : btn('← Roadmaps','list')}
-                <div class="rm-project"><span>${esc(b.name)}</span><h2>${mode==='planner'?'Planeación':'Roadmaps'}</h2></div></div>
-                ${btn('Volver al negocio','exit')}
-            </div>${content}<div class="rm-note" role="status">${warning()}</div>`;
-            panel.scrollTop = 0;
-            panel.querySelector('button').focus({preventScroll:true});
+        panel.className = 'rm-page';
+        panel.innerHTML = `<div class="rm-head"><div class="rm-project"><span>${esc(b.name)}</span><h2>Roadmaps</h2></div>
+            <div class="rm-row">${btn('Crear roadmap','new','','main')}${btn('Importar JSON · IA','json')}${btn('Volver al negocio','exit')}</div></div>
+            <div class="rm-layout"><aside class="rm-sidebar" aria-label="Roadmaps del negocio"><h3>Todos los roadmaps</h3><div class="rm-plan-list"></div></aside>
+            <div class="rm-content" aria-live="polite"></div></div><div class="rm-note" role="status">${warning()}</div>`;
+        const content = panel.querySelector('.rm-content');
+
+        function renderSidebar() {
+            const plans = data.plans.slice().sort((x,y) => Number(y.id===data.featured)-Number(x.id===data.featured));
+            panel.querySelector('.rm-plan-list').innerHTML = plans.map(p => {
+                const s = stats(p);
+                return `<button type="button" class="rm-plan-choice" data-rm="gantt" data-id="${p.id}" aria-current="${p.id===selectedId}">
+                    <strong>${esc(p.name)}</strong><span>${p.id===data.featured?'Activo':'Inactivo'} · ${s.progress}%</span>
+                    <small>${s.activities} actividades · ${s.milestones} hitos</small></button>`;
+            }).join('') || '<p>No hay roadmaps todavía.</p>';
+        }
+
+        function page(body, mode='planner') {
+            panel.className = 'rm-page rm-'+mode;
+            content.innerHTML = (mode==='edit'||mode==='json' ? '<div class="rm-section-back">'+btn('← Volver al seleccionado','list')+'</div>' : '') + body;
         }
 
         function list() {
-            const plans = data.plans.slice().sort((x,y) => Number(y.id===data.featured)-Number(x.id===data.featured));
-            const cards = plans.map(p => {
-                const on = p.id === data.featured;
-                const s = stats(p);
-                return `<article class="rm-plan ${on?'is-active':''}">
-                    <div class="rm-split"><h3>${esc(p.name)}</h3><span class="rm-badge">${on?'Activo':'Inactivo'}</span></div>
-                    <p>${date(p.start)} – ${date(p.end)}</p>
-                    <div class="rm-split"><span>${s.activities} ${s.activities===1?'actividad':'actividades'} · Hitos ${s.finished}/${s.milestones} · ${s.tasks} ${s.tasks===1?'tarea':'tareas'}</span>
-                    <b>${s.progress}%</b></div><progress max="100" value="${s.progress}" aria-label="Avance"></progress>
-                    <div class="rm-row">${btn('Abrir Gantt','gantt',p.id,'main')}${btn('Editar','edit',p.id)}${btn('JSON e IA','json',p.id)}
-                    ${btn(on?'Desactivar':'Activar','toggle',p.id)}${btn('Eliminar roadmap','delete',p.id,'danger')}</div>
-                </article>`;
-            }).join('');
-            page(`<div class="rm-main"><div class="rm-split"><div><h3>Planes del negocio</h3>
-                <p>Solo el roadmap activo aparece en la vista general.</p></div><div class="rm-row">${btn('Importar JSON · IA','json')}${btn('＋ Nuevo roadmap','new','','main')}</div></div>
-                ${cards || '<div class="rm-empty"><h3>Aún no hay roadmaps</h3><p>Crea un plan para organizar actividades, fechas e hitos.</p></div>'}</div>`);
+            const selected = find(selectedId) || find(data.featured) || data.plans[0];
+            if (selected) return gantt(selected);
+            selectedId = null;
+            page('<div class="rm-empty"><h3>Aún no hay roadmaps</h3><p>Crea un plan para organizar actividades, fechas e hitos.</p>'+btn('Crear roadmap','new','','main')+'</div>');
+            renderSidebar();
         }
 
         function jsonPanel(p) {
@@ -324,7 +317,11 @@
                         pending=null;
                         if(!plan) return removePlan(p);
                         if(p)Object.assign(p,plan);
-                        else data.plans.push({...plan,id:Math.max(0,...data.plans.map(x=>x.id))+1});
+                        else {
+                            const imported = {...plan,id:Math.max(0,...data.plans.map(x=>x.id))+1};
+                            data.plans.push(imported);
+                            selectedId = imported.id;
+                        }
                         save();
                         list();
                         break;
@@ -340,14 +337,13 @@
             const current = find(data.featured);
             const on = !!p && p===current;
             page(`<form class="rm-main">
-                <h3>${p?'Editar':'Nuevo'} roadmap</h3>
+                <div class="rm-split"><h3>${p?'Editar':'Nuevo'} roadmap</h3><div class="rm-row"><button class="rm-btn main" type="submit">${p?'Guardar cambios':'Crear roadmap'}</button>${btn('Cancelar','list')}</div></div>
                 <label>Nombre del roadmap<input type="text" name="title" maxlength="75" required value="${esc(p?.name)}" placeholder="Ej. Lanzamiento del trimestre"></label>
                 <div class="rm-dates"><label>Inicio<input type="date" required name="start" value="${iso(p?.start??today)}" min="1900-01-01" max="9999-12-31"></label>
                 <label>Fin<input type="date" required name="end" value="${iso(p?.end??today+89)}" min="1900-01-01" max="9999-12-31"></label></div>
                 <label class="rm-check"><input type="checkbox" name="featured" ${on?'checked':''}> Activar y mostrar en la vista general</label>
                 <p>${current&&!on?'Si lo activas, se desactivará «'+esc(current.name)+'».':'Puedes cambiar el estado más adelante.'}</p>
                 <p class="rm-error" role="alert"></p>
-                <div class="rm-row"><button class="rm-btn main" type="submit">${p?'Guardar cambios':'Crear roadmap'}</button>${btn('Cancelar','list')}</div>
             </form>`,'edit');
             const form=panel.querySelector('form');
             form.elements.title.focus();
@@ -369,6 +365,7 @@
                     if (!p) data.plans.push(target);
                     if (featured) data.featured = target.id;
                     else if (on) data.featured = null;
+                    selectedId = target.id;
                     save();
                     list();
                 };
@@ -417,9 +414,16 @@
         }
 
         function gantt(p, selectedItem) {
-            page('<div class="rm-canvas"></div>','planner');
-            const host = panel.querySelector('.rm-canvas');
-            panel.querySelector('.rm-head .rm-row').insertAdjacentHTML('beforeend',btn('JSON e IA','json',p.id));
+            selectedId = p.id;
+            const url = new URL(location.href);
+            url.searchParams.set('roadmap', p.id);
+            url.searchParams.delete('item');
+            history.replaceState({},'',url);
+            // Keep the page and sidebar mounted; only replace the selected plan content.
+            page(`<div class="rm-selected-actions"><span class="rm-badge">${p.id===data.featured?'Roadmap activo':'Roadmap inactivo'}</span>
+                <div class="rm-row">${btn('Editar roadmap','edit',p.id)}${btn('JSON e IA','json',p.id)}${btn(p.id===data.featured?'Desactivar':'Activar','toggle',p.id)}</div></div><div class="rm-canvas"></div>`,'planner');
+            panel.querySelectorAll('.rm-plan-choice').forEach(button=>button.setAttribute('aria-current',String(Number(button.dataset.id)===selectedId)));
+            const host = content.querySelector('.rm-canvas');
             let previous = JSON.stringify(p);
             window.JauRoadmapPlanner(host,{
                 plan:p,
@@ -441,12 +445,12 @@
             const p=find(target.dataset.id);
             const on=p && p.id===data.featured;
             switch(target.dataset.rm) {
-                case 'exit': panel.close(); break;
+                case 'exit': window.JauBusiness.open(b.id); break;
                 case 'list': list(); break;
                 case 'new': editor(); break;
                 case 'json': jsonPanel(p); break;
                 case 'edit': editor(p); break;
-                case 'gantt': gantt(p); break;
+                case 'gantt': if(p)gantt(p); break;
                 case 'toggle': {
                     const current=find(data.featured);
                     const set=()=>{ data.featured=on?null:p.id; save(); list(); };
@@ -460,16 +464,30 @@
             }
         });
 
-        panel.showModal();
+        renderSidebar();
         if (find(directId)) gantt(find(directId),itemId);
         else list();
     }
 
     document.addEventListener('click', event => {
         const target = event.target.closest('[data-roadmaps]');
-        if (!target || document.getElementById('roadmaps-window')) return;
+        if (!target || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         const b = window.JauBusiness.getState().businesses.find(p => p.id === Number(target.dataset.roadmaps));
-        if (b) open(b,target.dataset.gantt,target.dataset.item);
+        if (b) { event.preventDefault(); window.JauBusiness.openRoadmaps(b.id,target.dataset.gantt,target.dataset.item); }
     });
-    window.JauRoadmaps = {access,overview};
+    window.JauRoadmaps = {access,overview,mount,
+        render(businessId) {
+            const b = window.JauBusiness.getState().businesses.find(p=>p.id===Number(businessId));
+            if(!b)return '<section class="card empty"><h1>Negocio no encontrado</h1></section>';
+            return '<div data-roadmaps-page></div>';
+        },
+        start(businessId) {
+            const b = window.JauBusiness.getState().businesses.find(p=>p.id===Number(businessId));
+            const host = document.querySelector('[data-roadmaps-page]');
+            if(b&&host) {
+                const query = new URLSearchParams(location.search);
+                mount(host,b,query.get('roadmap'),query.get('item'));
+            }
+        }
+    };
 })();

@@ -187,6 +187,7 @@ foreach (['/inicio', '/familia', '/negocios', '/movimientos', '/tareas', '/colab
 }
 Route::get('/familia/{person}', $workspace)->whereNumber('person')->middleware(['auth','family']);
 Route::get('/negocios/{business}', $workspace)->whereNumber('business')->middleware(['auth','finance']);
+Route::get('/negocios/{business}/roadmaps', $workspace)->whereNumber('business')->middleware(['auth','finance']);
 Route::get('/invitaciones/{token}', $workspace)->where('token','[A-Za-z0-9]{64}');
 Route::post('/api/register',[FamilyCollaborationController::class,'register'])->middleware('throttle:10,1,account-register');
 Route::post('/api/login',[FamilyCollaborationController::class,'login'])->middleware('throttle:login');

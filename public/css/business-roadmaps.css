@@ -126,3 +126,43 @@ body:has(#roadmaps-window[open]) { overflow:hidden }
     #roadmaps-window .rm-tabs { gap:5px }
     #roadmaps-window .rm-io textarea { font-size:14px }
 }
+
+/* Independent roadmap page: the selected plan and its administration share one view. */
+body:has(#roadmaps-window.rm-page) { overflow:auto }
+#roadmaps-window.rm-page {
+    display:block; position:relative; inset:auto; width:100%; height:auto; max-width:none; max-height:none;
+    margin:0; overflow:visible; border:1px solid #dce5e1; border-radius:14px; box-shadow:none; background:#fff;
+}
+#roadmaps-window.rm-page .rm-head { position:static; border-radius:14px 14px 0 0 }
+#roadmaps-window.rm-page .rm-project { display:block; max-width:none; min-width:0 }
+#roadmaps-window .rm-layout { display:grid; grid-template-columns:230px minmax(0,1fr); align-items:start }
+#roadmaps-window .rm-sidebar { padding:20px 14px; border-right:1px solid #e3eae8; min-width:0 }
+#roadmaps-window .rm-sidebar h3 { margin:0 0 14px; font-size:14px }
+#roadmaps-window .rm-plan-list { display:grid; gap:9px }
+#roadmaps-window .rm-plan-choice {
+    display:grid; gap:5px; width:100%; min-width:0; text-align:left; padding:12px; border:1px solid #dce5e1;
+    border-radius:9px; background:#fff; color:#315c54; cursor:pointer; font:inherit; overflow-wrap:anywhere;
+}
+#roadmaps-window .rm-plan-choice strong { font-size:14px }
+#roadmaps-window .rm-plan-choice span,#roadmaps-window .rm-plan-choice small { color:#617480; font-size:12px }
+#roadmaps-window .rm-plan-choice[aria-current="true"] { border-color:#206551; background:#eaf6ef; box-shadow:inset 3px 0 #206551 }
+#roadmaps-window .rm-plan-choice:hover { background:#f0f7f3 }
+#roadmaps-window .rm-content { min-width:0; overflow:hidden }
+#roadmaps-window .rm-selected-actions { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:16px 20px 0 }
+#roadmaps-window .rm-section-back { padding:20px 26px 0 }
+#roadmaps-window.rm-page .rm-canvas { display:block; min-width:0 }
+#roadmaps-window.rm-page.rm-edit .rm-content>.rm-main { max-width:680px }
+#roadmaps-window.rm-page .rm-note { border-radius:0 0 14px 14px }
+#roadmaps-window button:focus-visible { outline:3px solid #3495c8; outline-offset:2px }
+@media(max-width:1000px) {
+    #roadmaps-window .rm-layout { grid-template-columns:190px minmax(0,1fr) }
+}
+@media(max-width:750px) {
+    #roadmaps-window .rm-layout { grid-template-columns:minmax(0,1fr) }
+    #roadmaps-window .rm-sidebar { border-right:0; border-bottom:1px solid #e3eae8; padding:14px }
+    #roadmaps-window .rm-plan-list { display:flex; overflow-x:auto; padding:3px 3px 8px; scroll-snap-type:x proximity }
+    #roadmaps-window .rm-plan-choice { flex:0 0 190px; scroll-snap-align:start }
+    #roadmaps-window .rm-selected-actions { padding:14px 14px 0 }
+    #roadmaps-window.rm-page .rm-head { padding:14px; gap:14px }
+    #roadmaps-window.rm-page .rm-head .rm-row { flex:initial }
+}
