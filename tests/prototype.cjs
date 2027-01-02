@@ -37,7 +37,11 @@ assert.match(element('#app').innerHTML, /4 generaciones/);
 evaluate("search='elena'; status='alive'");
 assert.match(evaluate('familyResults()'), /Elena Martínez/);
 assert.doesNotMatch(evaluate('familyResults()'), /Antonio García/);
-evaluate("search=''; businessFilter='2'; navigate('movimientos')");
+// Keep the default tied to today, then explicitly select the fixture period.
+assert.equal(evaluate('monthFilter'), evaluate("JauDates.today().slice(0,7)"));
+evaluate("search=''; businessFilter='2'; monthFilter='2027-01'; navigate('movimientos')");
+assert.equal(evaluate('filteredMovements().length'), 0, 'January has no fixture movements');
+evaluate("monthFilter='2026-12'");
 assert.equal(evaluate("ticketUrl(42)"), '/movimientos/42/ticket?workspace_owner=1&from=movimientos');
 assert.equal(evaluate('filteredMovements().length'), 2);
 assert.equal(evaluate('totals(filteredMovements()).balance'), 7850);
